@@ -13,6 +13,10 @@ Checks, for the project folder given as argument (default: the folder of this sc
    two files have the same theorems, in the same order.
 4. comparator.json names exactly the theorems of the statement file, in order.
 5. The statement file imports only Mathlib.
+6. Additional.lean (theorems formalized in this repository, but not included in the registered
+   claim set) has exactly the theorems in ADDITIONAL, in order; none of them is in the statement
+   file or in comparator.json, and Additional.lean imports neither Challenge nor Solution.
+   Its theorems with a source proposition are compared as in 2.
 
 --self-test runs the same checks on altered copies held in memory and fails unless every
 alteration is detected (negative control).
@@ -30,14 +34,17 @@ MAP = [
     ("Challenge.lean", "theoremA_finite", "K4RestChallenge.lean", "K4FinBound81"),
     ("Challenge.lean", "theoremA_limit", "K4RestChallenge.lean", "K4LimitBound"),
     ("Challenge.lean", "corollaryB", "K4RestChallenge.lean", "K4Corollary"),
-    ("Challenge.lean", "triples_lemma", "DSmallChallenge.lean", "TriplesLemma"),
     ("Challenge.lean", "theoremD", "DSmallFurediSaneChallenge.lean", "SatzDUnconditional"),
-    ("Challenge.lean", "theoremD_no_plane", "DSmallFurediSaneChallenge.lean",
+    ("Additional.lean", "triples_lemma", "DSmallChallenge.lean", "TriplesLemma"),
+    ("Additional.lean", "theoremD_no_plane", "DSmallFurediSaneChallenge.lean",
      "SatzDNoPlaneUnconditional"),
 ]
-# Theorems of the statement file without a source proposition in can-464.
-NO_SOURCE = [("Challenge.lean", "triples_parity_bound")]
+# Theorems without a source proposition in can-464.
+NO_SOURCE = [("Additional.lean", "triples_parity_bound")]
 PAIRS = [("Challenge.lean", "Solution.lean", "comparator.json")]
+# Formalized in this repository, but not included in the registered claim set (not compared by
+# Palomar's comparator).
+ADDITIONAL = ("Additional.lean", ["triples_lemma", "triples_parity_bound", "theoremD_no_plane"])
 
 
 def norm(text):
@@ -91,8 +98,23 @@ def check(files, source):
         names = json.loads(files[comp])["theorem_names"]
         if names != ["BushExcess." + n for n in cthms]:
             errors.append(f"{comp}: theorem_names {names} differ from {chal}")
+    afile, anames = ADDITIONAL
+    athms = theorems(files[afile])
+    if list(athms) != anames:
+        errors.append(f"{afile}: theorems {list(athms)} differ from {anames}")
+    aimports = re.findall(r"^\s*(?:public\s+)?import\s+(\S+)", files[afile], re.M)
+    for imp in aimports:
+        if imp in ("Challenge", "Solution"):
+            errors.append(f"{afile}: imports {imp}")
+    for chal, _, comp in PAIRS:
+        names = json.loads(files[comp])["theorem_names"]
+        for name in athms:
+            if name in theorems(files[chal]):
+                errors.append(f"{afile}: theorem {name} also in {chal}")
+            if "BushExcess." + name in names:
+                errors.append(f"{comp}: names {name} of {afile}")
     known = {(c, n) for c, n, _, _ in MAP} | set(NO_SOURCE)
-    for chal, _, _ in PAIRS:
+    for chal in [c for c, _, _ in PAIRS] + [afile]:
         for name in theorems(files[chal]):
             if (chal, name) not in known:
                 errors.append(f"{chal}: theorem {name} neither in MAP nor in NO_SOURCE")
@@ -117,7 +139,7 @@ def check(files, source):
 
 
 def load(root, source_dir):
-    names = ["BushExcess/Defs.lean"] + [x for p in PAIRS for x in p]
+    names = ["BushExcess/Defs.lean"] + [x for p in PAIRS for x in p] + [ADDITIONAL[0]]
     files = {n: (root / n).read_text(encoding="utf-8") for n in names}
     source = {s: (source_dir / s).read_text(encoding="utf-8") for _, _, s, _ in MAP}
     return files, source
@@ -126,17 +148,18 @@ def load(root, source_dir):
 def self_test(files, source):
     alterations = [
         ("Challenge.lean", "81 ≤ q → Odd q →", "80 ≤ q → Odd q →"),
-        ("Challenge.lean", "q ^ 3 + 2 * q ≤ N", "q ^ 3 + q ≤ N"),
+        ("Additional.lean", "q ^ 3 + 2 * q ≤ N", "q ^ 3 + q ≤ N"),
+        ("Additional.lean", "tripleL q ≤ transversalTriples B X", "tripleL q < transversalTriples B X"),
         ("Challenge.lean", "∀ c : T, A i c = u c", "∀ c : T, A i c ≠ u c"),
         ("Challenge.lean", "def tripleL (q : ℕ) : ℕ := (q + 3) / 4", "def tripleL (q : ℕ) : ℕ := (q + 2) / 4"),
         ("Solution.lean", "Odd q → 3 ≤ q → IsCoveringArray", "3 ≤ q → IsCoveringArray"),
         ("comparator.json", '"BushExcess.corollaryB"', '"BushExcess.corollaryC"'),
-        ("Solution.lean", "q ^ 2 - 1 ≤ (4 * q - 2) * transversalTriples",
-         "q ^ 2 - 1 ≤ (4 * q - 3) * transversalTriples"),
-        ("comparator.json", '"BushExcess.triples_parity_bound",\n', ""),
-        ("Challenge.lean", "theorem triples_parity_bound :", "theorem triples_parity_bound' :"),
-        ("comparator.json", '"BushExcess.theoremD",\n    "BushExcess.theoremD_no_plane"',
-         '"BushExcess.theoremD_no_plane",\n    "BushExcess.theoremD"'),
+        ("comparator.json", '"BushExcess.theoremD"\n',
+         '"BushExcess.theoremD",\n    "BushExcess.triples_parity_bound"\n'),
+        ("Additional.lean", "theorem triples_parity_bound :", "theorem triples_parity_bound' :"),
+        ("Additional.lean", "public import Mathlib\n", "public import Mathlib\npublic import Challenge\n"),
+        ("comparator.json", '"BushExcess.corollaryB",\n    "BushExcess.theoremD"',
+         '"BushExcess.theoremD",\n    "BushExcess.corollaryB"'),
         ("Challenge.lean", "((blockDegree B x : ℤ) - ((q : ℤ) + 1))", "((blockDegree B x : ℤ) - (q : ℤ))"),
     ]
     ok = True

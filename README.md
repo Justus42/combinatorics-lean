@@ -9,7 +9,7 @@ Later projects are added as further folders; no project imports another.
 
 | Folder | Content | Toolchain |
 |---|---|---|
-| [`bush-excess/`](bush-excess/README.md) | A quantitative strengthening of Bush's bound for strength-three covering arrays: Lemma 1, Theorem A, Corollary B (part A) and Lemma 2, Theorem D (part D), one registry entry | Lean v4.35.0, Mathlib v4.35.0 |
+| [`bush-excess/`](bush-excess/README.md) | A quantitative strengthening of Bush's bound for strength-three covering arrays: Lemma 1, Theorem A, Corollary B (part A) and Theorem D (part D), one registry entry of six theorems | Lean v4.35.0, Mathlib v4.35.0 |
 
 ## Declaration of AI use and verification
 

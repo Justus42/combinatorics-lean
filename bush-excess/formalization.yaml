@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-# The single registry entry of the project bush-excess: all nine theorems of Challenge.lean
-# (comparator.json). Part A: Lemma 1, Theorem A, Corollary B. Part D: Lemma 2, Theorem D and its supplement.
+# The single registry entry of the project bush-excess: the six theorems of Challenge.lean
+# (comparator.json). Part A: Lemma 1, Theorem A, Corollary B. Part D: Theorem D.
+# Three further theorems (Additional.lean) are formalized in this repository, but not included in
+# the registered claim set.
 version: "v0.4"
 
 project:
@@ -23,23 +25,28 @@ project:
     count of Gardiner (2026) for projective planes; the new step is that the parity count
     survives in cuts with excess, which need not be projective planes, and that the cuts couple
     into the row inequality.
-    Small orders (part D, built on prior work): Theorem D states that for odd q >= 3 every
-    CA(N; 3, q + 2, q) has N >= q^3 + D(q) with
-    D(q) = min(2q, ceil(q^2 (q - 1) L / (C(q + 1, 3) - L))) and L = ceil(q/4). The comparison is
-    with Theorem 8.1 of Colbourn, Kéri, Rivas Soriano and Schlage-Puchta (2010), which gives the
-    constant lower bound N - q^3 >= 12 for odd q >= 11; Theorem D grows linearly in q. For
-    q = 9, 11, 13 the CKRS values listed in the manuscript (Table tab:bounds) are 11, 12, 12, and
-    D(q) is 17, 17, 23. Theorem D inserts a lower bound on the number T(X) of collinear triples
-    among q + 2 points of a projective plane of odd order q >= 3 (Lemma 2, due to Gardiner) into
-    the counting argument of the proof of CKRS Theorem 8.1, with Füredi's theorem on projective
-    planes as 2-covers. The supplement, N >= q^3 + 2q when no projective plane of order q exists
-    (proved for q >= 2), is a formalized consequence of the CKRS/Füredi intersection argument, not
-    a new discovery. Lemma 2 is stated in two forms: T(X) >= ceil(q/4) (triples_lemma, an
-    alternative Lean proof of a statement Gardiner had already formalized as collinear_lower_bound)
-    and Gardiner's strengthened form q^2 - 1 <= (4q - 2) T(X) (triples_parity_bound, which reuses
-    Gardiner's Lean proof parity_bound). Füredi's theorem is proved by Gardiner's Lean
-    formalization of Sane's argument. Gardiner's code is MIT-licensed and copied with
-    attribution.
+    Small orders (part D): Theorem D states that for odd q >= 3 every CA(N; 3, q + 2, q) has
+    N >= q^3 + D(q) with D(q) = min(2q, ceil(q^2 (q - 1) L / (C(q + 1, 3) - L))) and
+    L = ceil(q/4). What is new is the statement: after our documented, non-exhaustive search it
+    is the first lower bound on the excess that is linear in q, Delta_q >= D(q) >= (3q - 1)/2
+    for all odd q >= 3 (Delta_q being the least N - q^3), compared with the constant bound 12
+    from Theorem 8.1 of Colbourn, Kéri, Rivas Soriano and Schlage-Puchta (2010), valid for odd
+    q >= 11. For q = 9, 11, 13 the CKRS values listed in the manuscript (Table tab:bounds) are 11,
+    12, 12, and D(q) is 17, 17, 23. The proof is not new in its method: it is a short combination
+    that inserts Gardiner's Lemma 2 (at least ceil(q/4) collinear triples among any q + 2 points
+    of a projective plane of odd order q >= 3) into the counting argument of the proof of CKRS
+    Theorem 8.1, with Füredi's theorem on projective planes as 2-covers, which enters through
+    Gardiner's Lean formalization of Sane's argument (MIT licence, copied with attribution).
+    Formalized is Delta_q >= D(q), as N >= q^3 + D(q); the inequality D(q) >= (3q - 1)/2 is
+    proved in the manuscript and not formalized.
+    Three further statements are formalized in this repository, but not included in the
+    registered claim set (Additional.lean; axioms checked by CI, not compared by Palomar's
+    comparator, not claimed as new):
+    triples_lemma, an alternative Lean proof of Gardiner's collinear_lower_bound
+    (T(X) >= ceil(q/4)); triples_parity_bound, Gardiner's strengthened form
+    q^2 - 1 <= (4q - 2) T(X), proved by Gardiner's own Lean proof parity_bound (MIT licence,
+    copied verbatim); and theoremD_no_plane, the supplement N >= q^3 + 2q when no projective
+    plane of order q exists (q >= 2), a consequence of the CKRS/Füredi intersection argument.
     Repeated rows are allowed throughout. The proofs use only the axioms propext,
     Classical.choice and Quot.sound. Except for the explicitly attributed prior results and
     reused Lean proofs by Rob Gardiner, the mathematics, the Lean proofs and the text were
@@ -70,17 +77,20 @@ sources:
       Manuscript docs/manuskript/r1_manuskript.tex in the GitHub repository
       Justus42/covering-arrays-theory (commit 1394efa, SHA-256
       c44e97f14ac862b684fbc8f22ca636f56faf8ffdda3c909ea64963e1bb78cefb): Lemma "Parity and
-      coupling" (lem:parity), Theorem A, Corollary B; Section "Small orders": Lemma "Gardiner"
-      (lem:triples), Theorem D.
+      coupling" (lem:parity), Theorem A, Corollary B; Section "Small orders": Theorem D
+      (eq:D).
     note: >-
       Unpublished manuscript by the author of this formalization, produced with AI systems; not
       peer reviewed and not published in a journal. To our knowledge after a documented,
       non-exhaustive search, it is the first presentation of Lemma 1, Theorem A and Corollary B
-      as formalized here. The type original-proof is Palomar's declaration that the result is
-      first presented here (it requires relationship other); it refers to Lemma 1, Theorem A and
-      Corollary B. Lemma 2, Theorem D and its supplement rest on prior work, named in the
-      sources below. The manuscript states Lemma 2 and Theorem D in the form formalized here.
-      Its other results (the relaxation witness, the sharper cut inequality, the upper
+      as formalized here, and of the statement of Theorem D, the first lower bound linear in q
+      (Delta_q >= D(q) >= (3q - 1)/2 for odd q >= 3, against the constant 12 of CKRS Theorem 8.1
+      for odd q >= 11). The type original-proof is Palomar's declaration that the result is
+      first presented here (it requires relationship other). The proof of Theorem D is a short
+      combination of prior work (Gardiner's Lemma 2 and the counting of CKRS Theorem 8.1, named
+      in the sources below). Lemma 2 and the supplement of Theorem D, also stated in the
+      manuscript, are formalized in this repository, but not included in the registered claim
+      set. Its other results (the relaxation witness, the sharper cut inequality, the upper
       constructions, Theorem C) are not part of this formalization.
     author_endorsement: participated
   - title: "Orthogonal arrays of index unity"
@@ -107,10 +117,12 @@ sources:
     relationship: other
     note: >-
       Relationship other, because Palomar admits only background or other next to an
-      original-proof source; the use is substantive. Theorem D takes the counting argument of the
-      proof of Theorem 8.1 (which gives a constant lower bound on N - q^3 for odd q >= 11) and
-      inserts Gardiner's Lemma 2 into it; the supplement is a consequence of the same
-      intersection argument with Füredi's theorem. The symbol cut and the counting in the proof
+      original-proof source; the use is substantive. The proof of Theorem D inserts Gardiner's
+      Lemma 2 into the counting argument of the proof of Theorem 8.1 (which gives the constant
+      lower bound N - q^3 >= 12 for odd q >= 11); Füredi's theorem enters through Gardiner's
+      formalization of Sane's argument. Also formalized in this repository, but not included in
+      the registered claim set: the supplement for orders without a projective plane, a consequence
+      of the CKRS/Füredi argument. The symbol cut and the counting in the proof
       of Theorem 8.1 are also the starting point of Lemma 1, and equation (7) is the reduction
       behind Corollary B. The parity and coupling inequality of Lemma 1 and the q^(3/2) bound are
       new in the manuscript, according to an AI literature comparison (not a priority claim
@@ -131,19 +143,19 @@ sources:
     note: >-
       Software and research note: a GitHub repository with Lean 4 code and notes, archived on
       Zenodo (DOI above). Relationship other, because Palomar admits only background or other
-      next to an original-proof source; the use is substantive. Lemma 2 is Gardiner's geometric
-      lemma, and Gardiner has formalized both of its forms: parity_bound
-      (q^2 - 1 <= (4q - 2) T(X)) and collinear_lower_bound (T(X) >= ceil(q/4)), both in
-      lean/CoveringDesigns/ProjectiveLinkBounds/Parity.lean at the commit above. triples_lemma
-      is an alternative Lean proof of the statement of collinear_lower_bound (it goes through the
-      parity lemma of part A); triples_parity_bound reuses Gardiner's Lean proof parity_bound,
-      copied verbatim with the declarations it needs into BushExcess/GardinerParity.lean under
-      the MIT licence. Theorem D inserts Lemma 2 into the counting argument of the proof of CKRS
+      next to an original-proof source; the use is substantive. The proof of Theorem D inserts
+      Gardiner's Lemma 2 (T(X) >= ceil(q/4)) into the counting argument of the proof of CKRS
       Theorem 8.1. Füredi's theorem enters through Gardiner's Lean formalization of Sane's
       argument (furedi_sane_deletion), copied with the declarations it needs into
-      Can464/DSmallFurediSane.lean under the MIT licence. Both files list every change
-      (namespace, imports, selection of declarations). Gardiner's outer-point count is also
-      cited in the manuscript next to Lemma 1; part A uses none of Gardiner's Lean code.
+      Can464/DSmallFurediSane.lean under the MIT licence; this is the only Lean code of Gardiner
+      used by the registered theorems. Also formalized in this repository, but not included in
+      the registered claim set: triples_lemma, an alternative Lean proof of Gardiner's
+      collinear_lower_bound; triples_parity_bound, which is Gardiner's parity_bound, copied
+      verbatim with the declarations it needs into BushExcess/GardinerParity.lean under the MIT
+      licence; and the supplement for orders without a projective plane, a consequence of the
+      CKRS/Füredi argument. Both copied files list every change (namespace, imports, selection of
+      declarations). Gardiner's outer-point count is also cited in the manuscript next to
+      Lemma 1; part A uses none of Gardiner's Lean code.
     license: "MIT"
     author_endorsement: not-contacted
   - title: "A projective plane is an outstanding 2-cover"
@@ -152,7 +164,7 @@ sources:
     type: paper
     location: "Discrete Mathematics 74 (1989) 321-324"
     relationship: background
-    note: "Füredi's theorem, used in the proof of Theorem D through Gardiner's Lean formalization."
+    note: "Füredi's theorem, used in the proof of Theorem D through Gardiner's Lean formalization of Sane's argument."
     author_endorsement: not-contacted
   - title: "On affine and projective failed designs"
     authors:
@@ -166,21 +178,23 @@ sources:
 related_formalizations:
   - id: "https://github.com/renidrag/covering/tree/5f6e50d699824ff72233d38e6250fb71915a5be6"
     relationship: "builds-on"
-    note: "Gardiner's Lean proofs of Füredi's theorem (Sane's argument) and of his parity bound are copied under the MIT licence."
+    note: "Gardiner's Lean proof of Füredi's theorem (Sane's argument) is copied under the MIT licence and used in the proof of Theorem D. His parity_bound is also copied, for triples_parity_bound, which is formalized in this repository, but not included in the registered claim set."
 
 status:
   scope: >-
-    Formalized and proved. Part A: Lemma 1 in two parts (parity part and coupling inequality,
-    each multiplied by 4q), Theorem A in the forms q^3 < 9 (N - q^3)^2 for odd q >= 81 and the
-    root-free limit inequality, and Corollary B as q^(2t-3) < 9 (N - q^t)^2. Part D: Lemma 2 for
-    a projective plane of odd order q >= 3 (q^2 - 1 <= (4q - 2) T(X) and T(X) >= ceil(q/4) for
-    every set X of q + 2 points; the plane is encoded as a family of blocks of size q + 1 on
-    q^2 + q + 1 points covering each pair of distinct points exactly once), Theorem D
-    (N >= q^3 + D(q) for odd q >= 3), and the supplement (N >= q^3 + 2q without a projective
-    plane of order q, for q >= 2). Not formalized: the liminf statement itself (only its
-    root-free form), the derivation of N - q^3 > q^(3/2)/3 from q^3 < 9 (N - q^3)^2 (immediate
-    since N >= q^3), the inequality o <= 4T(X) of Lemma 2 (used only in the prose remark on
-    q = 7), the numerical table of the manuscript's Section "Small orders", the comparison with
+    Formalized, proved and registered (the six theorems of comparator.json): Lemma 1 in two parts
+    (parity part and coupling inequality, each multiplied by 4q), Theorem A in the forms
+    q^3 < 9 (N - q^3)^2 for odd q >= 81 and the root-free limit inequality, Corollary B as
+    q^(2t-3) < 9 (N - q^t)^2, and Theorem D (N >= q^3 + D(q) for odd q >= 3).
+    Three further statements are formalized in this repository, but not included in the
+    registered claim set (Additional.lean; axioms printed and checked by CI, not compared by
+    Palomar's comparator): triples_lemma
+    (Lemma 2, T(X) >= ceil(q/4)), triples_parity_bound (Lemma 2 in Gardiner's form
+    q^2 - 1 <= (4q - 2) T(X)) and theoremD_no_plane (N >= q^3 + 2q without a projective plane of
+    order q, for q >= 2). Not formalized: the liminf statement itself (only its root-free form),
+    the derivation of N - q^3 > q^(3/2)/3 from q^3 < 9 (N - q^3)^2 (immediate since N >= q^3),
+    the inequality D(q) >= (3q - 1)/2 stated after Theorem D, the inequality o <= 4T(X) of
+    Lemma 2, the numerical table of the manuscript's Section "Small orders", the comparison with
     other bounds, and the manuscript's prose results named in sources.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -204,13 +218,7 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies: []
-    - declaration: "BushExcess.triples_lemma, BushExcess.triples_parity_bound"
-      file: "Solution.lean"
-      sorry_count: 0
-      axioms: ["propext", "Classical.choice", "Quot.sound"]
-      comparator_config: "comparator.json"
-      literature_dependencies: []
-    - declaration: "BushExcess.theoremD, BushExcess.theoremD_no_plane"
+    - declaration: "BushExcess.theoremD"
       file: "Solution.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -251,18 +259,11 @@ fidelity:
     row indices. Inequalities with a division are multiplied out (4q in Lemma 1); bounds on
     N - q^t are stated in Q. Theorem A's finite part is stated as q^3 < 9 (N - q^3)^2 instead of
     N - q^3 > q^(3/2)/3; its limit part is a root-free inequality, not the liminf. Lemma 1 is
-    split into two theorems. A projective plane of order q in Lemma 2 is an indexed family of
-    blocks of size q + 1 on q^2 + q + 1 points covering every pair of distinct points exactly
-    once; in the supplement, the existence of a projective plane of order q is stated with
-    Mathlib's Configuration.ProjectivePlane (finite points and lines, order = q;
-    HasProjectivePlaneOfOrder). The supplement is stated for q >= 2 instead of odd q >= 3. D(q)
-    uses natural-number ceiling division. Lemma 2 is formalized in Gardiner's strengthened form
-    q^2 - 1 <= (4q - 2) T(X) and the bound T(X) >= ceil(q/4); the inequality o <= 4T(X), used
-    only in the prose remark on q = 7, is not formalized. In triples_parity_bound the
-    subtractions q^2 - 1 and 4q - 2 are in N (both positive for q >= 3). The definitions are
-    repeated word for word from BushExcess/Defs.lean in Challenge.lean;
+    split into two theorems. Theorem D is stated as q^3 + D(q) <= N in N, with natural-number
+    ceiling division in D(q); the remark D(q) >= (3q - 1)/2 is not stated. The definitions of
+    Challenge.lean are repeated word for word from BushExcess/Defs.lean;
     tools/compare_statements.py checks this and compares each statement with the can-464
-    source, where one exists.
+    source.
 
 review:
   status: "agent-reviewed"
@@ -307,24 +308,9 @@ alignment:
       module: "Challenge"
       status: "complete"
       note: "Stated as q^(2t-3) < 9 (N - q^t)^2."
-    - source: "Lemma 2 (Gardiner), manuscript lem:triples: T(X) >= ceil(q/4)"
-      lean: "BushExcess.triples_lemma"
-      module: "Challenge"
-      status: "complete"
-      note: "Alternative proof of the statement of Gardiner's collinear_lower_bound."
-    - source: "Lemma 2 (Gardiner), manuscript lem:triples: q^2 - 1 <= (4q - 2) T(X)"
-      lean: "BushExcess.triples_parity_bound"
-      module: "Challenge"
-      status: "complete"
-      note: "Proof: Gardiner's parity_bound (MIT), reused. The inequality o <= 4T(X) of the lemma is not formalized."
     - source: "Theorem D, manuscript eq:D: N >= q^3 + D(q) for odd q >= 3"
       lean: "BushExcess.theoremD"
       module: "Challenge"
       status: "complete"
-    - source: "Theorem D, last sentence: N >= q^3 + 2q without a projective plane of order q"
-      lean: "BushExcess.theoremD_no_plane"
-      module: "Challenge"
-      status: "complete"
-      note: "Stated for q >= 2; the manuscript says odd q >= 3."
 
 acknowledgements: "Lean 4 and Mathlib. Rob Gardiner's Lean code (MIT licence)."

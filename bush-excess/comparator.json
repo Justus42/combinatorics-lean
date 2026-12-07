@@ -7,10 +7,7 @@
     "BushExcess.theoremA_finite",
     "BushExcess.theoremA_limit",
     "BushExcess.corollaryB",
-    "BushExcess.triples_lemma",
-    "BushExcess.triples_parity_bound",
-    "BushExcess.theoremD",
-    "BushExcess.theoremD_no_plane"
+    "BushExcess.theoremD"
   ],
   "definition_names": [],
   "permitted_axioms": [

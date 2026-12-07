@@ -11,9 +11,8 @@ public import Mathlib
 
 Statement file (Palomar Challenge) of the project `bush-excess`: one project, one manuscript, one
 registry entry. It imports only Mathlib. The proofs are in `Solution.lean` and the folder
-`Can464/`, except the proof of `triples_parity_bound`: it is Gardiner's `parity_bound` in
-`BushExcess/GardinerParity.lean` (MIT licence), reached through `BushExcess/TriplesParity.lean`,
-not in `Can464/`. `comparator.json` names the nine compared theorems.
+`Can464/`. `comparator.json` names the six compared theorems; they are exactly the theorems of
+this file.
 
 Manuscript: J. Jeserigk, *A quantitative strengthening of Bush's bound for strength-three covering
 arrays*, repository `Justus42/covering-arrays-theory`, `docs/manuskript/r1_manuskript.tex`.
@@ -23,19 +22,16 @@ The theorems come in two parts:
 
 * **Part A** (main result): Lemma 1 (`parity_lemma`, `coupling_bound`), Theorem A
   (`theoremA_finite`, `theoremA_limit`) and Corollary B (`corollaryB`).
-* **Part D** (small orders, Section "Small orders", `sec:small`): Lemma 2 in two forms
-  (`triples_lemma`, `triples_parity_bound`), Theorem D (`theoremD`) and its supplement
-  (`theoremD_no_plane`).
+* **Part D** (small orders, Section "Small orders", `sec:small`): Theorem D (`theoremD`).
 
-Relation to Gardiner's Lean code (`renidrag/covering`, commit
+Three further statements of the manuscript are formalized in this repository, but not included
+in the registered claim set: Lemma 2 in two forms (`triples_lemma`, `triples_parity_bound`) and
+the supplement of Theorem D (`theoremD_no_plane`). They are in `Additional.lean`, not in this
+file, and are not compared. Relation to Gardiner's Lean code (`renidrag/covering`, commit
 `5f6e50d699824ff72233d38e6250fb71915a5be6`, file
 `lean/CoveringDesigns/ProjectiveLinkBounds/Parity.lean`): Gardiner has already formalized both
-forms of Lemma 2, as `parity_bound` (`q² − 1 ≤ (4q − 2) · #collinear triples`) and
-`collinear_lower_bound` (`⌈q/4⌉ ≤ #collinear triples`). `triples_lemma` here is an alternative
-proof of the statement of `collinear_lower_bound` (through the parity lemma of part A).
-`triples_parity_bound` reuses Gardiner's proof of `parity_bound` (copied verbatim) through a
-bridge to the block encoding used here. Theorem D and its supplement are the main statements of
-part D.
+forms of Lemma 2, as `parity_bound` and `collinear_lower_bound`. The proof of Theorem D
+(`Solution.lean`, through `Can464/`) uses Lemma 2 in the form `T(X) ≥ ⌈q/4⌉` as an input.
 
 ## Background
 
@@ -72,11 +68,7 @@ Schlage-Puchta (Discrete Appl. Math. 158 (2010), proof of Theorem 8.1) and Füre
   since `N ≥ q³` (not formalized separately).
 * Theorem A's limit part is the root-free form `theoremA_limit`, not the `liminf` itself.
 * Theorem D: `q³ + D(q) ≤ N` instead of `Δ_q ≥ D(q)`, all in `ℕ`.
-* The supplement of Theorem D is stated for every `q ≥ 2`, not only for odd `q`.
 * The remark "in particular `Δ_q ≥ (3q − 1)/2`" of Theorem D is not stated here.
-* Lemma 2 is formalized in Gardiner's strengthened form q² − 1 ≤ (4q − 2)T(X) and the bound
-  T(X) ≥ ⌈q/4⌉; the inequality o ≤ 4T(X), used only in the prose remark on q = 7, is not
-  formalized.
 -/
 
 @[expose] public section
@@ -154,12 +146,6 @@ def ceilDiv (a b : ℕ) : ℕ := (a + b - 1) / b
 def dBound (q : ℕ) : ℕ :=
   min (2 * q) (ceilDiv (q ^ 2 * (q - 1) * tripleL q) ((q + 1).choose 3 - tripleL q))
 
-/-- There is a projective plane of order `q` (Mathlib's `Configuration.ProjectivePlane`, finite,
-with `order = q`). -/
-def HasProjectivePlaneOfOrder (q : ℕ) : Prop :=
-  ∃ (P L : Type) (_ : Membership P L) (_ : Configuration.ProjectivePlane P L),
-    Finite P ∧ Finite L ∧ Configuration.ProjectivePlane.order P L = q
-
 /-- **Lemma 1 (Parity and coupling), parity part** (manuscript: Lemma "Parity and coupling",
 `lem:parity`; stated for an abstract block family as in its proof). Let `q` be odd. Let `B` be an
 indexed family of blocks (repetitions allowed) of size `q + 1` on a set of `q² + q + 1` points
@@ -227,33 +213,6 @@ theorem corollaryB :
       (q : ℚ) ^ (2 * t - 3) < 9 * ((N : ℚ) - (q : ℚ) ^ t) ^ 2 := by
   sorry
 
-/-- **Lemma 2 (Gardiner)** (manuscript: Lemma "Gardiner", `lem:triples`, Section "Small orders").
-In a family of blocks of size `q + 1` on `q² + q + 1` points covering every pair of distinct
-points exactly once (a projective plane of order `q`), `q ≥ 3` odd, every set `X` of `q + 2`
-points has at least `⌈q/4⌉` collinear triples: `T(X) ≥ ⌈q/4⌉`.
-Source: `Can464.DSmall.TriplesLemma`. -/
-theorem triples_lemma :
-  ∀ (P ι : Type) [Fintype P] [DecidableEq P] [Fintype ι] (q : ℕ) (B : ι → Finset P)
-    (X : Finset P),
-    Odd q → 3 ≤ q → Fintype.card P = q ^ 2 + q + 1 → (∀ b, (B b).card = q + 1) →
-    (∀ p p' : P, p ≠ p' → ∃! b, p ∈ B b ∧ p' ∈ B b) → X.card = q + 2 →
-      tripleL q ≤ transversalTriples B X := by
-  sorry
-
-/-- **Lemma 2 (Gardiner), strengthened form** (manuscript: Lemma "Gardiner", `lem:triples`, inequality
-`q² − 1 ≤ (4q − 2) T(X)`). In a family of blocks of size `q + 1` on `q² + q + 1` points covering
-every pair of distinct points exactly once (a projective plane of order `q`), `q ≥ 3` odd, every
-set `X` of `q + 2` points satisfies `q² − 1 ≤ (4q − 2) · T(X)`. Subtraction in `ℕ`; both
-differences are positive for `q ≥ 3`. Proof: Gardiner's `parity_bound` (MIT licence, copied in
-`BushExcess/GardinerParity.lean`). No source proposition in `can-464`. -/
-theorem triples_parity_bound :
-  ∀ (P ι : Type) [Fintype P] [DecidableEq P] [Fintype ι] (q : ℕ) (B : ι → Finset P)
-    (X : Finset P),
-    Odd q → 3 ≤ q → Fintype.card P = q ^ 2 + q + 1 → (∀ b, (B b).card = q + 1) →
-    (∀ p p' : P, p ≠ p' → ∃! b, p ∈ B b ∧ p' ∈ B b) → X.card = q + 2 →
-      q ^ 2 - 1 ≤ (4 * q - 2) * transversalTriples B X := by
-  sorry
-
 /-- **Theorem D** (manuscript: Theorem D, inequality `eq:D`, Section "Small orders"): for odd
 `q ≥ 3`, every `CA(N; 3, q + 2, q)` (repeated rows allowed) has `N ≥ q³ + D(q)` with
 `D(q) = min(2q, ⌈q²(q − 1) L / (C(q+1, 3) − L)⌉)`, `L = ⌈q/4⌉`. No hypothesis: Füredi's theorem
@@ -262,16 +221,6 @@ Source: `Can464.DSmall.SatzDUnconditional`. -/
 theorem theoremD :
   ∀ (q N : ℕ) (A : Fin N → Fin (q + 2) → Fin q),
     Odd q → 3 ≤ q → IsCoveringArray N 3 (q + 2) q A → q ^ 3 + dBound q ≤ N := by
-  sorry
-
-/-- **Theorem D, supplement** (manuscript: Theorem D, last sentence): if there is no projective
-plane of order `q ≥ 2`, every `CA(N; 3, q + 2, q)` (repeated rows allowed) has `N ≥ q³ + 2q`.
-The manuscript states it for odd `q ≥ 3`; here `q ≥ 2` suffices.
-Source: `Can464.DSmall.SatzDNoPlaneUnconditional`. -/
-theorem theoremD_no_plane :
-  ∀ (q N : ℕ) (A : Fin N → Fin (q + 2) → Fin q),
-    2 ≤ q → ¬ HasProjectivePlaneOfOrder q → IsCoveringArray N 3 (q + 2) q A →
-      q ^ 3 + 2 * q ≤ N := by
   sorry
 
 end BushExcess

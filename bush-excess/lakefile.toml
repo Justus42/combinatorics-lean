@@ -1,5 +1,5 @@
 name = "bush_excess"
-defaultTargets = ["Can464", "BushExcess", "Challenge", "Solution", "Checks"]
+defaultTargets = ["Can464", "BushExcess", "Challenge", "Solution", "Additional", "Checks"]
 
 [leanOptions]
 # As in the source project (Justus42/open-conjecture-targets, ziele/can-464/lean): no auto-bound implicits.
@@ -28,6 +28,11 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "Solution"
+
+# Theorems formalized in this repository, but not included in the registered claim set
+# (not compared by Palomar's comparator; axioms printed in Checks).
+[[lean_lib]]
+name = "Additional"
 
 # Axiom prints and bindings checked by CI (not part of the Palomar entry).
 [[lean_lib]]

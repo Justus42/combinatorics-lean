@@ -108,13 +108,24 @@ jobs:
           name: build-txt-${{ matrix.project }}
           path: ${{ matrix.project }}/build.txt
 
-      - name: Axiom gate (every axiom list in build.txt, count fixed by the comparator config)
+      - name: Axiom gate (every axiom list in build.txt, count fixed by Checks.lean)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           # Every "#print axioms" result may name only propext, Classical.choice, Quot.sound.
           # "does not depend on any axioms" is allowed. The number of results must equal the
-          # number of theorem names in comparator.json (Checks.lean prints each once).
-          want=$(python3 -I -c 'import json; print(len(json.load(open("comparator.json"))["theorem_names"]))')
+          # number of "#print axioms" lines in Checks.lean, and Checks.lean must print every
+          # theorem named in comparator.json (it also prints the theorems of Additional.lean,
+          # which are formalized but not included in the registered claim set).
+          want=$(grep -c '^#print axioms ' Checks.lean)
+          python3 -I -c '
+          import json, re, sys
+          printed = re.findall(r"^#print axioms (\S+)$", open("Checks.lean", encoding="utf-8").read(), re.M)
+          missing = [n for n in json.load(open("comparator.json"))["theorem_names"] if n not in printed]
+          dup = sorted({n for n in printed if printed.count(n) > 1})
+          print("Checks.lean prints", len(printed), "axiom lists")
+          if missing: print("FAIL comparator theorems without #print axioms in Checks.lean:", missing)
+          if dup: print("FAIL printed more than once:", dup)
+          sys.exit(1 if missing or dup else 0)'
           tr '\n' ' ' < build.txt > build1.txt
           grep -o "[^ ]*\.lean:[0-9]*:[0-9]*: [^ ]* \(depends on axioms: \[[^]]*\]\|does not depend on any axioms\)" build1.txt \
             > axiomlines.txt || true
@@ -135,7 +146,7 @@ jobs:
             echo "FAIL: $total axiom messages in build.txt, but only $n could be read"; fail=1
           fi
           if [ "$n" -ne "$want" ]; then
-            echo "FAIL: $n axiom lines, expected $want (theorem names in comparator.json)"; fail=1
+            echo "FAIL: $n axiom lines, expected $want (#print axioms lines in Checks.lean)"; fail=1
           fi
           if [ "$fail" -ne 0 ]; then echo "axiom gate: FAIL ($n lines checked)"; exit 1; fi
           echo "axiom gate: OK, $n lines checked, axioms only propext, Classical.choice, Quot.sound"
