@@ -40,7 +40,8 @@ every one of the `q^t` assignments occurs in at least one row. Thus `N ≥ q^t` 
 `q ≥ 2`, with equality exactly for an orthogonal array of index one. For odd `q ≥ 3`, Bush (1952)
 showed that an index-one orthogonal array of strength three has at most `q + 1` columns, so every
 `CA(N; 3, q + 2, q)` has `N > q³`.
-The theorems of part A bound the excess `N − q³` from below by a multiple of `q^{3/2}`.
+For odd `q ≥ 81` (and asymptotically), Theorem A bounds the excess `N − q³` from below by a
+multiple of `q^{3/2}`; Corollary B extends this to higher strength `t ≥ 3`.
 Theorem D gives an explicit lower bound for `N − q³` for every odd `q ≥ 3`. It combines
 Gardiner's triple lemma (Lemma 2) with the counting of Colbourn, Kéri, Rivas Soriano and
 Schlage-Puchta (Discrete Appl. Math. 158 (2010), proof of Theorem 8.1) and Füredi's theorem
@@ -188,14 +189,15 @@ theorem theoremA_finite :
 `liminf_{q odd} Δ_q / q^{3/2} ≥ c_* = [(2000/729)^{1/4} + √(5/3)]^{−1}`). Stated without roots
 and without `liminf`: for rational `x, α, γ > 0` with `(2000/729) x⁴ < α⁴`, `(5/3) x² < γ²` and
 `α + γ < 1` there is `q₀` such that for every odd `q ≥ q₀` and every `CA(N; 3, q + 2, q)`
-(repeated rows allowed): `x² q³ < (N − q³)²`. Every rational `x < c_*` admits such `α, γ`, so this
-is equivalent to `eq:limit` (the equivalence itself is not formalized).
+(repeated rows allowed): `x² q³ < (N − q³)²`. Every positive rational `x < c_*` admits such
+`α, γ`, so this is equivalent to `eq:limit` (the equivalence itself is not formalized).
 Why equivalent: positive `α, γ` with `α > (2000/729)^{1/4} x`, `γ > √(5/3) x` and `α + γ < 1`
 exist exactly when `x · ((2000/729)^{1/4} + √(5/3)) < 1`, that is `x < c_*`, and then rational
-ones exist too. Since `N ≥ q³`, the inequality means `N − q³ > x q^{3/2}`. As the statement holds
-for every covering array with these parameters, it also holds for the minimum excess `Δ_q`.
-Hence, for every positive rational `x < c_*`, eventually `Δ_q / q^{3/2} > x` along odd `q`; so
-`liminf Δ_q / q^{3/2} ≥ c_*`. Conversely, `eq:limit` gives this for every `x < c_*`.
+ones exist too. Since `N ≥ q³` and `x > 0`, the inequality `x² q³ < (N − q³)²` means
+`N − q³ > x q^{3/2}`. As the statement holds for every covering array with these parameters, it
+also holds for the minimum excess `Δ_q`. Hence, for every positive rational `x < c_*`, eventually
+`Δ_q / q^{3/2} > x` along odd `q`; so `liminf Δ_q / q^{3/2} ≥ c_*`. Conversely, `eq:limit` gives
+this for every positive rational `x < c_*`.
 Source: `Can464.K4Rest.K4LimitBound`. -/
 theorem theoremA_limit :
   ∀ x : ℚ, 0 < x → ∀ α γ : ℚ, 0 < α → 0 < γ →
@@ -217,8 +219,8 @@ theorem corollaryB :
 
 /-- **Theorem D** (manuscript: Theorem D, inequality `eq:D`, Section "Small orders"): for odd
 `q ≥ 3`, every `CA(N; 3, q + 2, q)` (repeated rows allowed) has `N ≥ q³ + D(q)` with
-`D(q) = min(2q, ⌈q²(q − 1) L / (C(q+1, 3) − L)⌉)`, `L = ⌈q/4⌉`. No hypothesis: Füredi's theorem
-is proved in the solution (through Gardiner's Lean formalization of Sane's proof).
+`D(q) = min(2q, ⌈q²(q − 1) L / (C(q+1, 3) − L)⌉)`, `L = ⌈q/4⌉`. No extra hypothesis: Füredi's
+theorem is proved in the solution (through Gardiner's Lean formalization of Sane's proof).
 Source: `Can464.DSmall.SatzDUnconditional`. -/
 theorem theoremD :
   ∀ (q N : ℕ) (A : Fin N → Fin (q + 2) → Fin q),

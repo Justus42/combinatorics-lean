@@ -33,7 +33,7 @@ project:
     L = ceil(q/4). What Theorem D adds is the statement, not the method: it gives
     Delta_q >= D(q) >= (3q - 1)/2 for all odd q >= 3 (Delta_q being the least N - q^3), compared
     with the constant bound 12 from Theorem 8.1 of Colbourn, Kéri, Rivas Soriano and
-    Schlage-Puchta (2010), valid for odd q >= 11. Our documented, non-exhaustive literature
+    Schlage-Puchta (2010) (CKRS), valid for odd q >= 11. Our documented, non-exhaustive literature
     search did not identify an earlier lower bound on the excess growing linearly in q and valid
     for all odd q >= 3. The linear bound 2q for orders without a projective plane (CKRS) is a
     separate, restricted result and is not claimed as new. For q = 9, 11, 13 the CKRS values listed in the manuscript (Table tab:bounds) are 11,
@@ -41,7 +41,7 @@ project:
     that inserts Gardiner's Lemma 2 (at least ceil(q/4) collinear triples among any q + 2 points
     of a projective plane of odd order q >= 3) into the counting argument of the proof of CKRS
     Theorem 8.1, with Füredi's theorem on projective planes as 2-covers, which enters through
-    Gardiner's Lean formalization of Sane's argument (MIT licence, copied with attribution).
+    Gardiner's Lean formalization of Sane's argument (MIT license, copied with attribution).
     Formalized is Delta_q >= D(q), as N >= q^3 + D(q); the inequality D(q) >= (3q - 1)/2 is
     proved in the manuscript and not formalized.
     Three further statements are formalized in this repository, but not included in the
@@ -49,7 +49,7 @@ project:
     comparator, not claimed as new):
     triples_lemma, an alternative Lean proof of Gardiner's collinear_lower_bound
     (T(X) >= ceil(q/4)); triples_parity_bound, Gardiner's strengthened form
-    q^2 - 1 <= (4q - 2) T(X), proved by Gardiner's own Lean proof parity_bound (MIT licence,
+    q^2 - 1 <= (4q - 2) T(X), proved by Gardiner's own Lean proof parity_bound (MIT license,
     copied verbatim); and theoremD_no_plane, the supplement N >= q^3 + 2q when no projective
     plane of order q exists (q >= 2), a consequence of the CKRS/Füredi intersection argument.
     Repeated rows are allowed throughout. The proofs use only the axioms propext,
@@ -109,7 +109,7 @@ sources:
     location: "Annals of Mathematical Statistics 23 (1952) 426-434"
     relationship: background
     note: >-
-      Bush's bound: for odd q an index-one orthogonal array of strength three has at most q + 1
+      Bush's bound: for odd q >= 3 an index-one orthogonal array of strength three has at most q + 1
       columns. Theorem A quantifies the excess over q^3 that this forces; the reduction used for
       Corollary B is the one on p. 431. Not formalized separately.
     author_endorsement: not-contacted
@@ -160,7 +160,7 @@ sources:
       Gardiner's Lemma 2 (T(X) >= ceil(q/4)) into the counting argument of the proof of CKRS
       Theorem 8.1. Füredi's theorem enters through Gardiner's Lean formalization of Sane's
       argument (furedi_sane_deletion), copied with the declarations it needs into
-      Can464/DSmallFurediSane.lean under the MIT licence. Gardiner's furedi_sane_deletion and its
+      Can464/DSmallFurediSane.lean under the MIT license. Gardiner's furedi_sane_deletion and its
       supporting declarations are the only reused Lean code by Gardiner on which the registered
       proofs depend. Also formalized in this repository, but not included in
       the registered claim set: triples_lemma, an alternative Lean proof of Gardiner's
@@ -192,7 +192,7 @@ sources:
 related_formalizations:
   - id: "https://github.com/renidrag/covering/tree/5f6e50d699824ff72233d38e6250fb71915a5be6"
     relationship: "builds-on"
-    note: "Gardiner's Lean proof of Füredi's theorem (Sane's argument) is copied under the MIT licence and used in the proof of Theorem D. His parity_bound is also copied, for triples_parity_bound, which is formalized in this repository, but not included in the registered claim set."
+    note: "Gardiner's Lean proof of Füredi's theorem (Sane's argument) is copied under the MIT license and used in the proof of Theorem D. His parity_bound is also copied, for triples_parity_bound, which is formalized in this repository, but not included in the registered claim set."
 
 status:
   scope: >-
@@ -288,7 +288,7 @@ fidelity:
     row indices. Inequalities with a division are multiplied out (4q in Lemma 1); bounds on
     N - q^t are stated in Q. Theorem A's finite part is stated as q^3 < 9 (N - q^3)^2 instead of
     N - q^3 > q^(3/2)/3; its limit part is a root-free inequality, not the liminf. Lemma 1 is
-    split into two theorems. Theorem D is stated as q^3 + D(q) <= N in N, with natural-number
+    split into two theorems. Theorem D is stated as q^3 + D(q) <= N over the natural numbers, with natural-number
     ceiling division in D(q); the remark D(q) >= (3q - 1)/2 is not stated. The definitions of
     Challenge.lean are repeated word for word from BushExcess/Defs.lean;
     tools/compare_statements.py checks this and compares each statement with the can-464
@@ -345,4 +345,4 @@ alignment:
       module: "Challenge"
       status: "complete"
 
-acknowledgements: "Lean 4 and Mathlib. Rob Gardiner's Lean code (MIT licence)."
+acknowledgements: "Lean 4 and Mathlib. Rob Gardiner's Lean code (MIT license)."
