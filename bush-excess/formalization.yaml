@@ -88,8 +88,8 @@ sources:
     relationship: background
     note: >-
       Gardiner's outer-point count is cited in the manuscript next to Lemma 1. Entry A uses
-      none of Gardiner's Lean code; the copied MIT-licensed code (Can464/DSmallFurediSane.lean)
-      serves entry D only.
+      none of Gardiner's Lean code; the copied MIT-licensed code (Can464/DSmallFurediSane.lean,
+      BushExcess/GardinerParity.lean) serves entry D only.
     author_endorsement: not-contacted
 
 related_formalizations: []
