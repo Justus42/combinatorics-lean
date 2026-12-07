@@ -1,10 +1,10 @@
 /-
-Definitions used by the statement files `ChallengeA.lean` and `ChallengeD.lean`, each stated once.
+Definitions used by the statement file `Challenge.lean`, each stated once.
 
-Every definition below is copied word for word into the statement file that uses it
-(`tools/compare_statements.py` checks this in CI). The solution modules `SolutionA.lean` and
-`SolutionD.lean` import this module, so that Palomar's comparator finds the same constants, with
-the same bodies, on both sides.
+Every definition below is copied word for word into the statement file
+(`tools/compare_statements.py` checks this in CI). The solution module `Solution.lean` imports
+this module, so that Palomar's comparator finds the same constants, with the same bodies, on both
+sides.
 
 The bodies are the ones of the source project `Justus42/open-conjecture-targets`,
 `ziele/can-464/lean/Can464/K3CouplingChallenge.lean` (covering arrays, rows, blocks) and

@@ -1,12 +1,13 @@
 {
-  "challenge_module": "ChallengeA",
-  "solution_module": "SolutionA",
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
   "theorem_names": [
     "BushExcess.parity_lemma",
     "BushExcess.coupling_bound",
     "BushExcess.theoremA_finite",
     "BushExcess.theoremA_limit",
-    "BushExcess.corollaryB"
+    "BushExcess.corollaryB",
+    "BushExcess.theoremD"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -11,15 +11,18 @@ public import Can464.K3CouplingChain
 public import Can464.K4RestChain
 public import Can464.K4RestCorollary
 public import Can464.K4RestLimit
+public import Can464.DSmallFurediSaneBridge
 
 /-!
-# Solution for entry A
+# Solution
 
 Each theorem below has exactly the statement of the theorem of the same name in
-`ChallengeA.lean`, built on the definitions of `BushExcess/Defs.lean` (word for word the
-definitions of `ChallengeA.lean`). Its proof is the corresponding theorem of the proof
-library `Can464/`, copied from `Justus42/open-conjecture-targets` (see `README.md`). The
-definitions there have the same bodies, so the types agree by unfolding.
+`Challenge.lean`, built on the definitions of `BushExcess/Defs.lean` (word for word the
+definitions of `Challenge.lean`). The proofs are the corresponding theorems of the proof library
+`Can464/`, copied from `Justus42/open-conjecture-targets` (see `README.md`); the definitions there
+have the same bodies, so the types agree by unfolding. The three statements that are formalized
+in this repository, but not included in the registered claim set (`triples_lemma`,
+`triples_parity_bound`, `theoremD_no_plane`) are in `Additional.lean`.
 -/
 
 @[expose] public section
@@ -91,5 +94,15 @@ theorem corollaryB :
     ∀ A : Fin N → Fin k → Fin q, IsCoveringArray N t k q A →
       (q : ℚ) ^ (2 * t - 3) < 9 * ((N : ℚ) - (q : ℚ) ^ t) ^ 2 :=
   Can464.K4Rest.k4Corollary
+
+/-- **Theorem D** (manuscript: Theorem D, inequality `eq:D`, Section "Small orders"): for odd
+`q ≥ 3`, every `CA(N; 3, q + 2, q)` (repeated rows allowed) has `N ≥ q³ + D(q)` with
+`D(q) = min(2q, ⌈q²(q − 1) L / (C(q+1, 3) − L)⌉)`, `L = ⌈q/4⌉`. No hypothesis: Füredi's theorem
+is proved in the solution (through Gardiner's Lean formalization of Sane's proof).
+Source: `Can464.DSmall.SatzDUnconditional`. -/
+theorem theoremD :
+  ∀ (q N : ℕ) (A : Fin N → Fin (q + 2) → Fin q),
+    Odd q → 3 ≤ q → IsCoveringArray N 3 (q + 2) q A → q ^ 3 + dBound q ≤ N :=
+  Can464.DSmall.satzDUnconditional
 
 end BushExcess

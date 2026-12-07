@@ -1,40 +1,22 @@
 # Mechanical preflight with Palomar's own reusable verifier, pinned to one PalomarSubmission commit.
 # Predictive only: no Palomar state, no credentials, no registry submission. Manual start only.
+# One registry entry: project bush-excess, comparator.json and formalization.yaml.
 name: Palomar preflight
 
 on:
   workflow_dispatch:
-    inputs:
-      entry:
-        description: "Registry entry: a (Lemma 1, Theorem A, Corollary B) or d (Lemma 2, Theorem D)"
-        type: choice
-        options: [a, d]
-        default: a
 
 permissions:
   contents: read
 
 jobs:
-  preflight-a:
-    if: inputs.entry == 'a'
+  preflight:
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
     with:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
-      request_id: bushexcessa1
+      request_id: bushexcess01
       mode: full
       execution_profile: palomar-standard-v1
-      options: '{"comparator_config_path":"bush-excess/comparator-a.json","project_path":"bush-excess","formalization_metadata_path":"bush-excess/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
-
-  preflight-d:
-    if: inputs.entry == 'd'
-    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
-    with:
-      repository: ${{ github.repository }}
-      commit: ${{ github.sha }}
-      pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
-      request_id: bushexcessd1
-      mode: full
-      execution_profile: palomar-standard-v1
-      options: '{"comparator_config_path":"bush-excess/comparator-d.json","project_path":"bush-excess","formalization_metadata_path":"bush-excess/entry-d/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+      options: '{"comparator_config_path":"bush-excess/comparator.json","project_path":"bush-excess","formalization_metadata_path":"bush-excess/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'

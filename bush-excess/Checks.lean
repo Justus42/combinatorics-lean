@@ -5,14 +5,16 @@ repository root).
 module
 
 public import Mathlib
-public import SolutionA
-public import SolutionD
+public import Solution
+public import Additional
 
 /-!
-# Checks (not part of any Palomar entry)
+# Checks (not part of the Palomar entry)
 
-1. The axioms of the nine compared theorems. CI fails if any list names something other than
-   `propext`, `Classical.choice`, `Quot.sound` (axiom gate, `.github/workflows/lean.yml`).
+1. The axioms of the six compared theorems (`Solution.lean`) and of the three theorems that are
+   formalized in this repository, but not included in the registered claim set
+   (`Additional.lean`). CI fails if any list names something other than `propext`,
+   `Classical.choice`, `Quot.sound` (axiom gate, `.github/workflows/lean.yml`).
 2. Bindings in the other direction: every statement of the source project `can-464` follows from
    the theorem of this project, by the same term.
    (`triples_parity_bound` has no source proposition there.)
@@ -22,15 +24,16 @@ public import SolutionD
 
 open BushExcess
 
--- 1. Axioms of the compared theorems.
+-- 1a. Axioms of the compared theorems (comparator.json).
 #print axioms BushExcess.parity_lemma
 #print axioms BushExcess.coupling_bound
 #print axioms BushExcess.theoremA_finite
 #print axioms BushExcess.theoremA_limit
 #print axioms BushExcess.corollaryB
+#print axioms BushExcess.theoremD
+-- 1b. Axioms of the theorems not included in the registered claim set (Additional.lean).
 #print axioms BushExcess.triples_lemma
 #print axioms BushExcess.triples_parity_bound
-#print axioms BushExcess.theoremD
 #print axioms BushExcess.theoremD_no_plane
 
 -- 2. Bindings to the statements of the source project.
