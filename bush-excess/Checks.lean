@@ -5,11 +5,10 @@ repository root).
 module
 
 public import Mathlib
-public import SolutionA
-public import SolutionD
+public import Solution
 
 /-!
-# Checks (not part of any Palomar entry)
+# Checks (not part of the Palomar entry)
 
 1. The axioms of the nine compared theorems. CI fails if any list names something other than
    `propext`, `Classical.choice`, `Quot.sound` (axiom gate, `.github/workflows/lean.yml`).

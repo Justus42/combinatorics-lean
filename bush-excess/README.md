@@ -10,12 +10,21 @@ Lean 4 formalization of the main results of
 
 Toolchain `leanprover/lean4:v4.35.0`, Mathlib `v4.35.0`. Every `.lean` file uses the module system.
 
-## Two registry entries
+## One registry entry
 
-| Entry | Statement file | Proof binding | Comparator | Metadata | Origin |
-|---|---|---|---|---|---|
-| A | `ChallengeA.lean` | `SolutionA.lean` | `comparator-a.json` | `formalization.yaml` | original (manuscript) |
-| D | `ChallengeD.lean` | `SolutionD.lean` | `comparator-d.json` | `entry-d/formalization.yaml` | source-based (adapts Colbourn–Kéri–Rivas Soriano–Schlage-Puchta, Thm 8.1, and Gardiner) |
+One project, one manuscript, one registry entry:
+
+| Statement file | Proof binding | Comparator | Metadata |
+|---|---|---|---|
+| `Challenge.lean` | `Solution.lean` | `comparator.json` | `formalization.yaml` |
+
+The nine theorems come in two parts. **Part A** (Lemma 1, Theorem A, Corollary B) is the main
+contribution of the manuscript. **Part D** (Lemma 2, Theorem D and its supplement) rests on prior
+work: Theorem D inserts Gardiner's Lemma 2 into the counting argument of the proof of Theorem 8.1
+of Colbourn–Kéri–Rivas Soriano–Schlage-Puchta, with Füredi's theorem; see "Relation to Gardiner's
+Lean code" below. Palomar admits one origin per entry: the entry is declared original (the
+manuscript as `original-proof`, for part A), and Colbourn–Kéri–Rivas Soriano–Schlage-Puchta and
+Gardiner are listed with relationship `other` and a note describing their substantive use.
 
 ## Theorem names
 
@@ -41,9 +50,9 @@ the manuscript and to the source declarations in `Can464/` (copied from the fold
 * `BushExcess/GardinerParity.lean`: Gardiner's `parity_bound` with the declarations it needs, copied
   verbatim from `renidrag/covering` (commit `5f6e50d`, MIT licence, notice and change list in the
   file); `BushExcess/TriplesParity.lean`: bridge to the statement `triples_parity_bound`.
-* `ChallengeA.lean`, `ChallengeD.lean`: statement files; they import only Mathlib and repeat the
-  needed definitions word for word from `BushExcess/Defs.lean`; each theorem is `sorry`.
-* `SolutionA.lean`, `SolutionD.lean`: the same theorems, each proved by the source proof in
+* `Challenge.lean`: the statement file; it imports only Mathlib and repeats the definitions word
+  for word from `BushExcess/Defs.lean`; each theorem is `sorry`.
+* `Solution.lean`: the same theorems, each proved by the source proof in
   `Can464/`; the definitions of `BushExcess` and `Can464` unfold to the same terms. Exception:
   `triples_parity_bound` is proved by Gardiner's `parity_bound` (`BushExcess/GardinerParity.lean`)
   through the bridge `BushExcess/TriplesParity.lean`, not by a proof in `Can464/`.
@@ -55,10 +64,10 @@ the manuscript and to the source declarations in `Can464/` (copied from the fold
   `Can464.Challenge` and the removed unused lemma `isCoveringArray_iff`. The `Can464/*Challenge.lean`
   files there are internal definition files of the development, not Palomar statement files.
   Paths such as `versuche/…` in their comments refer to `ziele/can-464/` of that repository.
-* `tools/compare_statements.py`: checks that the statement files repeat `BushExcess/Defs.lean`
+* `tools/compare_statements.py`: checks that the statement file repeats `BushExcess/Defs.lean`
   word for word, that each statement equals its source proposition in `Can464/` (whitespace
-  normalized), that `SolutionX.lean` states the same as `ChallengeX.lean`, that the comparator
-  files name the same theorems, and that the statement files import only Mathlib.
+  normalized), that `Solution.lean` states the same as `Challenge.lean`, that `comparator.json`
+  names the same theorems in the same order, and that the statement file imports only Mathlib.
   `--self-test` alters the files in memory and must detect each alteration.
 
 ## Differences from the manuscript's wording
@@ -83,7 +92,7 @@ commit `5f6e50d699824ff72233d38e6250fb71915a5be6`, file
 (`⌈q/4⌉ ≤ #collinear triples`), for a projective plane of odd order `q ≥ 3`.
 
 * `triples_lemma` is an alternative Lean proof of the statement of `collinear_lower_bound`
-  (through the parity lemma of entry A); it is not a new result.
+  (through the parity lemma of part A); it is not a new result.
 * `triples_parity_bound` reuses Gardiner's proof of `parity_bound`, copied verbatim
   (MIT licence) into `BushExcess/GardinerParity.lean`.
 * Füredi's theorem (used for Theorem D) is Gardiner's `furedi_sane_deletion`
@@ -96,7 +105,7 @@ Three separate checks, each with its own scope:
 
 1. **Kernel check.** Every proof builds in GitHub Actions from a fresh checkout with Lean 4.35.0
    and Mathlib v4.35.0; `#print axioms` names only `propext`, `Classical.choice`, `Quot.sound`;
-   `sorry` occurs only in the statement files (workflow `Lean build`). This says that the Lean
+   `sorry` occurs only in the statement file (workflow `Lean build`). This says that the Lean
    theorems are proved, not that they state what the manuscript says.
 2. **Statement fidelity.** The formal statements were compared line by line with the manuscript
    (and, where one exists, with the source statement in `Can464/`) by a separate AI reviewer

@@ -3,16 +3,16 @@
 
 Checks, for the project folder given as argument (default: the folder of this script's parent):
 
-1. Every definition block of ChallengeA.lean and ChallengeD.lean (docstring, `def`, `section`,
-   `variable`, `end` lines) occurs word for word in BushExcess/Defs.lean.
-2. The type of every theorem of the two statement files equals, up to whitespace, the body of the
+1. Every definition block of Challenge.lean (docstring, `def`, `section`, `variable`, `end`
+   lines) occurs word for word in BushExcess/Defs.lean.
+2. The type of every theorem of the statement file equals, up to whitespace, the body of the
    source proposition in Can464/ (the copied statement files of Justus42/open-conjecture-targets,
    ziele/can-464/lean/Can464), or in the directory given with --source. The theorems listed in
    NO_SOURCE have no such proposition (added after the copy); every other theorem must be in MAP.
-3. Every theorem of SolutionA.lean / SolutionD.lean has the same statement text as in the statement
-   file, and the two files have the same theorems.
-4. comparator-a.json / comparator-d.json name exactly the theorems of the statement file, in order.
-5. The statement files import only Mathlib.
+3. Every theorem of Solution.lean has the same statement text as in the statement file, and the
+   two files have the same theorems, in the same order.
+4. comparator.json names exactly the theorems of the statement file, in order.
+5. The statement file imports only Mathlib.
 
 --self-test runs the same checks on altered copies held in memory and fails unless every
 alteration is detected (negative control).
@@ -25,20 +25,19 @@ from pathlib import Path
 
 # (statement file, theorem, source file, source proposition)
 MAP = [
-    ("ChallengeA.lean", "parity_lemma", "K3CouplingChallenge.lean", "ParityLemma"),
-    ("ChallengeA.lean", "coupling_bound", "K3CouplingChallenge.lean", "CouplingBound"),
-    ("ChallengeA.lean", "theoremA_finite", "K4RestChallenge.lean", "K4FinBound81"),
-    ("ChallengeA.lean", "theoremA_limit", "K4RestChallenge.lean", "K4LimitBound"),
-    ("ChallengeA.lean", "corollaryB", "K4RestChallenge.lean", "K4Corollary"),
-    ("ChallengeD.lean", "triples_lemma", "DSmallChallenge.lean", "TriplesLemma"),
-    ("ChallengeD.lean", "theoremD", "DSmallFurediSaneChallenge.lean", "SatzDUnconditional"),
-    ("ChallengeD.lean", "theoremD_no_plane", "DSmallFurediSaneChallenge.lean",
+    ("Challenge.lean", "parity_lemma", "K3CouplingChallenge.lean", "ParityLemma"),
+    ("Challenge.lean", "coupling_bound", "K3CouplingChallenge.lean", "CouplingBound"),
+    ("Challenge.lean", "theoremA_finite", "K4RestChallenge.lean", "K4FinBound81"),
+    ("Challenge.lean", "theoremA_limit", "K4RestChallenge.lean", "K4LimitBound"),
+    ("Challenge.lean", "corollaryB", "K4RestChallenge.lean", "K4Corollary"),
+    ("Challenge.lean", "triples_lemma", "DSmallChallenge.lean", "TriplesLemma"),
+    ("Challenge.lean", "theoremD", "DSmallFurediSaneChallenge.lean", "SatzDUnconditional"),
+    ("Challenge.lean", "theoremD_no_plane", "DSmallFurediSaneChallenge.lean",
      "SatzDNoPlaneUnconditional"),
 ]
-# Theorems of the statement files without a source proposition in can-464.
-NO_SOURCE = [("ChallengeD.lean", "triples_parity_bound")]
-PAIRS = [("ChallengeA.lean", "SolutionA.lean", "comparator-a.json"),
-         ("ChallengeD.lean", "SolutionD.lean", "comparator-d.json")]
+# Theorems of the statement file without a source proposition in can-464.
+NO_SOURCE = [("Challenge.lean", "triples_parity_bound")]
+PAIRS = [("Challenge.lean", "Solution.lean", "comparator.json")]
 
 
 def norm(text):
@@ -126,16 +125,19 @@ def load(root, source_dir):
 
 def self_test(files, source):
     alterations = [
-        ("ChallengeA.lean", "81 ≤ q → Odd q →", "80 ≤ q → Odd q →"),
-        ("ChallengeD.lean", "q ^ 3 + 2 * q ≤ N", "q ^ 3 + q ≤ N"),
-        ("ChallengeA.lean", "∀ c : T, A i c = u c", "∀ c : T, A i c ≠ u c"),
-        ("ChallengeD.lean", "def tripleL (q : ℕ) : ℕ := (q + 3) / 4", "def tripleL (q : ℕ) : ℕ := (q + 2) / 4"),
-        ("SolutionD.lean", "Odd q → 3 ≤ q → IsCoveringArray", "3 ≤ q → IsCoveringArray"),
-        ("comparator-a.json", '"BushExcess.corollaryB"', '"BushExcess.corollaryC"'),
-        ("SolutionD.lean", "q ^ 2 - 1 ≤ (4 * q - 2) * transversalTriples",
+        ("Challenge.lean", "81 ≤ q → Odd q →", "80 ≤ q → Odd q →"),
+        ("Challenge.lean", "q ^ 3 + 2 * q ≤ N", "q ^ 3 + q ≤ N"),
+        ("Challenge.lean", "∀ c : T, A i c = u c", "∀ c : T, A i c ≠ u c"),
+        ("Challenge.lean", "def tripleL (q : ℕ) : ℕ := (q + 3) / 4", "def tripleL (q : ℕ) : ℕ := (q + 2) / 4"),
+        ("Solution.lean", "Odd q → 3 ≤ q → IsCoveringArray", "3 ≤ q → IsCoveringArray"),
+        ("comparator.json", '"BushExcess.corollaryB"', '"BushExcess.corollaryC"'),
+        ("Solution.lean", "q ^ 2 - 1 ≤ (4 * q - 2) * transversalTriples",
          "q ^ 2 - 1 ≤ (4 * q - 3) * transversalTriples"),
-        ("comparator-d.json", '"BushExcess.triples_parity_bound",\n', ""),
-        ("ChallengeD.lean", "theorem triples_parity_bound :", "theorem triples_parity_bound' :"),
+        ("comparator.json", '"BushExcess.triples_parity_bound",\n', ""),
+        ("Challenge.lean", "theorem triples_parity_bound :", "theorem triples_parity_bound' :"),
+        ("comparator.json", '"BushExcess.theoremD",\n    "BushExcess.theoremD_no_plane"',
+         '"BushExcess.theoremD_no_plane",\n    "BushExcess.theoremD"'),
+        ("Challenge.lean", "((blockDegree B x : ℤ) - ((q : ℤ) + 1))", "((blockDegree B x : ℤ) - (q : ℤ))"),
     ]
     ok = True
     for fname, old, new in alterations:

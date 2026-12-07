@@ -4,12 +4,12 @@ Lean 4 / Mathlib formalizations in combinatorics by Justus Jeserigk
 (ORCID [0000-0002-4796-075X](https://orcid.org/0000-0002-4796-075X)).
 
 Each project is a self-contained Lake project in its own folder, with its own toolchain,
-statement files (Palomar Challenges), comparator configurations and `formalization.yaml`.
+statement file (Palomar Challenge), comparator configuration and `formalization.yaml`.
 Later projects are added as further folders; no project imports another.
 
 | Folder | Content | Toolchain |
 |---|---|---|
-| [`bush-excess/`](bush-excess/README.md) | Strength-three covering arrays beyond Bush's bound: Lemma 1, Theorem A, Corollary B (entry A) and Lemma 2, Theorem D (entry D) | Lean v4.35.0, Mathlib v4.35.0 |
+| [`bush-excess/`](bush-excess/README.md) | A quantitative strengthening of Bush's bound for strength-three covering arrays: Lemma 1, Theorem A, Corollary B (part A) and Lemma 2, Theorem D (part D), one registry entry | Lean v4.35.0, Mathlib v4.35.0 |
 
 ## Declaration of AI use and verification
 
@@ -60,6 +60,7 @@ Builds run in GitHub Actions only on manual start:
   `sorry`; the gates must then fail.
 * `.github/workflows/palomar-preflight.yml` (`Palomar preflight`): Palomar's own reusable verifier
   at the pinned PalomarSubmission commit `e54accd4d2753bddebc7a485cad6f6ca73ec6df5`, profile
-  `palomar-standard-v1`, for entry `a` or `d`. Predictive only; it is not a registry submission.
+  `palomar-standard-v1`, for the single entry (`bush-excess/comparator.json`,
+  `bush-excess/formalization.yaml`). Predictive only; it is not a registry submission.
 
 Locally, in a project folder: `lake exe cache get && lake build`.

@@ -1,5 +1,5 @@
 name = "bush_excess"
-defaultTargets = ["Can464", "BushExcess", "ChallengeA", "ChallengeD", "SolutionA", "SolutionD", "Checks"]
+defaultTargets = ["Can464", "BushExcess", "Challenge", "Solution", "Checks"]
 
 [leanOptions]
 # As in the source project (Justus42/open-conjecture-targets, ziele/can-464/lean): no auto-bound implicits.
@@ -16,25 +16,19 @@ rev = "v4.35.0"
 name = "Can464"
 globs = ["Can464.+"]
 
-# The definitions of the two statement files, once each, word for word; Gardiner's parity bound
+# The definitions of the statement file, once each, word for word; Gardiner's parity bound
 # (GardinerParity, MIT) and its bridge to triples_parity_bound (TriplesParity).
 [[lean_lib]]
 name = "BushExcess"
 globs = ["BushExcess.+"]
 
-# Palomar statement files (Mathlib only) and the matching solution modules.
+# Palomar statement file (Mathlib only) and the matching solution module.
 [[lean_lib]]
-name = "ChallengeA"
+name = "Challenge"
 
 [[lean_lib]]
-name = "ChallengeD"
+name = "Solution"
 
-[[lean_lib]]
-name = "SolutionA"
-
-[[lean_lib]]
-name = "SolutionD"
-
-# Axiom prints and bindings checked by CI (not part of any Palomar entry).
+# Axiom prints and bindings checked by CI (not part of the Palomar entry).
 [[lean_lib]]
 name = "Checks"

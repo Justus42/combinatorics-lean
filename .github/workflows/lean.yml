@@ -60,7 +60,7 @@ jobs:
         run: |
           if [ -f tools/can464-source.sha256 ]; then sha256sum -c tools/can464-source.sha256; fi
 
-      - name: Statements against the definitions file and the comparator configs
+      - name: Statements against the definitions file and the comparator config
         run: |
           if [ -f tools/compare_statements.py ]; then
             python3 -I tools/compare_statements.py
@@ -108,13 +108,13 @@ jobs:
           name: build-txt-${{ matrix.project }}
           path: ${{ matrix.project }}/build.txt
 
-      - name: Axiom gate (every axiom list in build.txt, count fixed by the comparator configs)
+      - name: Axiom gate (every axiom list in build.txt, count fixed by the comparator config)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           # Every "#print axioms" result may name only propext, Classical.choice, Quot.sound.
           # "does not depend on any axioms" is allowed. The number of results must equal the
-          # number of theorem names in the comparator configs (Checks.lean prints each once).
-          want=$(python3 -I -c 'import glob,json; print(sum(len(json.load(open(f))["theorem_names"]) for f in glob.glob("comparator*.json")))')
+          # number of theorem names in comparator.json (Checks.lean prints each once).
+          want=$(python3 -I -c 'import json; print(len(json.load(open("comparator.json"))["theorem_names"]))')
           tr '\n' ' ' < build.txt > build1.txt
           grep -o "[^ ]*\.lean:[0-9]*:[0-9]*: [^ ]* \(depends on axioms: \[[^]]*\]\|does not depend on any axioms\)" build1.txt \
             > axiomlines.txt || true
@@ -135,7 +135,7 @@ jobs:
             echo "FAIL: $total axiom messages in build.txt, but only $n could be read"; fail=1
           fi
           if [ "$n" -ne "$want" ]; then
-            echo "FAIL: $n axiom lines, expected $want (theorem names in comparator*.json)"; fail=1
+            echo "FAIL: $n axiom lines, expected $want (theorem names in comparator.json)"; fail=1
           fi
           if [ "$fail" -ne 0 ]; then echo "axiom gate: FAIL ($n lines checked)"; exit 1; fi
           echo "axiom gate: OK, $n lines checked, axioms only propext, Classical.choice, Quot.sound"
@@ -143,13 +143,13 @@ jobs:
       - name: Sorry gate (only the statement modules, one per theorem)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          # The statement modules named in comparator*.json keep one sorry per theorem on purpose.
+          # The statement module named in comparator.json keeps one sorry per theorem on purpose.
           # Every other file must be free of sorry. Lean writes "declaration uses `sorry`".
           grep -n "declaration uses" build.txt || true
           python3 -I - <<'PY'
           import glob, json, re, sys
           allowed, want = {}, 0
-          for f in sorted(glob.glob("comparator*.json")):
+          for f in ["comparator.json"]:
               c = json.load(open(f))
               allowed[c["challenge_module"].replace(".", "/") + ".lean"] = len(c["theorem_names"])
           found, bad = {}, []
