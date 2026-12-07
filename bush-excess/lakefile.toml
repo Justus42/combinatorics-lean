@@ -1,0 +1,39 @@
+name = "bush_excess"
+defaultTargets = ["Can464", "BushExcess", "ChallengeA", "ChallengeD", "SolutionA", "SolutionD", "Checks"]
+
+[leanOptions]
+# As in the source project (Justus42/open-conjecture-targets, ziele/can-464/lean): no auto-bound implicits.
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.35.0"
+
+# Proof library, copied from the source project (see README.md).
+[[lean_lib]]
+name = "Can464"
+globs = ["Can464.+"]
+
+# The definitions of the two statement files, once each, word for word.
+[[lean_lib]]
+name = "BushExcess"
+globs = ["BushExcess.+"]
+
+# Palomar statement files (Mathlib only) and the matching solution modules.
+[[lean_lib]]
+name = "ChallengeA"
+
+[[lean_lib]]
+name = "ChallengeD"
+
+[[lean_lib]]
+name = "SolutionA"
+
+[[lean_lib]]
+name = "SolutionD"
+
+# Axiom prints and bindings checked by CI (not part of any Palomar entry).
+[[lean_lib]]
+name = "Checks"

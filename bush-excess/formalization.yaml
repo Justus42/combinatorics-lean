@@ -1,0 +1,199 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Entry A of the project bush-excess: Lemma 1, Theorem A, Corollary B (comparator-a.json).
+# Entry D (Lemma 2, Theorem D) has its own metadata file: entry-d/formalization.yaml.
+version: "v0.4"
+
+project:
+  name: "Strength-three covering arrays beyond Bush's bound: an excess of order q^(3/2)"
+  description: >-
+    A covering array CA(N; t, k, q) is an N x k array over q symbols in which, on any t columns,
+    every one of the q^t assignments occurs in some row; so N >= q^t, with equality exactly for an
+    orthogonal array of index one. For odd q, Bush (1952) showed that an index-one orthogonal
+    array of strength three has at most q + 1 columns, so every CA(N; 3, q + 2, q) has N > q^3.
+    This project proves in Lean 4 with Mathlib that the excess N - q^3 grows like q^(3/2):
+    for odd q >= 81 every CA(N; 3, q + 2, q) satisfies q^3 < 9 (N - q^3)^2, that is
+    N - q^3 > q^(3/2)/3 (Theorem A, finite part); a root-free inequality whose limit form gives
+    the asymptotic constant ((2000/729)^(1/4) + (5/3)^(1/2))^(-1), about 0.3879 (Theorem A,
+    limit part); and for t >= 3, odd q >= 81 and k >= q + t - 1, every CA(N; t, k, q) satisfies
+    q^(2t-3) < 9 (N - q^t)^2 (Corollary B). The proof rests on a parity and coupling lemma for
+    symbol cuts (Lemma 1), also formalized. Repeated rows are allowed throughout. The proofs
+    use only the axioms propext, Classical.choice and Quot.sound. The mathematics, the Lean
+    proofs and the text were produced by AI systems under the author's direction; no human
+    expert has checked the proofs (see automation and review below).
+  authors:
+    - name: "Justus Jeserigk"
+      orcid: "0000-0002-4796-075X"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "Justus Jeserigk"
+      orcid: "0000-0002-4796-075X"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05B15", "05B40", "05B25"]
+
+sources:
+  - title: "A quantitative strengthening of Bush's bound for strength-three covering arrays"
+    authors:
+      - name: "Justus Jeserigk"
+        orcid: "0000-0002-4796-075X"
+    type: original-proof
+    relationship: other
+    location: >-
+      Manuscript docs/manuskript/r1_manuskript.tex in the GitHub repository
+      Justus42/covering-arrays-theory (commit 40b8d04, SHA-256
+      d74d15b2cb7e87ad54568f9c1fdfda1f1d9a78e126d7b98ffe221d6ea5d255b8): Lemma "Parity and
+      coupling" (lem:parity), Theorem A, Corollary B.
+    note: >-
+      Manuscript by the author of this formalization, produced with AI systems; not peer
+      reviewed and not published in a journal. It first presents Lemma 1, Theorem A and
+      Corollary B as formalized here. Its other results (the relaxation witness, the sharper cut
+      inequality, the upper constructions, Theorem C) are not part of this entry.
+  - title: "Orthogonal arrays of index unity"
+    authors:
+      - "K. A. Bush"
+    type: paper
+    location: "Annals of Mathematical Statistics 23 (1952) 426-434"
+    relationship: background
+    note: >-
+      Bush's bound: for odd q an index-one orthogonal array of strength three has at most q + 1
+      columns. Theorem A quantifies the excess over q^3 that this forces; the reduction used for
+      Corollary B is the one on p. 431. Not formalized separately.
+    author_endorsement: not-contacted
+  - title: "Covering and radius-covering arrays: constructions and classification"
+    authors:
+      - "C. J. Colbourn"
+      - "G. Kéri"
+      - "P. P. Rivas Soriano"
+      - "J.-C. Schlage-Puchta"
+    type: paper
+    location: "Discrete Applied Mathematics 158 (2010) 1158-1180, Theorem 8.1 and equation (7)"
+    relationship: background
+    note: >-
+      Theorem 8.1 gives a constant lower bound on the excess for odd q >= 11; the symbol cut
+      and the counting in its proof are the starting point of Lemma 1, and its equation (7) is the
+      reduction behind Corollary B. The parity and coupling inequality of Lemma 1 and the
+      q^(3/2) bound are new in the manuscript, according to an AI literature comparison
+      (not a priority claim checked by a human expert).
+    author_endorsement: not-contacted
+  - title: "Lower bounds for C(q^2+q+2, q+2, 3), odd q >= 3"
+    authors:
+      - "Rob Gardiner"
+    id: "doi:10.5281/zenodo.23652462"
+    type: "software and note (GitHub repository with Lean 4 code)"
+    location: "https://github.com/renidrag/covering/tree/5f6e50d699824ff72233d38e6250fb71915a5be6"
+    relationship: background
+    note: >-
+      Gardiner's outer-point count is cited in the manuscript next to Lemma 1. Entry A uses
+      none of Gardiner's Lean code; the copied MIT-licensed code (Can464/DSmallFurediSane.lean)
+      serves entry D only.
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Formalized and proved: Lemma 1 in two parts (parity part and coupling inequality, each
+    multiplied by 4q), Theorem A in the forms q^3 < 9 (N - q^3)^2 for odd q >= 81 and the
+    root-free limit inequality, and Corollary B as q^(2t-3) < 9 (N - q^t)^2. Not formalized:
+    the liminf statement itself (only its root-free form), the derivation of N - q^3 > q^(3/2)/3
+    from q^3 < 9 (N - q^3)^2 (immediate since N >= q^3), and the manuscript's prose results
+    named in sources.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "BushExcess.parity_lemma, BushExcess.coupling_bound"
+      file: "SolutionA.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator-a.json"
+      literature_dependencies: []
+    - declaration: "BushExcess.theoremA_finite, BushExcess.theoremA_limit"
+      file: "SolutionA.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator-a.json"
+      literature_dependencies: []
+    - declaration: "BushExcess.corollaryB"
+      file: "SolutionA.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator-a.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude (Anthropic)", "ChatGPT (OpenAI)", "Gemini (Google)"]
+      framework: "Claude Code (for the Lean work)"
+      tool_setup: >-
+        The problem analysis, the proofs, the computations, the Lean formalization and the
+        manuscript text were produced by AI systems: Claude (Anthropic, including Claude Code for
+        the Lean work), ChatGPT (OpenAI) and Gemini (Google). Claude Code sessions wrote the Lean
+        files, built them in GitHub Actions with Lean 4.35.0 and Mathlib v4.35.0, checked
+        #print axioms and compared the formal statements with the manuscript. The Lean files of
+        this repository are copied from the folder ziele/can-464/lean of the repository
+        Justus42/open-conjecture-targets (file hashes in tools/can464-source.sha256).
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based, not tracked"
+        hardware: "API-only agents; builds on GitHub-hosted runners"
+      prompting_notes: >-
+        Prompt logs are not included. The work followed written protocols and task files in
+        the repositories Justus42/open-conjecture-targets and Justus42/covering-arrays-theory.
+  spend_usd: "subscription-based, not tracked"
+  notes: >-
+    The author is not a mathematician and has not checked the proofs. He chose the problem,
+    directed and coordinated the AI systems, decided which results to pursue and to publish, and
+    takes responsibility for the publication. Correctness rests on the Lean kernel check;
+    the informal proofs were read only by AI systems.
+
+fidelity:
+  divergences: >-
+    Rows are a function A : Fin N -> Fin k -> Fin q, so repeated rows are allowed and N counts
+    row indices. Inequalities with a division are multiplied out (4q in Lemma 1); bounds on
+    N - q^t are stated in Q. Theorem A's finite part is stated as q^3 < 9 (N - q^3)^2 instead of
+    N - q^3 > q^(3/2)/3; its limit part is a root-free inequality, not the liminf. Lemma 1 is
+    split into two theorems. The definitions are repeated word for word from BushExcess/Defs.lean
+    in ChallengeA.lean; tools/compare_statements.py checks this and compares each statement with
+    the can-464 source.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "AI systems (Claude, ChatGPT, Gemini): every prose proof was written by one system and read by another; the manuscript was read twice by a further system acting as referee"
+  notes: >-
+    No human mathematical review. The formal statements were compared line by line with the
+    manuscript by AI systems. The manuscript is not peer reviewed.
+
+alignment:
+  namespace: "BushExcess"
+  statements:
+    - source: "Lemma 1 (Parity and coupling), parity part (manuscript lem:parity)"
+      lean: "BushExcess.parity_lemma"
+      module: "ChallengeA"
+      status: "complete"
+      note: "Multiplied by 4q."
+    - source: "Lemma 1 (Parity and coupling), coupling inequality (manuscript lem:parity)"
+      lean: "BushExcess.coupling_bound"
+      module: "ChallengeA"
+      status: "complete"
+      note: "Multiplied by 4q."
+    - source: "Theorem A, finite part: N - q^3 > q^(3/2)/3 for odd q >= 81"
+      lean: "BushExcess.theoremA_finite"
+      module: "ChallengeA"
+      status: "complete"
+      note: "Stated as q^3 < 9 (N - q^3)^2."
+    - source: "Theorem A, limit part (manuscript eq:limit)"
+      lean: "BushExcess.theoremA_limit"
+      module: "ChallengeA"
+      status: "partial"
+      note: "Root-free inequality; the liminf form is not stated."
+    - source: "Corollary B (higher strength, manuscript sec:higher)"
+      lean: "BushExcess.corollaryB"
+      module: "ChallengeA"
+      status: "complete"
+      note: "Stated as q^(2t-3) < 9 (N - q^t)^2."
+
+acknowledgements: "Lean 4 and Mathlib."

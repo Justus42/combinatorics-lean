@@ -1,0 +1,187 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Entry D of the project bush-excess: Lemma 2, Theorem D and its supplement (comparator-d.json).
+# Entry A (Lemma 1, Theorem A, Corollary B) has the metadata file ../formalization.yaml.
+version: "v0.4"
+
+project:
+  name: "Finite lower bounds for strength-three covering arrays with q + 2 columns, odd q, via collinear triples"
+  description: >-
+    A covering array CA(N; 3, k, q) is an N x k array over q symbols in which, on any three
+    columns, every one of the q^3 assignments occurs in some row. For odd q, Bush's bound gives
+    N > q^3 when k = q + 2. This entry proves in Lean 4 with Mathlib, for odd q >= 3, that every
+    CA(N; 3, q + 2, q) has N >= q^3 + D(q) with D(q) = min(2q, ceil(q^2 (q - 1) L / (C(q + 1, 3) - L)))
+    and L = ceil(q/4) (Theorem D), and N >= q^3 + 2q when no projective plane of order q exists
+    (supplement, proved for q >= 2). The proof combines a lower bound of ceil(q/4) on the
+    collinear triples among q + 2 points of a projective plane of order q (Lemma 2, after
+    Gardiner) with the counting argument in the proof of Theorem 8.1 of Colbourn, Kéri, Rivas
+    Soriano and Schlage-Puchta (2010) and Füredi's theorem on projective planes as 2-covers,
+    whose Lean proof (Sane's elementary argument) is Gardiner's MIT-licensed Lean code, copied
+    with attribution. Repeated rows are allowed. The proofs use only the axioms propext,
+    Classical.choice and Quot.sound. The mathematics and the Lean proofs were produced by AI
+    systems under the author's direction; no human expert has checked the proofs.
+  authors:
+    - name: "Justus Jeserigk"
+      orcid: "0000-0002-4796-075X"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "Justus Jeserigk"
+      orcid: "0000-0002-4796-075X"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05B15", "05B40", "05B25"]
+
+sources:
+  - title: "Covering and radius-covering arrays: constructions and classification"
+    authors:
+      - "C. J. Colbourn"
+      - "G. Kéri"
+      - "P. P. Rivas Soriano"
+      - "J.-C. Schlage-Puchta"
+    type: paper
+    location: "Discrete Applied Mathematics 158 (2010) 1158-1180, Theorem 8.1 and its proof"
+    relationship: adapts
+    note: >-
+      Theorem D takes the counting argument of the proof of Theorem 8.1 (which gives a constant
+      lower bound on N - q^3 for odd q >= 11) and inserts the triple bound of Lemma 2.
+    author_endorsement: not-contacted
+  - title: "Lower bounds for C(q^2+q+2, q+2, 3), odd q >= 3"
+    authors:
+      - "Rob Gardiner"
+    id: "doi:10.5281/zenodo.23652462"
+    type: "software and note (GitHub repository with Lean 4 code)"
+    location: >-
+      https://github.com/renidrag/covering/tree/5f6e50d699824ff72233d38e6250fb71915a5be6;
+      Lean: lean/CoveringDesigns/ProjectiveLinkBounds/Deletion.lean (furedi_sane_deletion) and
+      the declarations it uses
+    relationship: adapts
+    note: >-
+      Lemma 2 is Gardiner's geometric lemma; its Lean proof in this project is new (it goes
+      through the parity lemma of entry A). Gardiner's Lean proof of Füredi's theorem (Sane's
+      argument) is copied, with the declarations it needs, into Can464/DSmallFurediSane.lean under
+      the MIT licence; the file lists every change (namespace, imports, selection of declarations).
+    license: "MIT"
+    author_endorsement: not-contacted
+  - title: "A projective plane is an outstanding 2-cover"
+    authors:
+      - "Z. Füredi"
+    type: paper
+    location: "Discrete Mathematics 74 (1989) 321-324"
+    relationship: background
+    note: "Füredi's theorem, used in the proof of Theorem D through Gardiner's Lean formalization."
+    author_endorsement: not-contacted
+  - title: "On affine and projective failed designs"
+    authors:
+      - "S. S. Sane"
+    type: paper
+    location: "Journal of Combinatorial Mathematics and Combinatorial Computing 9 (1991) 209-219"
+    relationship: background
+    note: "Elementary proof of Füredi's theorem, the one formalized by Gardiner."
+    author_endorsement: not-contacted
+  - title: "A quantitative strengthening of Bush's bound for strength-three covering arrays"
+    authors:
+      - name: "Justus Jeserigk"
+        orcid: "0000-0002-4796-075X"
+    type: preprint
+    location: >-
+      Manuscript docs/manuskript/r1_manuskript.tex in the GitHub repository
+      Justus42/covering-arrays-theory (commit 40b8d04, SHA-256
+      d74d15b2cb7e87ad54568f9c1fdfda1f1d9a78e126d7b98ffe221d6ea5d255b8), Section "Small orders":
+      Lemma "Gardiner" (lem:triples), Theorem D.
+    relationship: other
+    note: >-
+      Manuscript by the author of this formalization (produced with AI systems, not peer reviewed)
+      that states Lemma 2 and Theorem D in the form formalized here.
+    author_endorsement: participated
+
+related_formalizations:
+  - id: "https://github.com/renidrag/covering/tree/5f6e50d699824ff72233d38e6250fb71915a5be6"
+    relationship: "builds-on"
+    note: "Gardiner's Lean proof of Füredi's theorem (Sane's argument) is copied under the MIT licence."
+
+status:
+  scope: >-
+    Formalized and proved: Lemma 2 (T(X) >= ceil(q/4) for every set X of q + 2 points of a family
+    of blocks of size q + 1 on q^2 + q + 1 points covering each pair exactly once, q >= 3 odd),
+    Theorem D (N >= q^3 + D(q) for odd q >= 3), and the supplement (N >= q^3 + 2q without a
+    projective plane of order q, for q >= 2). Not formalized: the numerical table of the
+    manuscript's Section "Small orders" and the comparison with other bounds.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "BushExcess.triples_lemma"
+      file: "SolutionD.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator-d.json"
+      literature_dependencies: []
+    - declaration: "BushExcess.theoremD, BushExcess.theoremD_no_plane"
+      file: "SolutionD.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator-d.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude (Anthropic)", "ChatGPT (OpenAI)", "Gemini (Google)"]
+      framework: "Claude Code (for the Lean work)"
+      tool_setup: >-
+        The proofs, the Lean formalization and the text were produced by AI systems: Claude
+        (Anthropic, including Claude Code for the Lean work), ChatGPT (OpenAI) and Gemini
+        (Google). Claude Code sessions wrote the Lean files (except Gardiner's copied code), built
+        them in GitHub Actions with Lean 4.35.0 and Mathlib v4.35.0, checked #print axioms and
+        compared the formal statements with the manuscript. The Lean files are copied from the
+        folder ziele/can-464/lean of the repository Justus42/open-conjecture-targets (file hashes
+        in tools/can464-source.sha256).
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based, not tracked"
+        hardware: "API-only agents; builds on GitHub-hosted runners"
+      prompting_notes: >-
+        Prompt logs are not included. The work followed written protocols and task files in
+        the repositories Justus42/open-conjecture-targets and Justus42/covering-arrays-theory.
+  spend_usd: "subscription-based, not tracked"
+  notes: >-
+    The author is not a mathematician and has not checked the proofs. He chose the problem,
+    directed and coordinated the AI systems, decided which results to pursue and to publish, and
+    takes responsibility for the publication. Correctness rests on the Lean kernel check.
+
+fidelity:
+  divergences: >-
+    Rows are a function A : Fin N -> Fin (q + 2) -> Fin q, so repeated rows are allowed. A
+    projective plane of order q in Lemma 2 is an indexed family of blocks of size q + 1 on
+    q^2 + q + 1 points covering every pair of distinct points exactly once; in the supplement,
+    the existence of a projective plane of order q is stated with Mathlib's
+    Configuration.ProjectivePlane (finite points and lines, order = q; HasProjectivePlaneOfOrder). The supplement is stated for q >= 2 instead
+    of odd q >= 3. D(q) uses natural-number ceiling division. The definitions are repeated word
+    for word from BushExcess/Defs.lean in ChallengeD.lean.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "AI systems (Claude, ChatGPT, Gemini): every prose proof was written by one system and read by another; the manuscript was read twice by a further system acting as referee"
+  notes: >-
+    No human mathematical review. The formal statements were compared line by line with the
+    manuscript by AI systems. The manuscript is not peer reviewed.
+
+alignment:
+  namespace: "BushExcess"
+  statements:
+    - source: "Lemma 2 (Gardiner), manuscript lem:triples: T(X) >= ceil(q/4)"
+      lean: "BushExcess.triples_lemma"
+      module: "ChallengeD"
+      status: "complete"
+    - source: "Theorem D, manuscript eq:D: N >= q^3 + D(q) for odd q >= 3"
+      lean: "BushExcess.theoremD"
+      module: "ChallengeD"
+      status: "complete"
+    - source: "Theorem D, last sentence: N >= q^3 + 2q without a projective plane of order q"
+      lean: "BushExcess.theoremD_no_plane"
+      module: "ChallengeD"
+      status: "complete"
+      note: "Stated for q >= 2; the manuscript says odd q >= 3."
+
+acknowledgements: "Lean 4 and Mathlib. Rob Gardiner's Lean code (MIT licence)."

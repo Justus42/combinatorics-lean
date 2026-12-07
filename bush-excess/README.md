@@ -1,0 +1,74 @@
+# bush-excess
+
+Lean 4 formalization of the main results of
+
+> J. Jeserigk, *A quantitative strengthening of Bush's bound for strength-three covering arrays*,
+> manuscript `docs/manuskript/r1_manuskript.tex` in the repository
+> [`Justus42/covering-arrays-theory`](https://github.com/Justus42/covering-arrays-theory)
+> (commit `40b8d04`, SHA-256 `d74d15b2cb7e87ad54568f9c1fdfda1f1d9a78e126d7b98ffe221d6ea5d255b8`).
+> Not peer reviewed; produced with AI systems (see the repository README).
+
+Toolchain `leanprover/lean4:v4.35.0`, Mathlib `v4.35.0`. Every `.lean` file uses the module system.
+
+## Two registry entries
+
+| Entry | Statement file | Proof binding | Comparator | Metadata | Origin |
+|---|---|---|---|---|---|
+| A | `ChallengeA.lean` | `SolutionA.lean` | `comparator-a.json` | `formalization.yaml` | original (manuscript) |
+| D | `ChallengeD.lean` | `SolutionD.lean` | `comparator-d.json` | `entry-d/formalization.yaml` | source-based (adapts Colbourn–Kéri–Rivas Soriano–Schlage-Puchta, Thm 8.1, and Gardiner) |
+
+## Theorem names
+
+The compared theorems carry English names in the namespace `BushExcess`. The table maps them to
+the manuscript and to the source declarations in `Can464/` (copied from the folder
+`ziele/can-464/lean/Can464` of `Justus42/open-conjecture-targets`, where the proofs were developed).
+
+| Lean (`BushExcess.…`) | Manuscript | Source proposition (`Can464.…`) | Source proof (`Can464.…`) |
+|---|---|---|---|
+| `parity_lemma` | Lemma 1 (Parity and coupling), parity part, `lem:parity` | `K3Coupling.ParityLemma` | `K3Coupling.parityLemma` |
+| `coupling_bound` | Lemma 1, coupling inequality | `K3Coupling.CouplingBound` | `K3Coupling.couplingBound` |
+| `theoremA_finite` | Theorem A, finite part (odd `q ≥ 81`) | `K4Rest.K4FinBound81` | `K4Rest.k4FinBound81` |
+| `theoremA_limit` | Theorem A, limit part `eq:limit`, root-free | `K4Rest.K4LimitBound` | `K4Rest.k4LimitBound` |
+| `corollaryB` | Corollary B (higher strength) | `K4Rest.K4Corollary` | `K4Rest.k4Corollary` |
+| `triples_lemma` | Lemma 2 (Gardiner), `lem:triples` | `DSmall.TriplesLemma` | `DSmall.triplesLemma` |
+| `theoremD` | Theorem D, `eq:D` | `DSmall.SatzDUnconditional` | `DSmall.satzDUnconditional` |
+| `theoremD_no_plane` | Theorem D, supplement (no projective plane) | `DSmall.SatzDNoPlaneUnconditional` | `DSmall.satzDNoPlaneUnconditional` |
+
+## Files
+
+* `BushExcess/Defs.lean`: every definition used in the statements, once (namespace `BushExcess`).
+* `ChallengeA.lean`, `ChallengeD.lean`: statement files; they import only Mathlib and repeat the
+  needed definitions word for word from `BushExcess/Defs.lean`; each theorem is `sorry`.
+* `SolutionA.lean`, `SolutionD.lean`: the same theorems, each proved by the source proof in
+  `Can464/`; the definitions of `BushExcess` and `Can464` unfold to the same terms.
+* `Checks.lean`: `#print axioms` of all eight theorems, the reverse bindings (each source
+  proposition from the `BushExcess` theorem) and a definitional equality (`Iff.rfl`/`rfl`) for
+  every definition against its `Can464` copy.
+* `Can464/`: the 23 proof files copied from `open-conjecture-targets`. 22 are byte-identical
+  (`tools/can464-source.sha256`); `K3CouplingChain.lean` differs only by the removed import
+  `Can464.Challenge` and the removed unused lemma `isCoveringArray_iff`. The `Can464/*Challenge.lean`
+  files there are internal definition files of the development, not Palomar statement files.
+  Paths such as `versuche/…` in their comments refer to `ziele/can-464/` of that repository.
+* `tools/compare_statements.py`: checks that the statement files repeat `BushExcess/Defs.lean`
+  word for word, that each statement equals its source proposition in `Can464/` (whitespace
+  normalized), that `SolutionX.lean` states the same as `ChallengeX.lean`, that the comparator
+  files name the same theorems, and that the statement files import only Mathlib.
+  `--self-test` alters the files in memory and must detect each alteration.
+
+## Differences from the manuscript's wording
+
+* Rows are a function `A : Fin N → Fin k → Fin q`: repeated rows are allowed, `N` counts indices.
+* Inequalities with a division are multiplied out (`4q` in Lemma 1); bounds on `N − q^t` are in `ℚ`.
+* Theorem A's finite part is `q³ < 9 (N − q³)²`; the manuscript's `N − q³ > q^{3/2}/3` follows
+  since `N ≥ q³` (not formalized separately). Corollary B likewise.
+* Theorem A's limit part is a root-free inequality, not the `liminf` statement itself.
+* Theorem D's supplement is proved for `q ≥ 2`, the manuscript states odd `q ≥ 3`.
+
+## Build
+
+```
+lake exe cache get
+lake build
+python3 tools/compare_statements.py && python3 tools/compare_statements.py --self-test
+sha256sum -c tools/can464-source.sha256
+```

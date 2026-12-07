@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Text comparison of the statement files against their sources.
+
+Checks, for the project folder given as argument (default: the folder of this script's parent):
+
+1. Every definition block of ChallengeA.lean and ChallengeD.lean (docstring, `def`, `section`,
+   `variable`, `end` lines) occurs word for word in BushExcess/Defs.lean.
+2. The type of every theorem of the two statement files equals, up to whitespace, the body of the
+   source proposition in Can464/ (the copied statement files of Justus42/open-conjecture-targets,
+   ziele/can-464/lean/Can464), or in the directory given with --source.
+3. Every theorem of SolutionA.lean / SolutionD.lean has the same statement text as in the statement
+   file, and the two files have the same theorems.
+4. comparator-a.json / comparator-d.json name exactly the theorems of the statement file, in order.
+5. The statement files import only Mathlib.
+
+--self-test runs the same checks on altered copies held in memory and fails unless every
+alteration is detected (negative control).
+Exit code 0 only if every check passes.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+# (statement file, theorem, source file, source proposition)
+MAP = [
+    ("ChallengeA.lean", "parity_lemma", "K3CouplingChallenge.lean", "ParityLemma"),
+    ("ChallengeA.lean", "coupling_bound", "K3CouplingChallenge.lean", "CouplingBound"),
+    ("ChallengeA.lean", "theoremA_finite", "K4RestChallenge.lean", "K4FinBound81"),
+    ("ChallengeA.lean", "theoremA_limit", "K4RestChallenge.lean", "K4LimitBound"),
+    ("ChallengeA.lean", "corollaryB", "K4RestChallenge.lean", "K4Corollary"),
+    ("ChallengeD.lean", "triples_lemma", "DSmallChallenge.lean", "TriplesLemma"),
+    ("ChallengeD.lean", "theoremD", "DSmallFurediSaneChallenge.lean", "SatzDUnconditional"),
+    ("ChallengeD.lean", "theoremD_no_plane", "DSmallFurediSaneChallenge.lean",
+     "SatzDNoPlaneUnconditional"),
+]
+PAIRS = [("ChallengeA.lean", "SolutionA.lean", "comparator-a.json"),
+         ("ChallengeD.lean", "SolutionD.lean", "comparator-d.json")]
+
+
+def norm(text):
+    return " ".join(text.split())
+
+
+def source_body(text, name):
+    m = re.search(r"^def " + re.escape(name) + r" : Prop :=\n(.*?)(?=\n\n|\nend )", text,
+                  re.S | re.M)
+    return None if m is None else m.group(1)
+
+
+def theorems(text):
+    """Map theorem name -> statement text (between `theorem name :` and the final `:=`)."""
+    out = {}
+    for m in re.finditer(r"^theorem (\S+) :\n(.*?) :=(?: by\n  sorry|\n  \S+)\n", text,
+                         re.S | re.M):
+        out[m.group(1)] = m.group(2)
+    return out
+
+
+def def_blocks(text):
+    """Definition blocks: paragraphs (separated by blank lines) that contain a `def` or are
+    `section`/`variable`/`end` lines, between `universe u v` and the first theorem."""
+    start = text.index("universe u v\n") + len("universe u v\n")
+    first_thm = text.index("\ntheorem ", start)
+    stop = text.rindex("\n/-- ", start, first_thm)
+    body = text[start:stop]
+    return [p.strip("\n") for p in body.split("\n\n") if p.strip()]
+
+
+def check(files, source):
+    errors = []
+    defs = files["BushExcess/Defs.lean"]
+    for chal, sol, comp in PAIRS:
+        ctext = files[chal]
+        imports = re.findall(r"^\s*(?:public\s+)?import\s+(\S+)", ctext, re.M)
+        if imports != ["Mathlib"]:
+            errors.append(f"{chal}: imports {imports}, expected only Mathlib")
+        for block in def_blocks(ctext):
+            if block not in defs:
+                errors.append(f"{chal}: definition block not word for word in Defs.lean: "
+                              f"{block.splitlines()[-1][:70]!r}")
+        cthms = theorems(ctext)
+        sthms = theorems(files[sol])
+        if list(cthms) != list(sthms):
+            errors.append(f"{sol}: theorems {list(sthms)} differ from {chal}: {list(cthms)}")
+        for name, stmt in cthms.items():
+            if name in sthms and sthms[name] != stmt:
+                errors.append(f"{sol}: statement of {name} differs from {chal}")
+        names = json.loads(files[comp])["theorem_names"]
+        if names != ["BushExcess." + n for n in cthms]:
+            errors.append(f"{comp}: theorem_names {names} differ from {chal}")
+    for chal, name, sfile, sname in MAP:
+        cthms = theorems(files[chal])
+        if name not in cthms:
+            errors.append(f"{chal}: theorem {name} missing")
+            continue
+        body = source_body(source[sfile], sname)
+        if body is None:
+            errors.append(f"{sfile}: def {sname} not found")
+        elif norm(cthms[name]) != norm(body):
+            errors.append(f"{chal}: {name} differs from {sfile}: {sname}")
+        else:
+            print(f"ok  {chal}:{name}  ==  {sfile}:{sname}")
+    return errors
+
+
+def load(root, source_dir):
+    names = ["BushExcess/Defs.lean"] + [x for p in PAIRS for x in p]
+    files = {n: (root / n).read_text(encoding="utf-8") for n in names}
+    source = {s: (source_dir / s).read_text(encoding="utf-8") for _, _, s, _ in MAP}
+    return files, source
+
+
+def self_test(files, source):
+    alterations = [
+        ("ChallengeA.lean", "81 ≤ q → Odd q →", "80 ≤ q → Odd q →"),
+        ("ChallengeD.lean", "q ^ 3 + 2 * q ≤ N", "q ^ 3 + q ≤ N"),
+        ("ChallengeA.lean", "∀ c : T, A i c = u c", "∀ c : T, A i c ≠ u c"),
+        ("ChallengeD.lean", "def tripleL (q : ℕ) : ℕ := (q + 3) / 4", "def tripleL (q : ℕ) : ℕ := (q + 2) / 4"),
+        ("SolutionD.lean", "Odd q → 3 ≤ q → IsCoveringArray", "3 ≤ q → IsCoveringArray"),
+        ("comparator-a.json", '"BushExcess.corollaryB"', '"BushExcess.corollaryC"'),
+    ]
+    ok = True
+    for fname, old, new in alterations:
+        altered = dict(files)
+        if old not in altered[fname]:
+            print(f"SELF-TEST SETUP FAIL: {old!r} not in {fname}")
+            ok = False
+            continue
+        altered[fname] = altered[fname].replace(old, new, 1)
+        errs = check(altered, source)
+        print(f"self-test {fname}: {old!r} -> {new!r}: "
+              f"{'detected' if errs else 'NOT DETECTED'}")
+        ok = ok and bool(errs)
+    return ok
+
+
+def main(argv):
+    root = Path(__file__).resolve().parent.parent
+    source_dir = root / "Can464"
+    args = list(argv)
+    if "--source" in args:
+        i = args.index("--source")
+        source_dir = Path(args[i + 1])
+        del args[i:i + 2]
+    files, source = load(root, source_dir)
+    if "--self-test" in args:
+        ok = self_test(files, source)
+        print("self-test: " + ("OK, every alteration detected" if ok else "FAIL"))
+        return 0 if ok else 1
+    errors = check(files, source)
+    for e in errors:
+        print("FAIL " + e)
+    print("compare_statements: " + ("OK" if not errors else f"{len(errors)} error(s)"))
+    return 0 if not errors else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

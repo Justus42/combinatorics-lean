@@ -1,0 +1,174 @@
+# Build and gates for every Lean project folder of this repository. Manual start only.
+name: Lean build
+
+on:
+  workflow_dispatch:
+    inputs:
+      negative_control:
+        description: Add a file with an own axiom and a sorry; every gate must then fail
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [bush-excess]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        # explicit bash: -eo pipefail, so `lake build | tee` fails when the build fails
+        shell: bash
+        working-directory: ${{ matrix.project }}
+    steps:
+      - name: Fresh checkout
+        uses: actions/checkout@v4
+
+      - name: Source rules for the whole repository (module header, line limits, no links)
+        working-directory: .
+        run: python3 -I scripts/check-lean-sources.py .
+
+      - name: Negative control (only on request)
+        if: inputs.negative_control
+        run: |
+          cat > NegativeControl.lean <<'LEAN'
+          module
+
+          public import Mathlib
+
+          public section
+
+          axiom negativeControlAxiom : (1 : ℕ) = 2
+
+          theorem negativeControlAxiomUse : (1 : ℕ) = 2 := negativeControlAxiom
+
+          theorem negativeControlSorry : (2 : ℕ) = 3 := by
+            sorry
+
+          #print axioms negativeControlAxiomUse
+          LEAN
+          printf '\n[[lean_lib]]\nname = "NegativeControl"\n' >> lakefile.toml
+          sed -i 's/^defaultTargets = \[/defaultTargets = ["NegativeControl", /' lakefile.toml
+          grep -n "NegativeControl" lakefile.toml
+
+      - name: Copied can-464 sources are unchanged (except the listed file)
+        run: |
+          if [ -f tools/can464-source.sha256 ]; then sha256sum -c tools/can464-source.sha256; fi
+
+      - name: Statements against the definitions file and the comparator configs
+        run: |
+          if [ -f tools/compare_statements.py ]; then
+            python3 -I tools/compare_statements.py
+            python3 -I tools/compare_statements.py --self-test
+          fi
+
+      - name: Forbid native_decide
+        run: |
+          if grep -rn --include='*.lean' 'native_decide' .; then
+            echo "native_decide is not allowed"; exit 1
+          fi
+
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Show versions
+        run: |
+          cat lean-toolchain
+          lean --version
+          lake --version
+
+      - name: Get Mathlib cache
+        run: lake exe cache get
+
+      - name: Build
+        id: build
+        run: lake build 2>&1 | tee build.txt
+
+      - name: Full build log (SHA-256, gzip as base64 between markers)
+        if: always()
+        run: |
+          sha256sum build.txt
+          wc -l build.txt
+          echo "----- BEGIN build.txt.gz base64 -----"
+          gzip -9 -n -c build.txt | base64 -w 76
+          echo "----- END build.txt.gz base64 -----"
+
+      - name: Upload the full build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-txt-${{ matrix.project }}
+          path: ${{ matrix.project }}/build.txt
+
+      - name: Axiom gate (every axiom list in build.txt, count fixed by the comparator configs)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          # Every "#print axioms" result may name only propext, Classical.choice, Quot.sound.
+          # "does not depend on any axioms" is allowed. The number of results must equal the
+          # number of theorem names in the comparator configs (Checks.lean prints each once).
+          want=$(python3 -I -c 'import glob,json; print(sum(len(json.load(open(f))["theorem_names"]) for f in glob.glob("comparator*.json")))')
+          tr '\n' ' ' < build.txt > build1.txt
+          grep -o "[^ ]*\.lean:[0-9]*:[0-9]*: [^ ]* \(depends on axioms: \[[^]]*\]\|does not depend on any axioms\)" build1.txt \
+            > axiomlines.txt || true
+          total=$( (grep -o "depends on axioms\|does not depend on any axioms" build1.txt || true) | wc -l)
+          n=$(wc -l < axiomlines.txt)
+          fail=0
+          while IFS= read -r line; do
+            case "$line" in *"does not depend on any axioms") echo "ok   $line"; continue ;; esac
+            bad=$(printf '%s\n' "$line" | sed -e 's/.*\[\(.*\)\]/\1/' | tr ',' '\n' | tr -d ' ' \
+              | grep -v -x -e propext -e Classical.choice -e Quot.sound || true)
+            if [ -n "$bad" ]; then
+              echo "FAIL $line   <- not allowed: $(echo $bad)"; fail=1
+            else
+              echo "ok   $line"
+            fi
+          done < axiomlines.txt
+          if [ "$total" -ne "$n" ]; then
+            echo "FAIL: $total axiom messages in build.txt, but only $n could be read"; fail=1
+          fi
+          if [ "$n" -ne "$want" ]; then
+            echo "FAIL: $n axiom lines, expected $want (theorem names in comparator*.json)"; fail=1
+          fi
+          if [ "$fail" -ne 0 ]; then echo "axiom gate: FAIL ($n lines checked)"; exit 1; fi
+          echo "axiom gate: OK, $n lines checked, axioms only propext, Classical.choice, Quot.sound"
+
+      - name: Sorry gate (only the statement modules, one per theorem)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          # The statement modules named in comparator*.json keep one sorry per theorem on purpose.
+          # Every other file must be free of sorry. Lean writes "declaration uses `sorry`".
+          grep -n "declaration uses" build.txt || true
+          python3 -I - <<'PY'
+          import glob, json, re, sys
+          allowed, want = {}, 0
+          for f in sorted(glob.glob("comparator*.json")):
+              c = json.load(open(f))
+              allowed[c["challenge_module"].replace(".", "/") + ".lean"] = len(c["theorem_names"])
+          found, bad = {}, []
+          for line in open("build.txt", encoding="utf-8"):
+              if "declaration uses" not in line:
+                  continue
+              m = re.search(r"([A-Za-z0-9_./-]+\.lean):\d+:\d+", line)
+              path = re.sub(r"^(\./)+", "", m.group(1)) if m else "?"
+              if path in allowed:
+                  found[path] = found.get(path, 0) + 1
+              else:
+                  bad.append(line.strip())
+          fail = False
+          for line in bad:
+              print("FAIL sorry outside a statement module: " + line); fail = True
+          for path, n in allowed.items():
+              status = "ok  " if found.get(path, 0) == n else "FAIL"
+              fail |= status == "FAIL"
+              print(f"{status} {path}: {found.get(path, 0)} sorry, expected {n}")
+          print("sorry gate: " + ("FAIL" if fail else "OK"))
+          sys.exit(1 if fail else 0)
+          PY

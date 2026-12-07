@@ -1,0 +1,17 @@
+{
+  "challenge_module": "ChallengeA",
+  "solution_module": "SolutionA",
+  "theorem_names": [
+    "BushExcess.parity_lemma",
+    "BushExcess.coupling_bound",
+    "BushExcess.theoremA_finite",
+    "BushExcess.theoremA_limit",
+    "BushExcess.corollaryB"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

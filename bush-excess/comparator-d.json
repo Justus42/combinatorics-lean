@@ -1,0 +1,15 @@
+{
+  "challenge_module": "ChallengeD",
+  "solution_module": "SolutionD",
+  "theorem_names": [
+    "BushExcess.triples_lemma",
+    "BushExcess.theoremD",
+    "BushExcess.theoremD_no_plane"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

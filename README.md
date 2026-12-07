@@ -1,0 +1,62 @@
+# combinatorics-lean
+
+Lean 4 / Mathlib formalizations in combinatorics by Justus Jeserigk
+(ORCID [0000-0002-4796-075X](https://orcid.org/0000-0002-4796-075X)).
+
+Each project is a self-contained Lake project in its own folder, with its own toolchain,
+statement files (Palomar Challenges), comparator configurations and `formalization.yaml`.
+Later projects are added as further folders; no project imports another.
+
+| Folder | Content | Toolchain |
+|---|---|---|
+| [`bush-excess/`](bush-excess/README.md) | Strength-three covering arrays beyond Bush's bound: Lemma 1, Theorem A, Corollary B (entry A) and Lemma 2, Theorem D (entry D) | Lean v4.35.0, Mathlib v4.35.0 |
+
+## Declaration of AI use and verification
+
+The mathematical content (problem analysis, proofs, computations, the Lean formalization and
+the text) was produced by AI systems: Claude (Anthropic, including Claude Code for the Lean
+work), ChatGPT (OpenAI) and Gemini (Google). The author is not a mathematician and has not
+checked the proofs himself. He chose the problems, directed and coordinated the systems, decided
+which results to pursue and to publish, and takes responsibility for the publication.
+
+Because no human expert has checked the work, it rests on these safeguards:
+
+1. The main results are machine-checked in Lean 4 with Mathlib, using only the standard axioms
+   `propext`, `Classical.choice` and `Quot.sound`; the CI of this repository fails on any other
+   axiom, on `sorry` outside the statement files and on `native_decide`.
+2. The formal statements were compared line by line with the statements of the manuscript;
+   `tools/compare_statements.py` checks mechanically that each statement file repeats the
+   definitions word for word and that each statement equals its source.
+3. Every prose proof was written by one AI system and read by another; the manuscript was read
+   twice by a further system acting as referee.
+4. The literature and priority comparison was carried out by two AI systems and checked against
+   the original sources where these were accessible.
+
+These measures reduce, but do not replace, review by an expert. Nothing here has been peer
+reviewed. Corrections are welcome.
+
+## Licence
+
+Apache License 2.0 (`LICENSE`), copyright 2026 Justus Jeserigk, except for third-party code
+named below, which keeps its own licence.
+
+### Third-party code
+
+* `bush-excess/Can464/DSmallFurediSane.lean`: Lean proof of Füredi's theorem (Sane's argument)
+  by Rob Gardiner, from [`renidrag/covering`](https://github.com/renidrag/covering/tree/5f6e50d699824ff72233d38e6250fb71915a5be6),
+  commit `5f6e50d699824ff72233d38e6250fb71915a5be6`, MIT licence. The file carries the original
+  copyright and permission notice and lists every change.
+
+## Building and checks
+
+Builds run in GitHub Actions only on manual start:
+
+* `.github/workflows/lean.yml` (`Lean build`): source rules for every `.lean` file
+  (`scripts/check-lean-sources.py`), statement comparison, `lake build`, axiom gate, sorry gate,
+  full build log with SHA-256. The input `negative_control` adds a file with an own axiom and a
+  `sorry`; the gates must then fail.
+* `.github/workflows/palomar-preflight.yml` (`Palomar preflight`): Palomar's own reusable verifier
+  at the pinned PalomarSubmission commit `e54accd4d2753bddebc7a485cad6f6ca73ec6df5`, profile
+  `palomar-standard-v1`, for entry `a` or `d`. Predictive only; it is not a registry submission.
+
+Locally, in a project folder: `lake exe cache get && lake build`.
