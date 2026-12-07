@@ -3,6 +3,7 @@
   "solution_module": "SolutionD",
   "theorem_names": [
     "BushExcess.triples_lemma",
+    "BushExcess.triples_parity_bound",
     "BushExcess.theoremD",
     "BushExcess.theoremD_no_plane"
   ],

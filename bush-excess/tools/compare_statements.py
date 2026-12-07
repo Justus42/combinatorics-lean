@@ -7,7 +7,8 @@ Checks, for the project folder given as argument (default: the folder of this sc
    `variable`, `end` lines) occurs word for word in BushExcess/Defs.lean.
 2. The type of every theorem of the two statement files equals, up to whitespace, the body of the
    source proposition in Can464/ (the copied statement files of Justus42/open-conjecture-targets,
-   ziele/can-464/lean/Can464), or in the directory given with --source.
+   ziele/can-464/lean/Can464), or in the directory given with --source. The theorems listed in
+   NO_SOURCE have no such proposition (added after the copy); every other theorem must be in MAP.
 3. Every theorem of SolutionA.lean / SolutionD.lean has the same statement text as in the statement
    file, and the two files have the same theorems.
 4. comparator-a.json / comparator-d.json name exactly the theorems of the statement file, in order.
@@ -34,6 +35,8 @@ MAP = [
     ("ChallengeD.lean", "theoremD_no_plane", "DSmallFurediSaneChallenge.lean",
      "SatzDNoPlaneUnconditional"),
 ]
+# Theorems of the statement files without a source proposition in can-464.
+NO_SOURCE = [("ChallengeD.lean", "triples_parity_bound")]
 PAIRS = [("ChallengeA.lean", "SolutionA.lean", "comparator-a.json"),
          ("ChallengeD.lean", "SolutionD.lean", "comparator-d.json")]
 
@@ -89,6 +92,16 @@ def check(files, source):
         names = json.loads(files[comp])["theorem_names"]
         if names != ["BushExcess." + n for n in cthms]:
             errors.append(f"{comp}: theorem_names {names} differ from {chal}")
+    known = {(c, n) for c, n, _, _ in MAP} | set(NO_SOURCE)
+    for chal, _, _ in PAIRS:
+        for name in theorems(files[chal]):
+            if (chal, name) not in known:
+                errors.append(f"{chal}: theorem {name} neither in MAP nor in NO_SOURCE")
+    for chal, name in NO_SOURCE:
+        if name not in theorems(files[chal]):
+            errors.append(f"{chal}: theorem {name} (NO_SOURCE) missing")
+        else:
+            print(f"ok  {chal}:{name}  (no can-464 source)")
     for chal, name, sfile, sname in MAP:
         cthms = theorems(files[chal])
         if name not in cthms:
@@ -119,6 +132,10 @@ def self_test(files, source):
         ("ChallengeD.lean", "def tripleL (q : ℕ) : ℕ := (q + 3) / 4", "def tripleL (q : ℕ) : ℕ := (q + 2) / 4"),
         ("SolutionD.lean", "Odd q → 3 ≤ q → IsCoveringArray", "3 ≤ q → IsCoveringArray"),
         ("comparator-a.json", '"BushExcess.corollaryB"', '"BushExcess.corollaryC"'),
+        ("SolutionD.lean", "q ^ 2 - 1 ≤ (4 * q - 2) * transversalTriples",
+         "q ^ 2 - 1 ≤ (4 * q - 3) * transversalTriples"),
+        ("comparator-d.json", '"BushExcess.triples_parity_bound",\n', ""),
+        ("ChallengeD.lean", "theorem triples_parity_bound :", "theorem triples_parity_bound' :"),
     ]
     ok = True
     for fname, old, new in alterations:

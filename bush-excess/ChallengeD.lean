@@ -11,7 +11,7 @@ public import Mathlib
 
 Statement file (Palomar Challenge) of entry D of the project `bush-excess`. It imports only
 Mathlib. The proofs are in `SolutionD.lean` and the folder `Can464/`; `comparator-d.json` names the
-three compared theorems.
+four compared theorems.
 
 Manuscript: J. Jeserigk, *A quantitative strengthening of Bush's bound for strength-three covering
 arrays*, repository `Justus42/covering-arrays-theory`, `docs/manuskript/r1_manuskript.tex`,
@@ -41,6 +41,9 @@ Sane, JCMCC 9 (1991)).
 * `q³ + D(q) ≤ N` instead of `Δ_q ≥ D(q)`, all in `ℕ`.
 * The supplement is stated for every `q ≥ 2`, not only for odd `q`.
 * The remark "in particular `Δ_q ≥ (3q − 1)/2`" of Theorem D is not stated here.
+* Lemma 2 is formalized in Gardiner's sharp form q² − 1 ≤ (4q − 2)T(X) and the bound
+  T(X) ≥ ⌈q/4⌉; the inequality o ≤ 4T(X), used only in the prose remark on q = 7, is not
+  formalized.
 -/
 
 @[expose] public section
@@ -97,6 +100,20 @@ theorem triples_lemma :
     Odd q → 3 ≤ q → Fintype.card P = q ^ 2 + q + 1 → (∀ b, (B b).card = q + 1) →
     (∀ p p' : P, p ≠ p' → ∃! b, p ∈ B b ∧ p' ∈ B b) → X.card = q + 2 →
       tripleL q ≤ transversalTriples B X := by
+  sorry
+
+/-- **Lemma 2 (Gardiner), sharp form** (manuscript: Lemma "Gardiner", `lem:triples`, inequality
+`q² − 1 ≤ (4q − 2) T(X)`). In a family of blocks of size `q + 1` on `q² + q + 1` points covering
+every pair of distinct points exactly once (a projective plane of order `q`), `q ≥ 3` odd, every
+set `X` of `q + 2` points satisfies `q² − 1 ≤ (4q − 2) · T(X)`. Subtraction in `ℕ`; both
+differences are positive for `q ≥ 3`. Proof: Gardiner's `parity_bound` (MIT licence, copied in
+`BushExcess/GardinerParity.lean`). No source proposition in `can-464`. -/
+theorem triples_parity_bound :
+  ∀ (P ι : Type) [Fintype P] [DecidableEq P] [Fintype ι] (q : ℕ) (B : ι → Finset P)
+    (X : Finset P),
+    Odd q → 3 ≤ q → Fintype.card P = q ^ 2 + q + 1 → (∀ b, (B b).card = q + 1) →
+    (∀ p p' : P, p ≠ p' → ∃! b, p ∈ B b ∧ p' ∈ B b) → X.card = q + 2 →
+      q ^ 2 - 1 ≤ (4 * q - 2) * transversalTriples B X := by
   sorry
 
 /-- **Theorem D** (manuscript: Theorem D, inequality `eq:D`, Section "Small orders"): for odd
