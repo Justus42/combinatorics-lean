@@ -16,7 +16,10 @@ project:
     the asymptotic constant ((2000/729)^(1/4) + (5/3)^(1/2))^(-1), about 0.3879 (Theorem A,
     limit part); and for t >= 3, odd q >= 81 and k >= q + t - 1, every CA(N; t, k, q) satisfies
     q^(2t-3) < 9 (N - q^t)^2 (Corollary B). The proof rests on a parity and coupling lemma for
-    symbol cuts (Lemma 1), also formalized. Repeated rows are allowed throughout. The proofs
+    symbol cuts (Lemma 1), also formalized. Lemma 1 uses the symbol cut of Colbourn et al. (2010)
+    and the outer-point parity count of Gardiner (2026) for projective planes; the new step is that
+    the parity count survives in cuts with excess, which need not be projective planes, and that
+    the cuts couple into the row inequality. Repeated rows are allowed throughout. The proofs
     use only the axioms propext, Classical.choice and Quot.sound. The mathematics, the Lean
     proofs and the text were produced by AI systems under the author's direction; no human
     expert has checked the proofs (see automation and review below).
