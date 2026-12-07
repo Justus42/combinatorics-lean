@@ -44,7 +44,7 @@ theorem triples_lemma :
       tripleL q ≤ transversalTriples B X :=
   Can464.DSmall.triplesLemma
 
-/-- **Lemma 2 (Gardiner), sharp form** (manuscript: Lemma "Gardiner", `lem:triples`, inequality
+/-- **Lemma 2 (Gardiner), strengthened form** (manuscript: Lemma "Gardiner", `lem:triples`, inequality
 `q² − 1 ≤ (4q − 2) T(X)`). In a family of blocks of size `q + 1` on `q² + q + 1` points covering
 every pair of distinct points exactly once (a projective plane of order `q`), `q ≥ 3` odd, every
 set `X` of `q + 2` points satisfies `q² − 1 ≤ (4q − 2) · T(X)`. Subtraction in `ℕ`; both

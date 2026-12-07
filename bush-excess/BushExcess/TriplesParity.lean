@@ -9,7 +9,7 @@ public import BushExcess.Defs
 public import BushExcess.GardinerParity
 
 /-!
-# Lemma 2 in Gardiner's sharp form
+# Lemma 2 in Gardiner's strengthened form
 
 Bridge from Gardiner's `parity_bound` (`BushExcess/GardinerParity.lean`, an exact pair design in
 the form `ExactDesign.IsDesign B (q + 1) 2 1`, counting collinear triples as a set of 3-subsets)
@@ -41,7 +41,7 @@ theorem isDesign_of_unique {P ι : Type} [DecidableEq P] [Fintype ι] {q : ℕ}
     Finset.insert_subset_iff, Finset.singleton_subset_iff]
   exact ⟨fun h => huniq i h, fun h => by subst h; exact hb⟩
 
-/-- Lemma 2 (Gardiner), sharp form: `q² − 1 ≤ (4q − 2) · T(X)`. -/
+/-- Lemma 2 (Gardiner), strengthened form: `q² − 1 ≤ (4q − 2) · T(X)`. -/
 theorem triplesParityBound :
   ∀ (P ι : Type) [Fintype P] [DecidableEq P] [Fintype ι] (q : ℕ) (B : ι → Finset P)
     (X : Finset P),

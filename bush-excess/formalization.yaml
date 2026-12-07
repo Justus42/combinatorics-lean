@@ -4,13 +4,14 @@
 version: "v0.4"
 
 project:
-  name: "Strength-three covering arrays beyond Bush's bound: an excess of order q^(3/2)"
+  name: "A lower bound of order q^(3/2) for the excess over Bush's bound in strength-three covering arrays"
   description: >-
     A covering array CA(N; t, k, q) is an N x k array over q symbols in which, on any t columns,
-    every one of the q^t assignments occurs in some row; so N >= q^t, with equality exactly for an
-    orthogonal array of index one. For odd q, Bush (1952) showed that an index-one orthogonal
-    array of strength three has at most q + 1 columns, so every CA(N; 3, q + 2, q) has N > q^3.
-    This project proves in Lean 4 with Mathlib that the excess N - q^3 grows like q^(3/2):
+    every one of the q^t assignments occurs in some row; so N >= q^t for 1 <= t <= k and q >= 2,
+    with equality exactly for an orthogonal array of index one. For odd q >= 3, Bush (1952)
+    showed that an index-one orthogonal array of strength three has at most q + 1 columns, so
+    every CA(N; 3, q + 2, q) has N > q^3. This project proves in Lean 4 with Mathlib that the
+    excess N - q^3 is bounded below by a constant times q^(3/2):
     for odd q >= 81 every CA(N; 3, q + 2, q) satisfies q^3 < 9 (N - q^3)^2, that is
     N - q^3 > q^(3/2)/3 (Theorem A, finite part); a root-free inequality whose limit form gives
     the asymptotic constant ((2000/729)^(1/4) + (5/3)^(1/2))^(-1), about 0.3879 (Theorem A,
@@ -22,7 +23,10 @@ project:
     the cuts couple into the row inequality. Repeated rows are allowed throughout. The proofs
     use only the axioms propext, Classical.choice and Quot.sound. The mathematics, the Lean
     proofs and the text were produced by AI systems under the author's direction; no human
-    expert has checked the proofs (see automation and review below).
+    expert has checked the proofs (see automation and review below). Three checks are separate:
+    the Lean kernel check of the proofs, a line-by-line comparison of the formal statements with
+    the manuscript by a separate reviewer session, and a documented, non-exhaustive priority
+    search (see review below).
   authors:
     - name: "Justus Jeserigk"
       orcid: "0000-0002-4796-075X"
@@ -48,9 +52,11 @@ sources:
       c44e97f14ac862b684fbc8f22ca636f56faf8ffdda3c909ea64963e1bb78cefb): Lemma "Parity and
       coupling" (lem:parity), Theorem A, Corollary B.
     note: >-
-      Manuscript by the author of this formalization, produced with AI systems; not peer
-      reviewed and not published in a journal. It first presents Lemma 1, Theorem A and
-      Corollary B as formalized here. Its other results (the relaxation witness, the sharper cut
+      Unpublished manuscript by the author of this formalization, produced with AI systems; not
+      peer reviewed and not published in a journal. To our knowledge after a documented,
+      non-exhaustive search, it is the first presentation of Lemma 1, Theorem A and Corollary B
+      as formalized here. The type original-proof is Palomar's declaration that the result is
+      first presented here (it requires relationship other). Its other results (the relaxation witness, the sharper cut
       inequality, the upper constructions, Theorem C) are not part of this entry.
   - title: "Orthogonal arrays of index unity"
     authors:
@@ -83,11 +89,12 @@ sources:
     authors:
       - "Rob Gardiner"
     id: "doi:10.5281/zenodo.23652462"
-    type: "software and note (GitHub repository with Lean 4 code)"
+    type: other
     location: "https://github.com/renidrag/covering/tree/5f6e50d699824ff72233d38e6250fb71915a5be6"
     relationship: background
     note: >-
-      Gardiner's outer-point count is cited in the manuscript next to Lemma 1. Entry A uses
+      Software and research note: a GitHub repository with Lean 4 code and notes, archived on
+      Zenodo (DOI above), commit 5f6e50d699824ff72233d38e6250fb71915a5be6. Gardiner's outer-point count is cited in the manuscript next to Lemma 1. Entry A uses
       none of Gardiner's Lean code; the copied MIT-licensed code (Can464/DSmallFurediSane.lean,
       BushExcess/GardinerParity.lean) serves entry D only.
     author_endorsement: not-contacted
@@ -167,8 +174,15 @@ review:
   reviewers:
     - "AI systems (Claude, ChatGPT, Gemini): every prose proof was written by one system and read by another; the manuscript was read twice by a further system acting as referee"
   notes: >-
-    No human mathematical review. The formal statements were compared line by line with the
-    manuscript by AI systems. The manuscript is not peer reviewed.
+    No human mathematical review. Three separate checks, each with its own scope.
+    (1) Kernel check: every proof builds in GitHub Actions from a fresh checkout with Lean 4.35.0
+    and Mathlib v4.35.0, with only the axioms propext, Classical.choice and Quot.sound and no
+    sorry outside the statement files. (2) Statement fidelity: the formal statements were compared
+    line by line with the manuscript and with the source statements by a separate AI reviewer
+    session that did not write the proofs (review record pruefvermerke/palomar-r1-pruefer.md in
+    ziele/can-464 of Justus42/open-conjecture-targets). (3) Priority: a documented,
+    non-exhaustive literature search by AI systems; it is not a priority claim checked by a
+    human expert. The manuscript is not peer reviewed.
 
 alignment:
   namespace: "BushExcess"

@@ -31,7 +31,7 @@ the manuscript and to the source declarations in `Can464/` (copied from the fold
 | `theoremA_limit` | Theorem A, limit part `eq:limit`, root-free | `K4Rest.K4LimitBound` | `K4Rest.k4LimitBound` |
 | `corollaryB` | Corollary B (higher strength) | `K4Rest.K4Corollary` | `K4Rest.k4Corollary` |
 | `triples_lemma` | Lemma 2 (Gardiner), `lem:triples` | `DSmall.TriplesLemma` | `DSmall.triplesLemma` |
-| `triples_parity_bound` | Lemma 2 (Gardiner), sharp form `q² − 1 ≤ (4q − 2)T(X)` | none (added here) | `BushExcess.TriplesParity.triplesParityBound` (Gardiner's `parity_bound`) |
+| `triples_parity_bound` | Lemma 2 (Gardiner), strengthened form `q² − 1 ≤ (4q − 2)T(X)` | none (added here) | `BushExcess.TriplesParity.triplesParityBound` (Gardiner's `parity_bound`) |
 | `theoremD` | Theorem D, `eq:D` | `DSmall.SatzDUnconditional` | `DSmall.satzDUnconditional` |
 | `theoremD_no_plane` | Theorem D, supplement (no projective plane) | `DSmall.SatzDNoPlaneUnconditional` | `DSmall.satzDNoPlaneUnconditional` |
 
@@ -44,7 +44,9 @@ the manuscript and to the source declarations in `Can464/` (copied from the fold
 * `ChallengeA.lean`, `ChallengeD.lean`: statement files; they import only Mathlib and repeat the
   needed definitions word for word from `BushExcess/Defs.lean`; each theorem is `sorry`.
 * `SolutionA.lean`, `SolutionD.lean`: the same theorems, each proved by the source proof in
-  `Can464/`; the definitions of `BushExcess` and `Can464` unfold to the same terms.
+  `Can464/`; the definitions of `BushExcess` and `Can464` unfold to the same terms. Exception:
+  `triples_parity_bound` is proved by Gardiner's `parity_bound` (`BushExcess/GardinerParity.lean`)
+  through the bridge `BushExcess/TriplesParity.lean`, not by a proof in `Can464/`.
 * `Checks.lean`: `#print axioms` of all nine theorems, the reverse bindings (each source
   proposition from the `BushExcess` theorem) and a definitional equality (`Iff.rfl`/`rfl`) for
   every definition against its `Can464` copy.
@@ -67,9 +69,41 @@ the manuscript and to the source declarations in `Can464/` (copied from the fold
   since `N ≥ q³` (not formalized separately). Corollary B likewise.
 * Theorem A's limit part is a root-free inequality, not the `liminf` statement itself.
 * Theorem D's supplement is proved for `q ≥ 2`, the manuscript states odd `q ≥ 3`.
-* Lemma 2 is formalized in Gardiner's sharp form q² − 1 ≤ (4q − 2)T(X) and the bound
+* Lemma 2 is formalized in Gardiner's strengthened form q² − 1 ≤ (4q − 2)T(X) and the bound
   T(X) ≥ ⌈q/4⌉; the inequality o ≤ 4T(X), used only in the prose remark on q = 7, is not
   formalized.
+
+## Relation to Gardiner's Lean code
+
+Rob Gardiner has formalized both forms of Lemma 2 in
+[`renidrag/covering`](https://github.com/renidrag/covering/tree/5f6e50d699824ff72233d38e6250fb71915a5be6),
+commit `5f6e50d699824ff72233d38e6250fb71915a5be6`, file
+`lean/CoveringDesigns/ProjectiveLinkBounds/Parity.lean`: `parity_bound`
+(`q² − 1 ≤ (4q − 2) · #collinear triples`) and `collinear_lower_bound`
+(`⌈q/4⌉ ≤ #collinear triples`), for a projective plane of odd order `q ≥ 3`.
+
+* `triples_lemma` is an alternative Lean proof of the statement of `collinear_lower_bound`
+  (through the parity lemma of entry A); it is not a new result.
+* `triples_parity_bound` reuses Gardiner's proof of `parity_bound`, copied verbatim
+  (MIT licence) into `BushExcess/GardinerParity.lean`.
+* Füredi's theorem (used for Theorem D) is Gardiner's `furedi_sane_deletion`
+  (`lean/CoveringDesigns/ProjectiveLinkBounds/Deletion.lean`, same commit), copied into
+  `Can464/DSmallFurediSane.lean`.
+
+## What has been checked, and how
+
+Three separate checks, each with its own scope:
+
+1. **Kernel check.** Every proof builds in GitHub Actions from a fresh checkout with Lean 4.35.0
+   and Mathlib v4.35.0; `#print axioms` names only `propext`, `Classical.choice`, `Quot.sound`;
+   `sorry` occurs only in the statement files (workflow `Lean build`). This says that the Lean
+   theorems are proved, not that they state what the manuscript says.
+2. **Statement fidelity.** The formal statements were compared line by line with the manuscript
+   (and, where one exists, with the source statement in `Can464/`) by a separate AI reviewer
+   session that did not write the proofs: review record `pruefvermerke/palomar-r1-pruefer.md` in
+   `ziele/can-464/` of `Justus42/open-conjecture-targets`.
+3. **Priority.** A documented, non-exhaustive literature search by AI systems. It is not a
+   priority claim checked by a human expert.
 
 ## Build
 
