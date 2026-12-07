@@ -36,9 +36,10 @@ forms of Lemma 2, as `parity_bound` and `collinear_lower_bound`. The proof of Th
 ## Background
 
 A covering array `CA(N; t, k, q)` is an `N × k` array over `q` symbols in which, on any `t` columns,
-every one of the `q^t` assignments occurs in at least one row. Thus `N ≥ q^t`, with equality exactly
-for an orthogonal array of index one. For odd `q`, Bush (1952) showed that an index-one orthogonal
-array of strength three has at most `q + 1` columns, so every `CA(N; 3, q + 2, q)` has `N > q³`.
+every one of the `q^t` assignments occurs in at least one row. Thus `N ≥ q^t` for `1 ≤ t ≤ k` and
+`q ≥ 2`, with equality exactly for an orthogonal array of index one. For odd `q ≥ 3`, Bush (1952)
+showed that an index-one orthogonal array of strength three has at most `q + 1` columns, so every
+`CA(N; 3, q + 2, q)` has `N > q³`.
 The theorems of part A bound the excess `N − q³` from below by a multiple of `q^{3/2}`.
 Theorem D gives an explicit lower bound for `N − q³` for every odd `q ≥ 3`. It combines
 Gardiner's triple lemma (Lemma 2) with the counting of Colbourn, Kéri, Rivas Soriano and
@@ -191,8 +192,9 @@ and without `liminf`: for rational `x, α, γ > 0` with `(2000/729) x⁴ < α⁴
 is equivalent to `eq:limit` (the equivalence itself is not formalized).
 Why equivalent: positive `α, γ` with `α > (2000/729)^{1/4} x`, `γ > √(5/3) x` and `α + γ < 1`
 exist exactly when `x · ((2000/729)^{1/4} + √(5/3)) < 1`, that is `x < c_*`, and then rational
-ones exist too. Since `N ≥ q³`, `x² q³ < (N − q³)²` means `Δ_q > x q^{3/2}`. So the theorem says:
-for every rational `x < c_*`, eventually `Δ_q / q^{3/2} > x` along odd `q`; hence
+ones exist too. Since `N ≥ q³`, the inequality means `N − q³ > x q^{3/2}`. As the statement holds
+for every covering array with these parameters, it also holds for the minimum excess `Δ_q`.
+Hence, for every positive rational `x < c_*`, eventually `Δ_q / q^{3/2} > x` along odd `q`; so
 `liminf Δ_q / q^{3/2} ≥ c_*`. Conversely, `eq:limit` gives this for every `x < c_*`.
 Source: `Can464.K4Rest.K4LimitBound`. -/
 theorem theoremA_limit :
