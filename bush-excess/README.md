@@ -5,7 +5,7 @@ Lean 4 formalization of the main results of
 > J. Jeserigk, *A quantitative strengthening of Bush's bound for strength-three covering arrays*,
 > manuscript `docs/manuskript/r1_manuskript.tex` in the repository
 > [`Justus42/covering-arrays-theory`](https://github.com/Justus42/covering-arrays-theory)
-> (commit `40b8d04`, SHA-256 `d74d15b2cb7e87ad54568f9c1fdfda1f1d9a78e126d7b98ffe221d6ea5d255b8`).
+> (commit `1394efa`, SHA-256 `c44e97f14ac862b684fbc8f22ca636f56faf8ffdda3c909ea64963e1bb78cefb`).
 > Not peer reviewed; produced with AI systems (see the repository README).
 
 Toolchain `leanprover/lean4:v4.35.0`, Mathlib `v4.35.0`. Every `.lean` file uses the module system.

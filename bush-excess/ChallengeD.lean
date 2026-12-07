@@ -10,8 +10,10 @@ public import Mathlib
 # Strength-three covering arrays beyond Bush's bound: Lemma 2 (Gardiner) and Theorem D
 
 Statement file (Palomar Challenge) of entry D of the project `bush-excess`. It imports only
-Mathlib. The proofs are in `SolutionD.lean` and the folder `Can464/`; `comparator-d.json` names the
-four compared theorems.
+Mathlib. The proofs are in `SolutionD.lean` and the folder `Can464/`, except the proof of
+`triples_parity_bound`: it is Gardiner's `parity_bound` in `BushExcess/GardinerParity.lean` (MIT
+licence), reached through `BushExcess/TriplesParity.lean`, not in `Can464/`. `comparator-d.json`
+names the four compared theorems.
 
 Manuscript: J. Jeserigk, *A quantitative strengthening of Bush's bound for strength-three covering
 arrays*, repository `Justus42/covering-arrays-theory`, `docs/manuskript/r1_manuskript.tex`,
