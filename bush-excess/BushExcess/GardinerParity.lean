@@ -1,5 +1,5 @@
 /-
-Gardiner's odd-secant parity bound (the sharp form of Lemma 2 of the manuscript), as formalised
+Gardiner's odd-secant parity bound (the strengthened form of Lemma 2 of the manuscript), as formalised
 by Rob Gardiner: for an indexed exact pair design of blocks of size `q + 1` on `q² + q + 1`
 points, `q ≥ 3` odd, every set `A` of `q + 2` points satisfies
 `q² − 1 ≤ (4q − 2) · #(collinear triples of A)` (theorem `parity_bound`).

@@ -155,6 +155,11 @@ and without `liminf`: for rational `x, α, γ > 0` with `(2000/729) x⁴ < α⁴
 `α + γ < 1` there is `q₀` such that for every odd `q ≥ q₀` and every `CA(N; 3, q + 2, q)`
 (repeated rows allowed): `x² q³ < (N − q³)²`. Every rational `x < c_*` admits such `α, γ`, so this
 is equivalent to `eq:limit` (the equivalence itself is not formalized).
+Why equivalent: positive `α, γ` with `α > (2000/729)^{1/4} x`, `γ > √(5/3) x` and `α + γ < 1`
+exist exactly when `x · ((2000/729)^{1/4} + √(5/3)) < 1`, that is `x < c_*`, and then rational
+ones exist too. Since `N ≥ q³`, `x² q³ < (N − q³)²` means `Δ_q > x q^{3/2}`. So the theorem says:
+for every rational `x < c_*`, eventually `Δ_q / q^{3/2} > x` along odd `q`; hence
+`liminf Δ_q / q^{3/2} ≥ c_*`. Conversely, `eq:limit` gives this for every `x < c_*`.
 Source: `Can464.K4Rest.K4LimitBound`. -/
 theorem theoremA_limit :
   ∀ x : ℚ, 0 < x → ∀ α γ : ℚ, 0 < α → 0 < γ →

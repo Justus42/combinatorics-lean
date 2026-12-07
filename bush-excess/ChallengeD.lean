@@ -15,6 +15,16 @@ Mathlib. The proofs are in `SolutionD.lean` and the folder `Can464/`, except the
 licence), reached through `BushExcess/TriplesParity.lean`, not in `Can464/`. `comparator-d.json`
 names the four compared theorems.
 
+Relation to Gardiner's Lean code (`renidrag/covering`, commit
+`5f6e50d699824ff72233d38e6250fb71915a5be6`, file
+`lean/CoveringDesigns/ProjectiveLinkBounds/Parity.lean`): Gardiner has already formalized both
+forms of Lemma 2, as `parity_bound` (`q² − 1 ≤ (4q − 2) · #collinear triples`) and
+`collinear_lower_bound` (`⌈q/4⌉ ≤ #collinear triples`). `triples_lemma` here is an alternative
+proof of the statement of `collinear_lower_bound` (through the parity lemma of entry A).
+`triples_parity_bound` reuses Gardiner's proof of `parity_bound` (copied verbatim) through a
+bridge to the block encoding used here. Theorem D and its supplement are the main statements of
+this entry.
+
 Manuscript: J. Jeserigk, *A quantitative strengthening of Bush's bound for strength-three covering
 arrays*, repository `Justus42/covering-arrays-theory`, `docs/manuskript/r1_manuskript.tex`,
 Section "Small orders" (`sec:small`).
@@ -43,7 +53,7 @@ Sane, JCMCC 9 (1991)).
 * `q³ + D(q) ≤ N` instead of `Δ_q ≥ D(q)`, all in `ℕ`.
 * The supplement is stated for every `q ≥ 2`, not only for odd `q`.
 * The remark "in particular `Δ_q ≥ (3q − 1)/2`" of Theorem D is not stated here.
-* Lemma 2 is formalized in Gardiner's sharp form q² − 1 ≤ (4q − 2)T(X) and the bound
+* Lemma 2 is formalized in Gardiner's strengthened form q² − 1 ≤ (4q − 2)T(X) and the bound
   T(X) ≥ ⌈q/4⌉; the inequality o ≤ 4T(X), used only in the prose remark on q = 7, is not
   formalized.
 -/
@@ -104,7 +114,7 @@ theorem triples_lemma :
       tripleL q ≤ transversalTriples B X := by
   sorry
 
-/-- **Lemma 2 (Gardiner), sharp form** (manuscript: Lemma "Gardiner", `lem:triples`, inequality
+/-- **Lemma 2 (Gardiner), strengthened form** (manuscript: Lemma "Gardiner", `lem:triples`, inequality
 `q² − 1 ≤ (4q − 2) T(X)`). In a family of blocks of size `q + 1` on `q² + q + 1` points covering
 every pair of distinct points exactly once (a projective plane of order `q`), `q ≥ 3` odd, every
 set `X` of `q + 2` points satisfies `q² − 1 ≤ (4q − 2) · T(X)`. Subtraction in `ℕ`; both
