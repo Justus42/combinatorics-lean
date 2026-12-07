@@ -116,10 +116,10 @@ sources:
       equation (7)
     relationship: other
     note: >-
-      Relationship other, because Palomar admits only background or other next to an
-      original-proof source; the use is substantive. The proof of Theorem D inserts Gardiner's
-      Lemma 2 into the counting argument of the proof of Theorem 8.1 (which gives the constant
-      lower bound N - q^3 >= 12 for odd q >= 11); Füredi's theorem enters through Gardiner's
+      Relationship other; the use is substantive and is as follows. Theorem D improves the
+      constant lower bound N - q^3 >= 12 of Theorem 8.1 (odd q >= 11) to a bound linear in q by
+      inserting Gardiner's Lemma 2 into the counting argument of the proof of Theorem 8.1;
+      Füredi's theorem enters through Gardiner's
       formalization of Sane's argument. Also formalized in this repository, but not included in
       the registered claim set: the supplement for orders without a projective plane, a consequence
       of the CKRS/Füredi argument. The symbol cut and the counting in the proof
@@ -142,8 +142,8 @@ sources:
     relationship: other
     note: >-
       Software and research note: a GitHub repository with Lean 4 code and notes, archived on
-      Zenodo (DOI above). Relationship other, because Palomar admits only background or other
-      next to an original-proof source; the use is substantive. The proof of Theorem D inserts
+      Zenodo (DOI above). Relationship other; the use is substantive and is as follows. The
+      proof of Theorem D inserts
       Gardiner's Lemma 2 (T(X) >= ceil(q/4)) into the counting argument of the proof of CKRS
       Theorem 8.1. Füredi's theorem enters through Gardiner's Lean formalization of Sane's
       argument (furedi_sane_deletion), copied with the declarations it needs into
