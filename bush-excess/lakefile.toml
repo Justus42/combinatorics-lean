@@ -16,7 +16,8 @@ rev = "v4.35.0"
 name = "Can464"
 globs = ["Can464.+"]
 
-# The definitions of the two statement files, once each, word for word.
+# The definitions of the two statement files, once each, word for word; Gardiner's parity bound
+# (GardinerParity, MIT) and its bridge to triples_parity_bound (TriplesParity).
 [[lean_lib]]
 name = "BushExcess"
 globs = ["BushExcess.+"]

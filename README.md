@@ -46,6 +46,9 @@ named below, which keeps its own licence.
   by Rob Gardiner, from [`renidrag/covering`](https://github.com/renidrag/covering/tree/5f6e50d699824ff72233d38e6250fb71915a5be6),
   commit `5f6e50d699824ff72233d38e6250fb71915a5be6`, MIT licence. The file carries the original
   copyright and permission notice and lists every change.
+* `bush-excess/BushExcess/GardinerParity.lean`: Lean proof of Gardiner's odd-secant parity bound
+  (`parity_bound`) by Rob Gardiner, from the same repository and commit, MIT licence. The file
+  carries the original copyright and permission notice and lists every change.
 
 ## Building and checks
 

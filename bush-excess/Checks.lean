@@ -11,10 +11,11 @@ public import SolutionD
 /-!
 # Checks (not part of any Palomar entry)
 
-1. The axioms of the eight compared theorems. CI fails if any list names something other than
+1. The axioms of the nine compared theorems. CI fails if any list names something other than
    `propext`, `Classical.choice`, `Quot.sound` (axiom gate, `.github/workflows/lean.yml`).
 2. Bindings in the other direction: every statement of the source project `can-464` follows from
    the theorem of this project, by the same term.
+   (`triples_parity_bound` has no source proposition there.)
 3. Every definition of `BushExcess/Defs.lean` is the one of the source project (`Iff.rfl`/`rfl`),
    for each copy of it there.
 -/
@@ -28,6 +29,7 @@ open BushExcess
 #print axioms BushExcess.theoremA_limit
 #print axioms BushExcess.corollaryB
 #print axioms BushExcess.triples_lemma
+#print axioms BushExcess.triples_parity_bound
 #print axioms BushExcess.theoremD
 #print axioms BushExcess.theoremD_no_plane
 

@@ -31,17 +31,21 @@ the manuscript and to the source declarations in `Can464/` (copied from the fold
 | `theoremA_limit` | Theorem A, limit part `eq:limit`, root-free | `K4Rest.K4LimitBound` | `K4Rest.k4LimitBound` |
 | `corollaryB` | Corollary B (higher strength) | `K4Rest.K4Corollary` | `K4Rest.k4Corollary` |
 | `triples_lemma` | Lemma 2 (Gardiner), `lem:triples` | `DSmall.TriplesLemma` | `DSmall.triplesLemma` |
+| `triples_parity_bound` | Lemma 2 (Gardiner), sharp form `q² − 1 ≤ (4q − 2)T(X)` | none (added here) | `BushExcess.TriplesParity.triplesParityBound` (Gardiner's `parity_bound`) |
 | `theoremD` | Theorem D, `eq:D` | `DSmall.SatzDUnconditional` | `DSmall.satzDUnconditional` |
 | `theoremD_no_plane` | Theorem D, supplement (no projective plane) | `DSmall.SatzDNoPlaneUnconditional` | `DSmall.satzDNoPlaneUnconditional` |
 
 ## Files
 
 * `BushExcess/Defs.lean`: every definition used in the statements, once (namespace `BushExcess`).
+* `BushExcess/GardinerParity.lean`: Gardiner's `parity_bound` with the declarations it needs, copied
+  verbatim from `renidrag/covering` (commit `5f6e50d`, MIT licence, notice and change list in the
+  file); `BushExcess/TriplesParity.lean`: bridge to the statement `triples_parity_bound`.
 * `ChallengeA.lean`, `ChallengeD.lean`: statement files; they import only Mathlib and repeat the
   needed definitions word for word from `BushExcess/Defs.lean`; each theorem is `sorry`.
 * `SolutionA.lean`, `SolutionD.lean`: the same theorems, each proved by the source proof in
   `Can464/`; the definitions of `BushExcess` and `Can464` unfold to the same terms.
-* `Checks.lean`: `#print axioms` of all eight theorems, the reverse bindings (each source
+* `Checks.lean`: `#print axioms` of all nine theorems, the reverse bindings (each source
   proposition from the `BushExcess` theorem) and a definitional equality (`Iff.rfl`/`rfl`) for
   every definition against its `Can464` copy.
 * `Can464/`: the 23 proof files copied from `open-conjecture-targets`. 22 are byte-identical
@@ -63,6 +67,9 @@ the manuscript and to the source declarations in `Can464/` (copied from the fold
   since `N ≥ q³` (not formalized separately). Corollary B likewise.
 * Theorem A's limit part is a root-free inequality, not the `liminf` statement itself.
 * Theorem D's supplement is proved for `q ≥ 2`, the manuscript states odd `q ≥ 3`.
+* Lemma 2 is formalized in Gardiner's sharp form q² − 1 ≤ (4q − 2)T(X) and the bound
+  T(X) ≥ ⌈q/4⌉; the inequality o ≤ 4T(X), used only in the prose remark on q = 7, is not
+  formalized.
 
 ## Build
 

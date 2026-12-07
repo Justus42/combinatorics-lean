@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-# Entry D of the project bush-excess: Lemma 2, Theorem D and its supplement (comparator-d.json).
+# Entry D of the project bush-excess: Lemma 2 (two forms), Theorem D and its supplement (comparator-d.json).
 # Entry A (Lemma 1, Theorem A, Corollary B) has the metadata file ../formalization.yaml.
 version: "v0.4"
 
@@ -16,7 +16,8 @@ project:
     Gardiner) with the counting argument in the proof of Theorem 8.1 of Colbourn, Kéri, Rivas
     Soriano and Schlage-Puchta (2010) and Füredi's theorem on projective planes as 2-covers,
     whose Lean proof (Sane's elementary argument) is Gardiner's MIT-licensed Lean code, copied
-    with attribution. Repeated rows are allowed. The proofs use only the axioms propext,
+    with attribution. Lemma 2 is also stated in Gardiner's sharp form q^2 - 1 <= (4q - 2) T(X),
+    proved by Gardiner's MIT-licensed Lean proof of his parity bound, copied with attribution. Repeated rows are allowed. The proofs use only the axioms propext,
     Classical.choice and Quot.sound. The mathematics and the Lean proofs were produced by AI
     systems under the author's direction; no human expert has checked the proofs.
   authors:
@@ -56,10 +57,14 @@ sources:
       the declarations it uses
     relationship: adapts
     note: >-
-      Lemma 2 is Gardiner's geometric lemma; its Lean proof in this project is new (it goes
-      through the parity lemma of entry A). Gardiner's Lean proof of Füredi's theorem (Sane's
-      argument) is copied, with the declarations it needs, into Can464/DSmallFurediSane.lean under
-      the MIT licence; the file lists every change (namespace, imports, selection of declarations).
+      Lemma 2 is Gardiner's geometric lemma. Its bound T(X) >= ceil(q/4) has a Lean proof new in
+      this project (it goes through the parity lemma of entry A); its sharp form
+      q^2 - 1 <= (4q - 2) T(X) is proved by Gardiner's own Lean proof (parity_bound,
+      lean/CoveringDesigns/ProjectiveLinkBounds/Parity.lean), copied with the declarations it
+      needs into BushExcess/GardinerParity.lean under the MIT licence. Gardiner's Lean proof of
+      Füredi's theorem (Sane's argument) is copied, with the declarations it needs, into
+      Can464/DSmallFurediSane.lean under the MIT licence. Both files list every change
+      (namespace, imports, selection of declarations).
     license: "MIT"
     author_endorsement: not-contacted
   - title: "A projective plane is an outstanding 2-cover"
@@ -97,20 +102,22 @@ sources:
 related_formalizations:
   - id: "https://github.com/renidrag/covering/tree/5f6e50d699824ff72233d38e6250fb71915a5be6"
     relationship: "builds-on"
-    note: "Gardiner's Lean proof of Füredi's theorem (Sane's argument) is copied under the MIT licence."
+    note: "Gardiner's Lean proofs of Füredi's theorem (Sane's argument) and of his parity bound are copied under the MIT licence."
 
 status:
   scope: >-
-    Formalized and proved: Lemma 2 (T(X) >= ceil(q/4) for every set X of q + 2 points of a family
-    of blocks of size q + 1 on q^2 + q + 1 points covering each pair exactly once, q >= 3 odd),
+    Formalized and proved: Lemma 2 (q^2 - 1 <= (4q - 2) T(X) and T(X) >= ceil(q/4) for every set
+    X of q + 2 points of a family of blocks of size q + 1 on q^2 + q + 1 points covering each pair
+    exactly once, q >= 3 odd),
     Theorem D (N >= q^3 + D(q) for odd q >= 3), and the supplement (N >= q^3 + 2q without a
-    projective plane of order q, for q >= 2). Not formalized: the numerical table of the
-    manuscript's Section "Small orders" and the comparison with other bounds.
+    projective plane of order q, for q >= 2). Not formalized: the inequality o <= 4T(X) of
+    Lemma 2 (used only in the prose remark on q = 7), the numerical table of the manuscript's
+    Section "Small orders" and the comparison with other bounds.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
-    - declaration: "BushExcess.triples_lemma"
+    - declaration: "BushExcess.triples_lemma, BushExcess.triples_parity_bound"
       file: "SolutionD.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -156,8 +163,9 @@ fidelity:
     q^2 + q + 1 points covering every pair of distinct points exactly once; in the supplement,
     the existence of a projective plane of order q is stated with Mathlib's
     Configuration.ProjectivePlane (finite points and lines, order = q; HasProjectivePlaneOfOrder). The supplement is stated for q >= 2 instead
-    of odd q >= 3. D(q) uses natural-number ceiling division. The definitions are repeated word
-    for word from BushExcess/Defs.lean in ChallengeD.lean.
+    of odd q >= 3. D(q) uses natural-number ceiling division. Lemma 2 is formalized in Gardiner's sharp form q² − 1 ≤ (4q − 2)T(X) and the bound T(X) ≥ ⌈q/4⌉; the inequality o ≤ 4T(X), used only in the prose remark on q = 7, is not formalized.
+    In triples_parity_bound the subtractions q^2 - 1 and 4q - 2 are in N (both positive for
+    q >= 3). The definitions are repeated word for word from BushExcess/Defs.lean in ChallengeD.lean.
 
 review:
   status: "agent-reviewed"
@@ -174,6 +182,11 @@ alignment:
       lean: "BushExcess.triples_lemma"
       module: "ChallengeD"
       status: "complete"
+    - source: "Lemma 2 (Gardiner), manuscript lem:triples: q^2 - 1 <= (4q - 2) T(X)"
+      lean: "BushExcess.triples_parity_bound"
+      module: "ChallengeD"
+      status: "complete"
+      note: "Proof: Gardiner's parity_bound (MIT). The inequality o <= 4T(X) of the lemma is not formalized."
     - source: "Theorem D, manuscript eq:D: N >= q^3 + D(q) for odd q >= 3"
       lean: "BushExcess.theoremD"
       module: "ChallengeD"
