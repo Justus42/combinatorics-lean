@@ -13,7 +13,10 @@ project:
     with equality exactly for an orthogonal array of index one. For odd q >= 3, Bush (1952)
     showed that an index-one orthogonal array of strength three has at most q + 1 columns, so
     every CA(N; 3, q + 2, q) has N > q^3. This project formalizes in Lean 4 with Mathlib the
-    results of one manuscript, in two parts.
+    results of one manuscript, in two parts. The results concern quantitative extremal bounds in
+    covering-array theory and are intended for researchers in combinatorial design theory and
+    coding theory. The main contribution is a lower bound of order q^(3/2) for all odd q >= 81,
+    without assuming that q is a prime power.
     Main contribution (part A; new to our knowledge after a documented, non-exhaustive search):
     the excess N - q^3 is bounded below by a constant times q^(3/2): for odd q >= 81 every CA(N; 3, q + 2, q) satisfies
     q^3 < 9 (N - q^3)^2, that is N - q^3 > q^(3/2)/3 (Theorem A, finite part); a root-free
@@ -27,16 +30,18 @@ project:
     into the row inequality.
     Small orders (part D): Theorem D states that for odd q >= 3 every CA(N; 3, q + 2, q) has
     N >= q^3 + D(q) with D(q) = min(2q, ceil(q^2 (q - 1) L / (C(q + 1, 3) - L))) and
-    L = ceil(q/4). What is new is the statement: after our documented, non-exhaustive search it
-    is the first lower bound on the excess that is linear in q, Delta_q >= D(q) >= (3q - 1)/2
-    for all odd q >= 3 (Delta_q being the least N - q^3), compared with the constant bound 12
-    from Theorem 8.1 of Colbourn, Kéri, Rivas Soriano and Schlage-Puchta (2010), valid for odd
-    q >= 11. For q = 9, 11, 13 the CKRS values listed in the manuscript (Table tab:bounds) are 11,
+    L = ceil(q/4). What Theorem D adds is the statement, not the method: it gives
+    Delta_q >= D(q) >= (3q - 1)/2 for all odd q >= 3 (Delta_q being the least N - q^3), compared
+    with the constant bound 12 from Theorem 8.1 of Colbourn, Kéri, Rivas Soriano and
+    Schlage-Puchta (2010) (CKRS), valid for odd q >= 11. Our documented, non-exhaustive literature
+    search did not identify an earlier lower bound on the excess growing linearly in q and valid
+    for all odd q >= 3. The linear bound 2q for orders without a projective plane (CKRS) is a
+    separate, restricted result and is not claimed as new. For q = 9, 11, 13 the CKRS values listed in the manuscript (Table tab:bounds) are 11,
     12, 12, and D(q) is 17, 17, 23. The proof is not new in its method: it is a short combination
     that inserts Gardiner's Lemma 2 (at least ceil(q/4) collinear triples among any q + 2 points
     of a projective plane of odd order q >= 3) into the counting argument of the proof of CKRS
     Theorem 8.1, with Füredi's theorem on projective planes as 2-covers, which enters through
-    Gardiner's Lean formalization of Sane's argument (MIT licence, copied with attribution).
+    Gardiner's Lean formalization of Sane's argument (MIT license, copied with attribution).
     Formalized is Delta_q >= D(q), as N >= q^3 + D(q); the inequality D(q) >= (3q - 1)/2 is
     proved in the manuscript and not formalized.
     Three further statements are formalized in this repository, but not included in the
@@ -44,7 +49,7 @@ project:
     comparator, not claimed as new):
     triples_lemma, an alternative Lean proof of Gardiner's collinear_lower_bound
     (T(X) >= ceil(q/4)); triples_parity_bound, Gardiner's strengthened form
-    q^2 - 1 <= (4q - 2) T(X), proved by Gardiner's own Lean proof parity_bound (MIT licence,
+    q^2 - 1 <= (4q - 2) T(X), proved by Gardiner's own Lean proof parity_bound (MIT license,
     copied verbatim); and theoremD_no_plane, the supplement N >= q^3 + 2q when no projective
     plane of order q exists (q >= 2), a consequence of the CKRS/Füredi intersection argument.
     Repeated rows are allowed throughout. The proofs use only the axioms propext,
@@ -55,12 +60,10 @@ project:
     proofs, a line-by-line comparison of the formal statements with the manuscript by a separate
     reviewer session, and a documented, non-exhaustive priority search (see review below).
   authors:
-    - name: "Justus Jeserigk"
-      orcid: "0000-0002-4796-075X"
+    - "Justus Jeserigk"
   license: "Apache-2.0"
   responsible_maintainers:
-    - name: "Justus Jeserigk"
-      orcid: "0000-0002-4796-075X"
+    - "Justus Jeserigk"
 
 classification:
   arxiv: ["math.CO"]
@@ -69,8 +72,7 @@ classification:
 sources:
   - title: "A quantitative strengthening of Bush's bound for strength-three covering arrays"
     authors:
-      - name: "Justus Jeserigk"
-        orcid: "0000-0002-4796-075X"
+      - "Justus Jeserigk"
     type: original-proof
     relationship: other
     location: >-
@@ -83,15 +85,22 @@ sources:
       Unpublished manuscript by the author of this formalization, produced with AI systems; not
       peer reviewed and not published in a journal. To our knowledge after a documented,
       non-exhaustive search, it is the first presentation of Lemma 1, Theorem A and Corollary B
-      as formalized here, and of the statement of Theorem D, the first lower bound linear in q
-      (Delta_q >= D(q) >= (3q - 1)/2 for odd q >= 3, against the constant 12 of CKRS Theorem 8.1
-      for odd q >= 11). The type original-proof is Palomar's declaration that the result is
+      as formalized here, and of the statement of Theorem D (Delta_q >= D(q) >= (3q - 1)/2 for
+      odd q >= 3, against the constant 12 of CKRS Theorem 8.1 for odd q >= 11). Our documented,
+      non-exhaustive literature search did not identify an earlier lower bound on the excess
+      growing linearly in q and valid for all odd q >= 3. The linear bound 2q for orders without
+      a projective plane (CKRS) is a separate, restricted result and is not claimed as new. The
+      type original-proof is Palomar's declaration that the result is
       first presented here (it requires relationship other). The proof of Theorem D is a short
       combination of prior work (Gardiner's Lemma 2 and the counting of CKRS Theorem 8.1, named
       in the sources below). Lemma 2 and the supplement of Theorem D, also stated in the
       manuscript, are formalized in this repository, but not included in the registered claim
       set. Its other results (the relaxation witness, the sharper cut inequality, the upper
-      constructions, Theorem C) are not part of this formalization.
+      constructions, Theorem C) are not part of this formalization. The manuscript and the
+      earlier Lean development in Justus42/open-conjecture-targets (ziele/can-464) are outputs of
+      the same research project. The present repository packages that development for
+      registration; it does not claim that the results first appeared at this particular
+      repository commit.
     author_endorsement: participated
   - title: "Orthogonal arrays of index unity"
     authors:
@@ -100,7 +109,7 @@ sources:
     location: "Annals of Mathematical Statistics 23 (1952) 426-434"
     relationship: background
     note: >-
-      Bush's bound: for odd q an index-one orthogonal array of strength three has at most q + 1
+      Bush's bound: for odd q >= 3 an index-one orthogonal array of strength three has at most q + 1
       columns. Theorem A quantifies the excess over q^3 that this forces; the reduction used for
       Corollary B is the one on p. 431. Not formalized separately.
     author_endorsement: not-contacted
@@ -110,6 +119,7 @@ sources:
       - "G. Kéri"
       - "P. P. Rivas Soriano"
       - "J.-C. Schlage-Puchta"
+    id: "doi:10.1016/j.dam.2010.03.008"
     type: paper
     location: >-
       Discrete Applied Mathematics 158 (2010) 1158-1180, Theorem 8.1 and its proof, and
@@ -119,8 +129,11 @@ sources:
       Relationship other; the use is substantive and is as follows. Theorem D improves the
       constant lower bound N - q^3 >= 12 of Theorem 8.1 (odd q >= 11) to a bound linear in q by
       inserting Gardiner's Lemma 2 into the counting argument of the proof of Theorem 8.1;
-      Füredi's theorem enters through Gardiner's
-      formalization of Sane's argument. Also formalized in this repository, but not included in
+      Füredi's theorem enters through Gardiner's formalization of Sane's argument. The registered
+      claim is the stronger, q-dependent lower bound, not a formalization or an alternative proof
+      of the constant bound in CKRS Theorem 8.1. The counting architecture is inherited from
+      CKRS; the new quantitative conclusion results from substituting Gardiner's growing
+      collinear-triple bound for the fixed bounds of one or two used there. Also formalized in this repository, but not included in
       the registered claim set: the supplement for orders without a projective plane, a consequence
       of the CKRS/Füredi argument. The symbol cut and the counting in the proof
       of Theorem 8.1 are also the starting point of Lemma 1, and equation (7) is the reduction
@@ -147,8 +160,9 @@ sources:
       Gardiner's Lemma 2 (T(X) >= ceil(q/4)) into the counting argument of the proof of CKRS
       Theorem 8.1. Füredi's theorem enters through Gardiner's Lean formalization of Sane's
       argument (furedi_sane_deletion), copied with the declarations it needs into
-      Can464/DSmallFurediSane.lean under the MIT licence; this is the only Lean code of Gardiner
-      used by the registered theorems. Also formalized in this repository, but not included in
+      Can464/DSmallFurediSane.lean under the MIT license. Gardiner's furedi_sane_deletion and its
+      supporting declarations are the only reused Lean code by Gardiner on which the registered
+      proofs depend. Also formalized in this repository, but not included in
       the registered claim set: triples_lemma, an alternative Lean proof of Gardiner's
       collinear_lower_bound; triples_parity_bound, which is Gardiner's parity_bound, copied
       verbatim with the declarations it needs into BushExcess/GardinerParity.lean under the MIT
@@ -178,7 +192,7 @@ sources:
 related_formalizations:
   - id: "https://github.com/renidrag/covering/tree/5f6e50d699824ff72233d38e6250fb71915a5be6"
     relationship: "builds-on"
-    note: "Gardiner's Lean proof of Füredi's theorem (Sane's argument) is copied under the MIT licence and used in the proof of Theorem D. His parity_bound is also copied, for triples_parity_bound, which is formalized in this repository, but not included in the registered claim set."
+    note: "Gardiner's Lean proof of Füredi's theorem (Sane's argument) is copied under the MIT license and used in the proof of Theorem D. His parity_bound is also copied, for triples_parity_bound, which is formalized in this repository, but not included in the registered claim set."
 
 status:
   scope: >-
@@ -200,13 +214,25 @@ status:
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
-    - declaration: "BushExcess.parity_lemma, BushExcess.coupling_bound"
+    - declaration: "BushExcess.parity_lemma"
       file: "Solution.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies: []
-    - declaration: "BushExcess.theoremA_finite, BushExcess.theoremA_limit"
+    - declaration: "BushExcess.coupling_bound"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "BushExcess.theoremA_finite"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "BushExcess.theoremA_limit"
       file: "Solution.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -250,8 +276,11 @@ automation:
   notes: >-
     The author is not a mathematician and has not checked the proofs. He chose the problem,
     directed and coordinated the AI systems, decided which results to pursue and to publish, and
-    takes responsibility for the publication. Correctness rests on the Lean kernel check;
-    the informal proofs were read only by AI systems.
+    takes responsibility for the publication. The correctness of the formal proofs is
+    established by Lean's kernel check. Their correspondence to the intended mathematical
+    statements was assessed in a separate AI review; the informal arguments, literature claims
+    and unformalized results have not been verified by a human expert. The informal proofs were
+    read only by AI systems.
 
 fidelity:
   divergences: >-
@@ -259,7 +288,7 @@ fidelity:
     row indices. Inequalities with a division are multiplied out (4q in Lemma 1); bounds on
     N - q^t are stated in Q. Theorem A's finite part is stated as q^3 < 9 (N - q^3)^2 instead of
     N - q^3 > q^(3/2)/3; its limit part is a root-free inequality, not the liminf. Lemma 1 is
-    split into two theorems. Theorem D is stated as q^3 + D(q) <= N in N, with natural-number
+    split into two theorems. Theorem D is stated as q^3 + D(q) <= N over the natural numbers, with natural-number
     ceiling division in D(q); the remark D(q) >= (3q - 1)/2 is not stated. The definitions of
     Challenge.lean are repeated word for word from BushExcess/Defs.lean;
     tools/compare_statements.py checks this and compares each statement with the can-464
@@ -278,7 +307,10 @@ review:
     separate AI reviewer session that did not write the proofs (review record
     pruefvermerke/palomar-r1-pruefer.md in ziele/can-464 of Justus42/open-conjecture-targets).
     (3) Priority: a documented, non-exhaustive literature search by AI systems; it is not a
-    priority claim checked by a human expert. The manuscript is not peer reviewed.
+    priority claim checked by a human expert. Search records: repository
+    Justus42/covering-arrays-theory at commit 1394efa52b0e07277d2e1e2a4960adaf28653aeb, files
+    docs/fernziel/NEUHEIT_ABNAHME_CLAUDE.md, docs/fernziel/R1_PRIORITAET_CHATGPT.md and
+    docs/fernziel/R1_PRIORITAET_GEGENLESE_CLAUDE.md (in German). The manuscript is not peer reviewed.
 
 alignment:
   namespace: "BushExcess"
@@ -313,4 +345,4 @@ alignment:
       module: "Challenge"
       status: "complete"
 
-acknowledgements: "Lean 4 and Mathlib. Rob Gardiner's Lean code (MIT licence)."
+acknowledgements: "Lean 4 and Mathlib. Rob Gardiner's Lean code (MIT license)."
