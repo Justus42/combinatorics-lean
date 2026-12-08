@@ -24,13 +24,15 @@ the method: `Δ_q ≥ D(q) ≥ (3q − 1)/2` for all odd `q ≥ 3`, against the 
 Theorem 8.1 of Colbourn–Kéri–Rivas Soriano–Schlage-Puchta (CKRS) (odd `q ≥ 11`). Our documented,
 non-exhaustive literature search did not identify an earlier lower bound on the excess growing
 linearly in `q` and valid for all odd `q ≥ 3`. The linear bound `2q` for orders without a
-projective plane (CKRS) is a separate, restricted result and is not claimed as new. The proof is a short combination: it
-inserts Gardiner's Lemma 2 into the counting argument of the proof of that Theorem 8.1, with
-Füredi's theorem; see "Relation to Gardiner's Lean code" below. Formalized is `Δ_q ≥ D(q)`;
-`D(q) ≥ (3q − 1)/2` is proved in the manuscript, not in Lean. Palomar admits one origin per entry:
-the entry is declared original (the manuscript as `original-proof`), and
-Colbourn–Kéri–Rivas Soriano–Schlage-Puchta and Gardiner are listed with relationship `other` and a
-note describing their substantive use.
+projective plane (CKRS) is a separate, restricted result and is not claimed as new. The proof is
+a short combination: it inserts Gardiner's Lemma 2 into the counting argument of the proof of that
+Theorem 8.1, with Füredi's theorem; see "Relation to Gardiner's Lean code" below. Formalized is
+`Δ_q ≥ D(q)`; `D(q) ≥ (3q − 1)/2` is proved in the manuscript, not in Lean.
+
+Provenance in `formalization.yaml`: the entry is source-based. It formalizes the manuscript
+(relationship `formalizes`); Theorem D adapts Theorem 8.1 of CKRS (relationship `adapts`);
+Gardiner is listed with relationship `other` and a note describing the use of his Lemma 2 and
+his Lean code.
 
 Three further theorems are formalized in this repository, but not included in the registered
 claim set: `triples_lemma`, `triples_parity_bound` (both Lemma 2) and `theoremD_no_plane` (the
