@@ -20,7 +20,9 @@ Checks, for the project folder (the parent of this script's folder):
    (hypothesis B7 with the representatives `Chain.rep7`); MdsQ9/Chain/Reps7.lean defines `rep7`
    as REP7_DEF from the 11 lists `rep7W00 … rep7W10`, and these are the word lists of the 11
    representatives in certs/k4.json (whose sha256 the CI checks against certs/MANIFEST.json; the
-   exporter checked them against the data set).
+   exporter checked them against the data set). Likewise for step K5 (hypothesis B6 with
+   `Chain.rep6`, MdsQ9/Chain/Reps6.lean: `rep6` from `rep6W00 … rep6W14` and `rep3` from `rep3W`,
+   the representatives `n08k2-01 … 15` and the code `n09k3-01` of certs/k5.json).
 7. The statements of the radius theorems (RADIUS) of Additional.lean name exactly the check
    matrices of CODES in tools/gen_radius.py (from which the tables and certificates are
    generated) and the radius m - 1.
@@ -40,6 +42,7 @@ ADDITIONAL = ("Additional.lean", [
     "no_code_eleven_t2", "no_code_eleven_t3", "no_code_eleven_t8", "no_code_sphere",
     "radius_n10k6", "radius_n10k5_01", "radius_n10k5_02", "radius_n10k4", "radius_n10k3",
     "isCode_rep7", "radius_t3_of_B7", "no_code_eleven_t4_of_B7",
+    "isCode_rep6", "equiv_t3_of_B6", "radius_t4_of_B6", "no_code_eleven_t5_of_B6",
 ])
 RADIUS = {"radius_n10k6": "n10k6-01", "radius_n10k5_01": "n10k5-01",
           "radius_n10k5_02": "n10k5-02", "radius_n10k4": "n10k4-01", "radius_n10k3": "n10k3-01"}
@@ -50,10 +53,20 @@ CHAIN = {
                        "      ∀ u : Fin 10 → Fin 9, ∃ y ∈ Y, hammingDist u y ≤ 6",
     "no_code_eleven_t4_of_B7": f"  {B7} →\n    ∀ C : Finset (Fin 11 → Fin 9), ¬ IsCode C (9 ^ 4) 8",
 }
+B6 = "(∀ X : Finset (Fin 8 → Fin 9), IsCode X 81 7 → ∃ p < 15, CodeEquiv X (Chain.rep6 p))"
+CHAIN.update({
+    "isCode_rep6": "  ∀ p < 15, IsCode (Chain.rep6 p) 81 7",
+    "equiv_t3_of_B6": f"  {B6} →\n    ∀ Y : Finset (Fin 9 → Fin 9), IsCode Y (9 ^ 3) 7 → CodeEquiv Y Chain.rep3",
+    "radius_t4_of_B6": f"  {B6} →\n    ∀ Y : Finset (Fin 10 → Fin 9), IsCode Y (9 ^ 4) 7 →\n"
+                       "      ∀ u : Fin 10 → Fin 9, ∃ y ∈ Y, hammingDist u y ≤ 5",
+    "no_code_eleven_t5_of_B6": f"  {B6} →\n    ∀ C : Finset (Fin 11 → Fin 9), ¬ IsCode C (9 ^ 5) 7",
+})
+REP6_DEF = "def rep6 (p : ℕ) : Finset (Fin 8 → Fin 9) := ofList 8 (rep6L.getD p [])"
+REP3_DEF = "def rep3 : Finset (Fin 9 → Fin 9) := ofList 9 rep3W"
 REP7_DEF = "def rep7 (p : ℕ) : Finset (Fin 9 → Fin 9) := ofList 9 (rep7L.getD p [])"
 FILES = ["Challenge.lean", "Solution.lean", "Additional.lean", "MdsQ9/Defs.lean",
          "comparator.json", "tools/pending-theorems.json", "tools/gen_radius.py",
-         "MdsQ9/Chain/Reps7.lean", "certs/k4.json"]
+         "MdsQ9/Chain/Reps7.lean", "certs/k4.json", "MdsQ9/Chain/Reps6.lean", "certs/k5.json"]
 
 
 def radius_statement(H):
@@ -175,6 +188,24 @@ def check(files):
         words = [int(x) for x in m.group(1).replace("\n", " ").replace(",", " ").split()] if m else None
         if words != rep["words"] or rep["id"] != f"n09k2-{p + 1:02d}":
             errors.append(f"Reps7.lean: rep7W{p:02d} differs from {rep['id']} of certs/k4.json")
+    reps6 = files["MdsQ9/Chain/Reps6.lean"]
+    if REP6_DEF not in reps6:
+        errors.append("Reps6.lean: rep6 is not defined as fixed")
+    if REP3_DEF not in reps6:
+        errors.append("Reps6.lean: rep3 is not defined as fixed")
+    m = re.search(r"^def rep6L : List \(List ℕ\) := \[(.*?)\]$", reps6, re.M)
+    if m is None or m.group(1) != ", ".join(f"rep6W{p:02d}" for p in range(15)):
+        errors.append("Reps6.lean: rep6L is not [rep6W00, …, rep6W14]")
+    k5 = json.loads(files["certs/k5.json"])
+    named = [(f"rep6W{p:02d}", rep, f"n08k2-{p + 1:02d}") for p, rep in enumerate(k5["reps"])]
+    named.append(("rep3W", k5["t3"], "n09k3-01"))
+    if len(k5["reps"]) != 15:
+        errors.append("certs/k5.json: not 15 representatives")
+    for name, rep, rid in named:
+        m = re.search(rf"^def {name} : List ℕ := \[(.*?)\]$", reps6, re.M | re.S)
+        words = [int(x) for x in m.group(1).replace("\n", " ").replace(",", " ").split()] if m else None
+        if words != rep["words"] or rep["id"] != rid:
+            errors.append(f"Reps6.lean: {name} differs from {rep['id']} of certs/k5.json")
     return errors
 
 
@@ -202,6 +233,18 @@ def self_test(files):
         ("Additional.lean", "∃ y ∈ Y, hammingDist u y ≤ 6", "∃ y ∈ Y, hammingDist u y ≤ 7"),
         ("MdsQ9/Chain/Reps7.lean", "ofList 9 (rep7L.getD p [])", "ofList 9 (rep7L.getD (p + 1) [])"),
         ("MdsQ9/Chain/Reps7.lean", "def rep7W03 : List ℕ := [\n    0,", "def rep7W03 : List ℕ := [\n    1,"),
+        ("Additional.lean", "→ ∃ p < 15, CodeEquiv X (Chain.rep6 p)) →\n    ∀ C",
+         "→ ∃ p < 16, CodeEquiv X (Chain.rep6 p)) →\n    ∀ C"),
+        ("Additional.lean", "¬ IsCode C (9 ^ 5) 7", "¬ IsCode C (9 ^ 5) 6"),
+        ("Additional.lean", "IsCode Y (9 ^ 3) 7 → CodeEquiv Y Chain.rep3", "IsCode Y (9 ^ 3) 6 → CodeEquiv Y Chain.rep3"),
+        ("Additional.lean", "∃ y ∈ Y, hammingDist u y ≤ 5", "∃ y ∈ Y, hammingDist u y ≤ 6"),
+        ("Additional.lean", "∀ p < 15, IsCode (Chain.rep6 p) 81 7", "∀ p < 15, IsCode (Chain.rep6 p) 81 6"),
+        ("MdsQ9/Chain/Reps6.lean", "ofList 8 (rep6L.getD p [])", "ofList 8 (rep6L.getD (p + 1) [])"),
+        ("MdsQ9/Chain/Reps6.lean", "def rep3 : Finset (Fin 9 → Fin 9) := ofList 9 rep3W",
+         "def rep3 : Finset (Fin 9 → Fin 9) := ofList 9 rep6W00"),
+        ("MdsQ9/Chain/Reps6.lean", "def rep6W03 : List ℕ := [\n    0,", "def rep6W03 : List ℕ := [\n    1,"),
+        ("MdsQ9/Chain/Reps6.lean", "def rep3W : List ℕ := [\n    0,", "def rep3W : List ℕ := [\n    1,"),
+        ("MdsQ9/Chain/Reps6.lean", "rep6W13, rep6W14]", "rep6W14, rep6W13]"),
     ]
     ok = True
     for fname, old, new in alterations:

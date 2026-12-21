@@ -10,6 +10,7 @@ public import MdsQ9.Reduction.Main
 public import MdsQ9.Radius.Main
 public import MdsQ9.Chain.T4
 public import MdsQ9.Chain.Reps7Ok
+public import MdsQ9.Chain.T5
 
 /-!
 # Additional theorems: formalized in this project, but not part of the claim set
@@ -42,6 +43,15 @@ representatives `Chain.rep7 p` (data set `n09k2-01 … n09k2-11`, `MdsQ9/Chain/R
 * `isCode_rep7`: the 11 representatives are such codes (unconditional).
 * `radius_t3_of_B7` (K4.1 + K4.2): every `(10, 9³, 8)` code has covering radius at most 6.
 * `no_code_eleven_t4_of_B7` (K4): no `(11, 9⁴, 8)` code.
+
+Stage 3, part 2 (certificates `MdsQ9/Cert/K5/` from `certs/k5.json`), under the hypothesis
+**B6**: every code of length 8 with 81 words and minimum distance 7 (6 MOLS of order 9) is
+equivalent to one of the 15 representatives `Chain.rep6 p` (data set `n08k2-01 … n08k2-15`,
+`MdsQ9/Chain/Reps6.lean`):
+* `isCode_rep6`: the 15 representatives are such codes (unconditional).
+* `equiv_t3_of_B6` (K5.1): every `(9, 9³, 7)` code is equivalent to `Chain.rep3` (`n09k3-01`).
+* `radius_t4_of_B6` (K5.2 + K5.3): every `(10, 9⁴, 7)` code has covering radius at most 5.
+* `no_code_eleven_t5_of_B6` (K5): no `(11, 9⁵, 7)` code.
 -/
 
 @[expose] public section
@@ -161,5 +171,36 @@ theorem no_code_eleven_t4_of_B7 :
   (∀ X : Finset (Fin 9 → Fin 9), IsCode X 81 8 → ∃ p < 11, CodeEquiv X (Chain.rep7 p)) →
     ∀ C : Finset (Fin 11 → Fin 9), ¬ IsCode C (9 ^ 4) 8 :=
   Chain.no_code_t4_of_B7
+
+/-- The 15 representatives of B6 (the species `n08k2-01 … n08k2-15` of 6-MOLS(9)) are codes of
+length 8 with 81 words and minimum distance 7. Source: `MdsQ9.Chain.isCode_rep6`. -/
+theorem isCode_rep6 :
+  ∀ p < 15, IsCode (Chain.rep6 p) 81 7 :=
+  Chain.isCode_rep6
+
+/-- **K5.1 under B6**: if every `(8, 9², 7)` code is equivalent to one of the 15 representatives
+`Chain.rep6 p`, then every `(9, 9³, 7)` code is equivalent to `Chain.rep3` (the code `n09k3-01`
+of the data set). Source: `MdsQ9.Chain.equiv_t3_of_B6` (`MdsQ9/Chain/T5.lean`). -/
+theorem equiv_t3_of_B6 :
+  (∀ X : Finset (Fin 8 → Fin 9), IsCode X 81 7 → ∃ p < 15, CodeEquiv X (Chain.rep6 p)) →
+    ∀ Y : Finset (Fin 9 → Fin 9), IsCode Y (9 ^ 3) 7 → CodeEquiv Y Chain.rep3 :=
+  Chain.equiv_t3_of_B6
+
+/-- **K5.2 + K5.3 under B6**: if every `(8, 9², 7)` code is equivalent to one of the 15
+representatives `Chain.rep6 p`, then every `(10, 9⁴, 7)` code has covering radius at most 5.
+Source: `MdsQ9.Chain.radius_t4_of_B6` (`MdsQ9/Chain/T5.lean`). -/
+theorem radius_t4_of_B6 :
+  (∀ X : Finset (Fin 8 → Fin 9), IsCode X 81 7 → ∃ p < 15, CodeEquiv X (Chain.rep6 p)) →
+    ∀ Y : Finset (Fin 10 → Fin 9), IsCode Y (9 ^ 4) 7 →
+      ∀ u : Fin 10 → Fin 9, ∃ y ∈ Y, hammingDist u y ≤ 5 :=
+  Chain.radius_t4_of_B6
+
+/-- **K5 under B6**: if every `(8, 9², 7)` code is equivalent to one of the 15 representatives
+`Chain.rep6 p`, there is no `(11, 9⁵, 7)` code over `Fin 9`. Source:
+`MdsQ9.Chain.no_code_t5_of_B6` (`MdsQ9/Chain/T5.lean`). -/
+theorem no_code_eleven_t5_of_B6 :
+  (∀ X : Finset (Fin 8 → Fin 9), IsCode X 81 7 → ∃ p < 15, CodeEquiv X (Chain.rep6 p)) →
+    ∀ C : Finset (Fin 11 → Fin 9), ¬ IsCode C (9 ^ 5) 7 :=
+  Chain.no_code_t5_of_B6
 
 end MdsQ9
