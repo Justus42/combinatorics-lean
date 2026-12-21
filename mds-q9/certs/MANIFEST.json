@@ -1,0 +1,16 @@
+{
+ "files": {
+  "k4.json": {
+   "command": "python3 scripts/fernziel/lean_export/export.py k4",
+   "commit": "bbfa2b4002f9ed1b08888de873883c9049d83b52",
+   "exporter_sha256": "c065fe06e7e02afde4fbe8f05c252687ebfcdc6744a1b225b742ecb36d74cb3d",
+   "inputs": "data/mds_q9 (classes.json, codes/*.txt.gz)",
+   "sha256": "b7c40e3f1a8d36be67b6dfb1e64f9fd4629d6a4c1c5dcd0df53453e8127bf749",
+   "source_path": "scripts/fernziel/lean_export/out/k4.json"
+  }
+ },
+ "source": {
+  "commit": "bbfa2b4002f9ed1b08888de873883c9049d83b52",
+  "repository": "Justus42/covering-arrays-theory"
+ }
+}

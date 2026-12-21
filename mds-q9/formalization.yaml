@@ -22,7 +22,12 @@ project:
     no (k + 2, 9^k, 3) code for k >= 9 (sphere packing). Stage 2 is proved: the covering radii
     of the five linear codes of length 10 of the data set (radius_n10k6 <= 3, radius_n10k5_01 and
     radius_n10k5_02 <= 4, radius_n10k4 <= 5, radius_n10k3 <= 6), by certificates checked with
-    kernel decide (no native_decide). The main theorem mds_q9 (HP => E) is stated, not yet proved
+    kernel decide (no native_decide). Stage 3 (layer step) is proved for t = 4 under the
+    hypothesis B7 (every (9, 9^2, 8) code, i.e. every 7-MOLS(9), is equivalent to one of the 11
+    representatives n09k2-01 ... n09k2-11 of the data set): no (11, 9^4, 8) code
+    (no_code_eleven_t4_of_B7), through radius_t3_of_B7 (every (10, 9^3, 8) code has covering
+    radius at most 6), with candidate, coloring and isomorphism certificates checked by kernel
+    decide. The main theorem mds_q9 (HP => E) is stated, not yet proved
     (tools/pending-theorems.json).
   authors:
     - "Justus Jeserigk"
@@ -70,8 +75,10 @@ sources:
 status:
   scope: >-
     Proved: mds_q9_of_length_eleven (stage 1), the four chain steps and the five covering radii
-    (stage 2) of Additional.lean. Stated, not proved: mds_q9 (HP => E); its proof needs the chain
-    steps t = 4, 5, 6, 7 (stages 3-5 of the building plan) and B4 (HP => H4).
+    (stage 2) and, conditional on B7, the chain step t = 4 (stage 3: isCode_rep7,
+    radius_t3_of_B7, no_code_eleven_t4_of_B7) of Additional.lean. Stated, not proved: mds_q9
+    (HP => E); its proof needs the chain steps t = 5, 6, 7 (stages 3-5 of the building plan),
+    the bases B5-B8 from H4 (stage 4) and B4 (HP => H4).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -98,7 +105,10 @@ automation:
         (result 316, a quantitative form of Bespalov's argument): Codex/ChatGPT (OpenAI, session
         label Astra); the covering-radius checker of stage 2 (packed slot table, reduction to
         normalized syndromes with all coordinates nonzero, certificate generator) and the
-        derivation of the check matrices from the data set: Claude (Opus session);
+        derivation of the check matrices from the data set: Claude (Opus session); the checkers
+        of stage 3 (layer lemma, depth-first candidate checker with packed counters, propagation
+        coloring checker, isomorphism checker, the identification of linCode K42.H 7 with the
+        class n10k3-01) and the certificate export and generator: Claude (Opus session);
         read-throughs and literature checks: Gemini (Google) and ChatGPT (OpenAI).
         The Lean files of this project (definitions, statement, reductions, proofs) were written by
         Claude Code sessions (Claude, Anthropic) and built with Lean 4.35.0 and Mathlib v4.35.0;
@@ -125,7 +135,12 @@ fidelity:
     the data list to the letters a-k of Owens and Preece is not made. The radius theorems are
     about the linear codes given by explicit check matrices over GF(9) = Z_3[i] (symbol a + 3b
     for a + b i); that these matrices describe the classes n10k6-01, ..., n10k3-01 of the data set
-    (kernel = word list) was checked outside Lean.
+    (kernel = word list) was checked outside Lean; for n10k3-01 it is proved in Lean
+    (MdsQ9.Chain.linCode_K42_eq, against the word list exported from the data set). The
+    hypothesis B7 of stage 3 names the 11 representatives of the data set as word lists
+    (MdsQ9/Chain/Reps7.lean, generated from certs/k4.json, whose sha256 is fixed in
+    certs/MANIFEST.json); Lean checks that they are (9, 81, 8) codes (isCode_rep7), not that
+    the list of species is complete (that is the content of B7).
 
 review:
   status: "none"
@@ -143,6 +158,11 @@ alignment:
       module: "Additional"
       status: "complete"
       note: "Likewise radius_n10k6, radius_n10k5_01, radius_n10k5_02, radius_n10k4."
+    - source: "Building plan, stage 3: step K4 (no (11, 9^4, 8) code) under B7"
+      lean: "MdsQ9.no_code_eleven_t4_of_B7"
+      module: "Additional"
+      status: "complete"
+      note: "Conditional on B7 (classification of 7-MOLS(9)); with radius_t3_of_B7 (K4.1 + K4.2)."
     - source: "Building plan: main theorem HP => E"
       lean: "MdsQ9.mds_q9"
       module: "Challenge"
