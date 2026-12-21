@@ -16,6 +16,11 @@ Checks, for the project folder (the parent of this script's folder):
 5. Challenge.lean imports only Mathlib.
 6. Additional.lean has exactly the theorems in ADDITIONAL, in order; none of them is in
    Challenge.lean or comparator.json, and Additional.lean imports neither Challenge nor Solution.
+8. The statements of the chain theorems (CHAIN) of Additional.lean are the fixed texts below
+   (hypothesis B7 with the representatives `Chain.rep7`); MdsQ9/Chain/Reps7.lean defines `rep7`
+   as REP7_DEF from the 11 lists `rep7W00 … rep7W10`, and these are the word lists of the 11
+   representatives in certs/k4.json (whose sha256 the CI checks against certs/MANIFEST.json; the
+   exporter checked them against the data set).
 7. The statements of the radius theorems (RADIUS) of Additional.lean name exactly the check
    matrices of CODES in tools/gen_radius.py (from which the tables and certificates are
    generated) and the radius m - 1.
@@ -34,11 +39,21 @@ PLANAR_SHA = "a3e486f53793dc64b211919fcbfab81aee9a81d9288523142ffe499ef35161f6"
 ADDITIONAL = ("Additional.lean", [
     "no_code_eleven_t2", "no_code_eleven_t3", "no_code_eleven_t8", "no_code_sphere",
     "radius_n10k6", "radius_n10k5_01", "radius_n10k5_02", "radius_n10k4", "radius_n10k3",
+    "isCode_rep7", "radius_t3_of_B7", "no_code_eleven_t4_of_B7",
 ])
 RADIUS = {"radius_n10k6": "n10k6-01", "radius_n10k5_01": "n10k5-01",
           "radius_n10k5_02": "n10k5-02", "radius_n10k4": "n10k4-01", "radius_n10k3": "n10k3-01"}
+B7 = "(∀ X : Finset (Fin 9 → Fin 9), IsCode X 81 8 → ∃ p < 11, CodeEquiv X (Chain.rep7 p))"
+CHAIN = {
+    "isCode_rep7": "  ∀ p < 11, IsCode (Chain.rep7 p) 81 8",
+    "radius_t3_of_B7": f"  {B7} →\n    ∀ Y : Finset (Fin 10 → Fin 9), IsCode Y (9 ^ 3) 8 →\n"
+                       "      ∀ u : Fin 10 → Fin 9, ∃ y ∈ Y, hammingDist u y ≤ 6",
+    "no_code_eleven_t4_of_B7": f"  {B7} →\n    ∀ C : Finset (Fin 11 → Fin 9), ¬ IsCode C (9 ^ 4) 8",
+}
+REP7_DEF = "def rep7 (p : ℕ) : Finset (Fin 9 → Fin 9) := ofList 9 (rep7L.getD p [])"
 FILES = ["Challenge.lean", "Solution.lean", "Additional.lean", "MdsQ9/Defs.lean",
-         "comparator.json", "tools/pending-theorems.json", "tools/gen_radius.py"]
+         "comparator.json", "tools/pending-theorems.json", "tools/gen_radius.py",
+         "MdsQ9/Chain/Reps7.lean", "certs/k4.json"]
 
 
 def radius_statement(H):
@@ -145,6 +160,21 @@ def check(files):
             errors.append(f"gen_radius.py: CODES has no {cid}")
         elif athms.get(name) != radius_statement(codes[cid]):
             errors.append(f"{afile}: statement of {name} is not the radius statement of {cid}")
+    for name, stmt in CHAIN.items():
+        if athms.get(name) != stmt:
+            errors.append(f"{afile}: statement of {name} is not the fixed text")
+    reps_lean = files["MdsQ9/Chain/Reps7.lean"]
+    if REP7_DEF not in reps_lean:
+        errors.append("Reps7.lean: rep7 is not defined as fixed")
+    m = re.search(r"^def rep7L : List \(List ℕ\) := \[(.*?)\]$", reps_lean, re.M)
+    if m is None or m.group(1) != ", ".join(f"rep7W{p:02d}" for p in range(11)):
+        errors.append("Reps7.lean: rep7L is not [rep7W00, …, rep7W10]")
+    k4 = json.loads(files["certs/k4.json"])
+    for p, rep in enumerate(k4["reps"]):
+        m = re.search(rf"^def rep7W{p:02d} : List ℕ := \[(.*?)\]$", reps_lean, re.M | re.S)
+        words = [int(x) for x in m.group(1).replace("\n", " ").replace(",", " ").split()] if m else None
+        if words != rep["words"] or rep["id"] != f"n09k2-{p + 1:02d}":
+            errors.append(f"Reps7.lean: rep7W{p:02d} differs from {rep['id']} of certs/k4.json")
     return errors
 
 
@@ -166,6 +196,12 @@ def self_test(files):
          "       [2, 5, 2, 0, 0, 0, 0, 0, 1, 0],"),
         ("Additional.lean", "hammingDist x c ≤ 3", "hammingDist x c ≤ 4"),
         ("tools/gen_radius.py", "[8, 3, 1, 5, 7, 0, 0, 0, 0, 1]]),", "[8, 3, 1, 5, 7, 0, 0, 0, 0, 2]]),"),
+        ("Additional.lean", "→ ∃ p < 11, CodeEquiv X (Chain.rep7 p)) →\n    ∀ C",
+         "→ ∃ p < 12, CodeEquiv X (Chain.rep7 p)) →\n    ∀ C"),
+        ("Additional.lean", "¬ IsCode C (9 ^ 4) 8", "¬ IsCode C (9 ^ 4) 7"),
+        ("Additional.lean", "∃ y ∈ Y, hammingDist u y ≤ 6", "∃ y ∈ Y, hammingDist u y ≤ 7"),
+        ("MdsQ9/Chain/Reps7.lean", "ofList 9 (rep7L.getD p [])", "ofList 9 (rep7L.getD (p + 1) [])"),
+        ("MdsQ9/Chain/Reps7.lean", "def rep7W03 : List ℕ := [\n    0,", "def rep7W03 : List ℕ := [\n    1,"),
     ]
     ok = True
     for fname, old, new in alterations:

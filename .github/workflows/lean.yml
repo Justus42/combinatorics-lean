@@ -79,6 +79,13 @@ jobs:
             /tmp/genvenv/bin/python -I tools/gen_radius.py --check
           fi
 
+      - name: Chain certificates match MANIFEST and regenerate byte for byte (mds-q9)
+        run: |
+          if [ -f tools/gen_chain.py ]; then
+            python3 -I tools/import_certs.py --check
+            python3 -I tools/gen_chain.py --check
+          fi
+
       - name: Forbid native_decide
         run: |
           if grep -rn --include='*.lean' 'native_decide' .; then
