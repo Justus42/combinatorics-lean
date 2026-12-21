@@ -117,8 +117,9 @@ automation:
         coloring checker, isomorphism checker, the identification of linCode K42.H 7 with the
         class n10k3-01) and the certificate export and generator: Claude (Opus session); the
         checkers of stage 3, part 2 (generalized candidate checker with bucketed leaves,
-        exact-cover search-tree checker, layer covers in place of the propagation coloring, which
-        determines no color for t = 5, the partition into listed layers, the union cover of
+        exact-cover search-tree checker, layer covers in place of the propagation coloring of
+        K4 (a design choice: with a searched rainbow the propagation would also work), the
+        partition into listed layers, the union cover of
         n08k2-02 and the dead pattern of n08k2-04), the export of certs/k5.json and the generator:
         Claude (Opus session);
         read-throughs and literature checks: Gemini (Google) and ChatGPT (OpenAI).
