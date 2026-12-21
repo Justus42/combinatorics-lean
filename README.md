@@ -10,7 +10,7 @@ Later projects are added as further folders; no project imports another.
 | Folder | Content | Toolchain |
 |---|---|---|
 | [`bush-excess/`](bush-excess/README.md) | A quantitative strengthening of Bush's bound for strength-three covering arrays: Lemma 1, Theorem A, Corollary B (part A) and Theorem D (part D), one registry entry of six theorems | Lean v4.35.0, Mathlib v4.35.0 |
-| [`mds-q9/`](mds-q9/README.md) | The MDS conjecture for alphabet size 9 under the hypothesis HP (every 4-MOLS(9) contains a planar Latin square): under construction, not a registry entry; stage 1 (reduction to the lengths-11 cases `t = 4, …, 7`) proved | Lean v4.35.0, Mathlib v4.35.0 |
+| [`mds-q9/`](mds-q9/README.md) | The MDS conjecture for alphabet size 9 under the hypothesis HP (every 4-MOLS(9) contains a planar Latin square): under construction, not a registry entry; stage 1 (reduction to the length-11 cases `t = 4, …, 7`) and stage 2 (covering radii of the five linear codes of length 10) proved | Lean v4.35.0, Mathlib v4.35.0 |
 
 ## Declaration of AI use and verification
 
