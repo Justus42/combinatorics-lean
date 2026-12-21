@@ -1,0 +1,40 @@
+name = "mds_q9"
+defaultTargets = ["Can464", "MdsQ9", "Challenge", "Solution", "Additional", "Checks"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.35.0"
+
+# Theorem D of bush-excess (t = 3, Bush's bound in the form N >= q^3 + D(q)) and the declarations
+# it needs: 11 files copied unchanged from ../bush-excess/Can464 (SHA-256 in
+# tools/bush-excess-source.sha256, checked by CI). Contains Rob Gardiner's MIT-licensed code
+# (DSmallFurediSane.lean, see README.md).
+[[lean_lib]]
+name = "Can464"
+globs = ["Can464.+"]
+
+# Proof library: definitions (word for word those of Challenge.lean), reductions, radius
+# checker and certificates.
+[[lean_lib]]
+name = "MdsQ9"
+globs = ["MdsQ9.+"]
+
+# Statement file (Mathlib only) and the matching solution module.
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+# Theorems formalized in this project, but not part of the claim set of comparator.json.
+[[lean_lib]]
+name = "Additional"
+
+# Axiom prints and bindings checked by CI.
+[[lean_lib]]
+name = "Checks"

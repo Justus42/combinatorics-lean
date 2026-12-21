@@ -1,0 +1,138 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Project mds-q9: not a registry entry yet (bush-excess is the running entry of this repository).
+# This file records the state of the project and the declaration of AI use; it is completed for a
+# submission in stage 6 of the building plan.
+version: "v0.4"
+
+project:
+  name: "The MDS conjecture for alphabet size 9, under the hypothesis HP"
+  description: >-
+    Goal: a Lean 4 / Mathlib proof that there is no MDS code (n, 9^k, n - k + 1) over an alphabet of
+    9 symbols with n >= 11, k >= 2 and minimum distance at least 3, linear or not (the nonlinear MDS
+    conjecture for q = 9), with a single named hypothesis HP: every set of 4 mutually orthogonal
+    Latin squares of order 9, read as a (6, 81, 5) code, has three coordinates whose Latin square is
+    paratopic to one of the 11 planar Latin squares of order 9 (Owens-Preece types a-k), given as a
+    data list fixed by SHA-256 in the statement file. HP is used in place of H4 (the completeness of
+    the 96 species of 4-MOLS(9) of Egan and Wanless); HP and H4 rest on the same exhaustive search
+    of Egan and Wanless, and HP => H4 is a computation of its own (B4), planned as a later chain step.
+    State: stage 1 of the building plan is proved: E follows from the nonexistence of
+    (11, 9^t, 12 - t) codes for t = 4, 5, 6, 7 (mds_q9_of_length_eleven). Proved on the way: no
+    (11, 9^2, 10) code (MOLS bound), no (11, 9^3, 9) code (Bush's bound, through Theorem D of the
+    project bush-excess, copied unchanged), no (11, 9^8, 4) code (parity argument after Bespalov),
+    no (k + 2, 9^k, 3) code for k >= 9 (sphere packing). The main theorem mds_q9 (HP => E) is
+    stated, not yet proved (tools/pending-theorems.json).
+  authors:
+    - "Justus Jeserigk"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Justus Jeserigk"
+
+classification:
+  arxiv: ["math.CO", "cs.IT"]
+  msc2020: ["94B25", "94B65", "05B15", "51E15"]
+
+sources:
+  - title: "Lean building plan, stage 0: nonlinear MDS conjecture for q = 9"
+    authors:
+      - "Justus Jeserigk"
+    type: other
+    relationship: formalizes
+    location: >-
+      Repository Justus42/covering-arrays-theory, docs/fernziel/LEAN_MDS_Q9_BAUPLAN_OPUS.md (in
+      German), with the classification chain in docs/fernziel/MDS_Q9_T7_OPUS.md,
+      MDS_Q9_REST_OPUS.md and MDS_4_11_9_OPUS.md, the hypothesis HP in H4_MOONSHOT_FABLE.md
+      (section 1.4) and the computation B4 in B4_PLANAR_OPUS.md.
+    note: >-
+      Unpublished research notes produced with AI systems, not peer reviewed.
+    author_endorsement: participated
+  - title: "Enumeration of MOLS of small order"
+    authors:
+      - "J. Egan"
+      - "I. M. Wanless"
+    id: "arXiv:1406.3681"
+    type: paper
+    location: "Mathematics of Computation 85 (2016) 799-824"
+    relationship: background
+    note: "Source of the species of k-MOLS(9) on which HP and H4 rest."
+    author_endorsement: not-contacted
+  - title: "Orthogonal arrays of index unity"
+    authors:
+      - "K. A. Bush"
+    type: paper
+    location: "Annals of Mathematical Statistics 23 (1952) 426-434"
+    relationship: background
+    note: "The case t = 3 (no OA(9^3; 3, 11, 9)), here through Theorem D of bush-excess."
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Proved: mds_q9_of_length_eleven (stage 1) and the four chain steps of Additional.lean. Stated,
+    not proved: mds_q9 (HP => E); its proof needs the chain steps t = 4, 5, 6, 7 (stages 2-5 of the
+    building plan) and B4 (HP => H4).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "MdsQ9.mds_q9_of_length_eleven"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude (Anthropic)", "ChatGPT (OpenAI)", "Gemini (Google)"]
+      framework: "Claude Code (for the Lean work)"
+      tool_setup: >-
+        Credit by idea (RULES section 8 of Justus42/covering-arrays-theory; the labels are the
+        session labels used in the documents named): the classification chain for q = 9 (cases
+        t = 4 to 7, results 317 to 330) and the Lean building plan with its pilot: Claude (Opus
+        sessions); the hypothesis HP (every 4-MOLS(9) contains a planar Latin square, observed on
+        the Egan-Wanless data) and the proposal to replace H4 by HP: Claude (Fable session); the
+        computation B4 (HP + B4 => H4): Claude (Opus session); the parity argument used for t = 8
+        (result 316, a quantitative form of Bespalov's argument): Codex/ChatGPT (OpenAI, session
+        label Astra); read-throughs and literature checks: Gemini (Google) and ChatGPT (OpenAI).
+        The Lean files of this project (definitions, statement, reductions, proofs) were written by
+        Claude Code sessions (Claude, Anthropic) and built with Lean 4.35.0 and Mathlib v4.35.0;
+        the copied files in Can464/ come from the project bush-excess.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based, not tracked"
+        hardware: "API-only agents; builds in cloud containers and on GitHub-hosted runners"
+      prompting_notes: >-
+        Prompt logs are not included. The work followed written task files in the repository
+        Justus42/covering-arrays-theory.
+  spend_usd: "subscription-based, not tracked"
+  notes: >-
+    The author is not a mathematician and has not checked the proofs. He chose the problem,
+    directed and coordinated the AI systems, decided which results to pursue, and takes
+    responsibility for the publication. The correctness of the formal proofs rests on Lean's kernel
+    check; their correspondence to the intended statements has not yet been reviewed separately.
+
+fidelity:
+  divergences: >-
+    Codes are Finsets of words, so they have no repeated words; minimum distance at least
+    n - k + 1 instead of exactly (the same by the Singleton bound). E is stated for an arbitrary
+    alphabet of 9 symbols, the hypotheses over Fin 9. The assignment of the 11 planar squares of
+    the data list to the letters a-k of Owens and Preece is not made.
+
+review:
+  status: "none"
+  notes: "No review of this project yet; planned for stage 6 (a model other than the author)."
+
+alignment:
+  namespace: "MdsQ9"
+  statements:
+    - source: "Building plan, stage 1: E follows from t = 4, ..., 7"
+      lean: "MdsQ9.mds_q9_of_length_eleven"
+      module: "Challenge"
+      status: "complete"
+    - source: "Building plan: main theorem HP => E"
+      lean: "MdsQ9.mds_q9"
+      module: "Challenge"
+      status: "partial"
+      note: "Stated, not yet proved."
+
+acknowledgements: "Lean 4 and Mathlib. Rob Gardiner's Lean code (MIT license), through bush-excess."
