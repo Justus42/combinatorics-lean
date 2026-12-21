@@ -25,6 +25,11 @@ public import Additional
 #print axioms MdsQ9.no_code_eleven_t3
 #print axioms MdsQ9.no_code_eleven_t8
 #print axioms MdsQ9.no_code_sphere
+#print axioms MdsQ9.radius_n10k6
+#print axioms MdsQ9.radius_n10k5_01
+#print axioms MdsQ9.radius_n10k5_02
+#print axioms MdsQ9.radius_n10k4
+#print axioms MdsQ9.radius_n10k3
 
 -- 2. The copied theorem is the unconditional Theorem D of bush-excess.
 example : Can464.DSmall.SatzDUnconditional := Can464.DSmall.satzDUnconditional

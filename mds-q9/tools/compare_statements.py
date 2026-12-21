@@ -16,10 +16,14 @@ Checks, for the project folder (the parent of this script's folder):
 5. Challenge.lean imports only Mathlib.
 6. Additional.lean has exactly the theorems in ADDITIONAL, in order; none of them is in
    Challenge.lean or comparator.json, and Additional.lean imports neither Challenge nor Solution.
+7. The statements of the radius theorems (RADIUS) of Additional.lean name exactly the check
+   matrices of CODES in tools/gen_radius.py (from which the tables and certificates are
+   generated) and the radius m - 1.
 
 --self-test runs the same checks on altered copies held in memory and fails unless every
 alteration is detected (negative control). Exit code 0 only if every check passes.
 """
+import ast
 import hashlib
 import json
 import re
@@ -29,9 +33,26 @@ from pathlib import Path
 PLANAR_SHA = "a3e486f53793dc64b211919fcbfab81aee9a81d9288523142ffe499ef35161f6"
 ADDITIONAL = ("Additional.lean", [
     "no_code_eleven_t2", "no_code_eleven_t3", "no_code_eleven_t8", "no_code_sphere",
+    "radius_n10k6", "radius_n10k5_01", "radius_n10k5_02", "radius_n10k4", "radius_n10k3",
 ])
+RADIUS = {"radius_n10k6": "n10k6-01", "radius_n10k5_01": "n10k5-01",
+          "radius_n10k5_02": "n10k5-02", "radius_n10k4": "n10k4-01", "radius_n10k3": "n10k3-01"}
 FILES = ["Challenge.lean", "Solution.lean", "Additional.lean", "MdsQ9/Defs.lean",
-         "comparator.json", "tools/pending-theorems.json"]
+         "comparator.json", "tools/pending-theorems.json", "tools/gen_radius.py"]
+
+
+def radius_statement(H):
+    m = len(H)
+    rows = ",\n       ".join("[" + ", ".join(map(str, r)) + "]" for r in H)
+    return (f"  ∀ x : Fin 10 → Fin 9, ∃ c ∈ linCode\n      [{rows}]\n"
+            f"      {m}, hammingDist x c ≤ {m - 1}")
+
+
+def gen_codes(text):
+    for node in ast.parse(text).body:
+        if isinstance(node, ast.Assign) and [t.id for t in node.targets] == ["CODES"]:
+            return {cid: H for _, cid, H in ast.literal_eval(node.value)}
+    return {}
 
 
 def theorems(text):
@@ -118,6 +139,12 @@ def check(files):
             errors.append(f"{afile}: theorem {name} also in Challenge.lean")
         if "MdsQ9." + name in names:
             errors.append(f"comparator.json: names {name} of {afile}")
+    codes = gen_codes(files["tools/gen_radius.py"])
+    for name, cid in RADIUS.items():
+        if cid not in codes:
+            errors.append(f"gen_radius.py: CODES has no {cid}")
+        elif athms.get(name) != radius_statement(codes[cid]):
+            errors.append(f"{afile}: statement of {name} is not the radius statement of {cid}")
     return errors
 
 
@@ -135,6 +162,10 @@ def self_test(files):
         ("Additional.lean", "public import Mathlib\n", "public import Mathlib\npublic import Solution\n"),
         ("MdsQ9/Defs.lean", "D = C.image fun w j => π j (w (σ j))", "D = C.image fun w j => π j (w j)"),
         ("Challenge.lean", "p < 11 ∧ CodeEquiv", "p < 12 ∧ CodeEquiv"),
+        ("Additional.lean", "       [2, 5, 1, 0, 0, 0, 0, 0, 1, 0],",
+         "       [2, 5, 2, 0, 0, 0, 0, 0, 1, 0],"),
+        ("Additional.lean", "hammingDist x c ≤ 3", "hammingDist x c ≤ 4"),
+        ("tools/gen_radius.py", "[8, 3, 1, 5, 7, 0, 0, 0, 0, 1]]),", "[8, 3, 1, 5, 7, 0, 0, 0, 0, 2]]),"),
     ]
     ok = True
     for fname, old, new in alterations:

@@ -71,6 +71,14 @@ jobs:
             python3 -I tools/compare_statements.py --self-test
           fi
 
+      - name: Radius tables and certificates regenerate byte for byte (mds-q9)
+        run: |
+          if [ -f tools/gen_radius.py ]; then
+            python3 -m venv /tmp/genvenv
+            /tmp/genvenv/bin/pip install --quiet --disable-pip-version-check numpy
+            /tmp/genvenv/bin/python -I tools/gen_radius.py --check
+          fi
+
       - name: Forbid native_decide
         run: |
           if grep -rn --include='*.lean' 'native_decide' .; then
