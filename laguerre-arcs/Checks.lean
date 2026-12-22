@@ -8,6 +8,7 @@ public import Mathlib
 public import Solution
 public import Additional
 public import LaguerreArcs.Corollary
+public import LaguerreArcs.Rules
 
 /-!
 # Checks (not part of a registry entry)
@@ -16,7 +17,8 @@ The axioms of the proved theorems of `comparator.json` (`Solution.lean`), of the
 `Additional.lean` and of the reductions of the corollaries to Satz K. CI fails if any list names
 something other than `propext`, `Classical.choice`, `Quot.sound` (axiom gate,
 `.github/workflows/lean.yml`). The theorems listed in `tools/pending-theorems.json` are not yet
-proved and are not printed.
+proved and are not printed; until they are, part 3 prints the main intermediate results proved so
+far.
 -/
 
 -- 1. Axioms of the theorems of Additional.lean.
@@ -25,3 +27,8 @@ proved and are not printed.
 -- 2. Axioms of the reductions of the corollaries to Satz K (LaguerreArcs/Corollary.lean).
 #print axioms LaguerreArcs.no_oa_four_of_no_arc
 #print axioms LaguerreArcs.oa_length_le_of_no_arc
+-- 3. Axioms of intermediate results of the proof of Satz K (LaguerreArcs/Basic.lean, Rules.lean).
+#print axioms LaguerreArcs.card_pattern
+#print axioms LaguerreArcs.rule3
+#print axioms LaguerreArcs.rule4
+#print axioms LaguerreArcs.F3
