@@ -15,11 +15,10 @@ project:
     an orthogonal array of strength t >= 4 and index 1 over q symbols has at most q + t - 3
     columns. The proof is purely incidence-combinatorial (no field, no Miquel or Desargues
     property) and uses no computation on concrete objects.
-    State (package 1): the three statements are fixed in Challenge.lean and not yet proved
-    (tools/pending-theorems.json). Proved: the reductions of both corollaries to Satz K
-    (no_oa_four_of_no_arc, oa_length_le_of_no_arc) and the sanity check for q = 3
-    (Additional.lean: the parity-check code over Fin 3 gives a Laguerre plane of order 3 with a
-    4-arc, and an orthogonal array of strength 4 with 5 columns).
+    State (package 4): all three statements of Challenge.lean are proved in Solution.lean, with the
+    reductions of both corollaries to Satz K (no_oa_four_of_no_arc, oa_length_le_of_no_arc) and
+    the sanity check for q = 3 (Additional.lean: the parity-check code over Fin 3 gives a Laguerre
+    plane of order 3 with a 4-arc, and an orthogonal array of strength 4 with 5 columns).
   authors:
     - "Justus Jeserigk"
   license: "Apache-2.0"
@@ -64,12 +63,15 @@ sources:
 
 status:
   scope: >-
-    Package 1: statements fixed; proved: the reductions of the corollaries to Satz K and the
-    sanity check q = 3. Stated, not proved: no_arc (Satz K), no_oa_four, oa_length_le.
+    Complete: Satz K (no_arc) and both corollaries (no_oa_four, oa_length_le) are proved; the
+    sanity check q = 3 shows that the hypotheses of no_arc are satisfiable.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
-  main_results: []
+  main_results:
+    - "LaguerreArcs.no_arc"
+    - "LaguerreArcs.no_oa_four"
+    - "LaguerreArcs.oa_length_le"
 
 automation:
   methods:
@@ -97,8 +99,8 @@ automation:
         Justus42/covering-arrays-theory.
   spend_usd: "subscription-based, not tracked"
   notes: >-
-    The author is not a mathematician and has not checked the proofs. He chose the problem,
-    directed and coordinated the AI systems, decided which results to pursue, and takes
+    The author is not a mathematician and has not checked the proofs. The author chose the
+    problem, directed and coordinated the AI systems, decided which results to pursue, and takes
     responsibility for the publication. The correctness of the formal proofs rests on Lean's kernel
     check; their correspondence to the intended statements has not yet been reviewed separately.
 
@@ -108,7 +110,10 @@ fidelity:
     repeated circles); the alphabet is Fin q. The arc is a word K, i.e. a transversal of the
     generators, with at most three agreements with every circle. Orthogonal arrays of strength t
     quantify over sets of exactly t columns. The case q = 5 of the corollaries (known from the
-    literature) is not part of the project; the corollaries are stated for odd q >= 7.
+    literature) is not part of the project; the corollaries are stated for odd q >= 7. The proof
+    follows the read-through but needs only inequalities between the moments of steps 1, 2 and 4;
+    V(c) is replaced by the bound "at most one" (from F3), so the Qvist property is not used
+    (see README.md).
 
 review:
   status: "none"
@@ -120,17 +125,17 @@ alignment:
     - source: "T4_X_EBENE_FABLE.md, section 3: Satz K"
       lean: "LaguerreArcs.no_arc"
       module: "Challenge"
-      status: "partial"
-      note: "Stated, not yet proved."
+      status: "complete"
+      note: "Proved (Solution.lean, proof in LaguerreArcs/SatzK.lean)."
     - source: "T4_X_EBENE_FABLE.md, section 4, Folgerung 2 (odd q >= 7)"
       lean: "LaguerreArcs.no_oa_four"
       module: "Challenge"
-      status: "partial"
-      note: "Stated; the reduction to Satz K is proved (no_oa_four_of_no_arc)."
+      status: "complete"
+      note: "Proved from Satz K (no_oa_four_of_no_arc)."
     - source: "T4_X_EBENE_FABLE.md, section 4, Folgerung 3 (odd q >= 7), with K3 of the read-through"
       lean: "LaguerreArcs.oa_length_le"
       module: "Challenge"
-      status: "partial"
-      note: "Stated; the reduction to Satz K is proved (oa_length_le_of_no_arc)."
+      status: "complete"
+      note: "Proved from Satz K (oa_length_le_of_no_arc)."
 
 acknowledgements: "Lean 4 and Mathlib."

@@ -18,9 +18,12 @@ most three coordinates (`IsArc L K`).
 
 | Theorem | Content | State |
 |---|---|---|
-| `LaguerreArcs.no_arc` | **Satz K**: `q` odd, `IsOA 3 L`, `IsArc L K` ⇒ `q ≤ 5` | pending |
-| `LaguerreArcs.no_oa_four` | odd `q ≥ 7`: no `IsOA 4 C` for `C : Finset (Fin (q + 2) → Fin q)` | pending (reduction to `no_arc` proved) |
-| `LaguerreArcs.oa_length_le` | odd `q ≥ 7`, `IsOA t C`, `t ≥ 4` ⇒ `n ≤ q + t - 3` | pending (reduction to `no_arc` proved) |
+| `LaguerreArcs.no_arc` | **Satz K**: `q` odd, `IsOA 3 L`, `IsArc L K` ⇒ `q ≤ 5` | proved |
+| `LaguerreArcs.no_oa_four` | odd `q ≥ 7`: no `IsOA 4 C` for `C : Finset (Fin (q + 2) → Fin q)` | proved |
+| `LaguerreArcs.oa_length_le` | odd `q ≥ 7`, `IsOA t C`, `t ≥ 4` ⇒ `n ≤ q + t - 3` | proved |
+
+All three are proved in `Solution.lean` (statements word for word those of `Challenge.lean`);
+axioms `propext`, `Classical.choice`, `Quot.sound` (`Checks.lean`).
 
 The statements are fixed in `tools/compare_statements.py`. The reductions of the two corollaries
 to Satz K are proved in `LaguerreArcs/Corollary.lean` (`no_oa_four_of_no_arc`,
@@ -39,30 +42,36 @@ So the hypotheses of `no_arc` are satisfiable for `q = 3` (the conclusion `3 ≤
 `no_oa_four` would be false for `q = 3`. The case `q = 5` (no `(7, 5⁴, 4)_5` code) is known from the
 literature and not part of this project.
 
-## Plan of the proof (packages)
+## Structure of the proof
 
 Notation: `agr u v` the set of columns where `u` and `v` agree; circles `u ≠ v` with
-`|agr u v| = 1` touch (Berührung). `P = (g, a)` is the point of the arc on generator `g`,
-`Z` the `q²` circles through `P`, `ℰ` the `q³ − q²` other circles, `T` the `q` circles of `Z` with
-exactly one further point of `K` (tangents), `k(E) = |agr E K|`, `t(E)` the number of `C ∈ T`
-touching `E`. Sizes are estimates in lines.
+`|agr u v| = 1` touch (Berührung). `P = (g, K g)` is the point of the arc on generator `g`,
+`Z` the `q²` circles through `P`, `𝓔` the `q³ − q²` other circles, `T` the `q` circles of `Z` with
+exactly one further point of `K` (tangents), `k(E)` the number of common points of `E ∈ 𝓔` and `K`,
+`t(E)` the number of `C ∈ T` touching `E`.
 
-| Package | File | Lemmas | Source (Dot) | Size |
+| Package | File | Content | Source (Dot) | Lines |
 |---|---|---|---|---|
-| 1 | `Defs`, `Sanity`, `Corollary` | statement, `q = 3`, reductions of the corollaries | §4 (K3) | 250, done |
-| 2 | `Basic` | index-1 counts (`1`, `q`, `q²` circles through 3, 2, 1 points), two circles share `≤ 2` points, double counting, fan lemma | 1.1 | 200 |
-| 2 | `Tangent` | F1: unique touching circle at a point through a further point; `q − 1` circles touch a circle at a given point; touching circles through a point by contact column | 1.1, 1.2 | 150 |
-| 2 | `Rules` | mixed sum and parity `(*)`; rule (3); rule (4); F3 (at most two common touching circles through `P`) | 1.3 | 300 |
-| 3 | `Pencil` | touching pencil at `P`: covers every point once, `q` circles; an oval at `P` has exactly one tangent in every pencil (F2, K1) | 1.2, 2.3 (K2) | 200 |
-| 3 | `Oval` | an oval at `P` (a circle of `ℰ`, or `K`): `q` tangents; Qvist: at most two tangents through a point off the oval (feldfrei) | 1.4 | 200 |
-| 3 | `Local` | V(a) `q(q − 1)`, V(b) `q − 1`, V(c) exactly one, V(d) `q − 1` | 2.1, 2.2 | 200 |
-| 3 | `ArcT` | T(a), T(b); Lemma P: `t ≡ k (mod 2)` | 2.3, 2.4 | 100 |
-| 4 | `Moments` | binomial moments of `k` and `t` (steps 1, 2), mixed moment `Σ t k = q²(q − 1)` (step 4) | §3 | 250 |
-| 4 | `Arith` | steps 3 and 5: `t ≤ 3`, `4 Σ C(k,3) ≤ Σ C(k,2)`, so `q ≤ 5` | §3 | 120 |
-| 4 | `SatzK`, `Solution` | assembly; the three theorems of `Challenge.lean` | | 60 |
+| 1 | `Defs`, `Sanity`, `Corollary` | statement, sanity check `q = 3`, reductions of the corollaries | §4 (K3) | 270 |
+| 2 | `Basic` | index-1 counts (`1`, `q`, `q²` circles through 3, 2, 1 points), two circles share `≤ 2` points, fan lemma | 1.1 | 180 |
+| 2 | `Tangent` | F1 core: one circle through a point touching a circle at a given point; `q − 1` circles touch a circle at a point; `q` touching circles through a point | 1.1 | 170 |
+| 2 | `Rules` | mixed sum, parity `(*)`, rule (3), rule (4), F3 | 1.3 | 360 |
+| 3 | `Oval` | touching pencils (F1); ovals at a point; `q` tangents; F2: exactly one tangent in every pencil (K1); two tangents do not touch at `P` (K2) | 1.1, 1.2, 2.3 | 240 |
+| 3 | `Local` | a circle off a point is an oval there; V(a) and V(d) (upper bounds), V(b) (lower bound), triple bound from F3 | 2.1, 2.2 | 170 |
+| 3 | `ArcT` | T(a): an arc is an oval at each of its points; Lemma P | 2.3, 2.4 | 130 |
+| 4 | `Moments` | binomial moment identity; steps 1, 2, 4 | §3 | 240 |
+| 4 | `Arith` | steps 3 and 5 for an abstract finite family; `4 C(q,3) ≤ C(q,2)(q − 1)` ⇒ `q ≤ 5` | §3 | 120 |
+| 4 | `SatzK`, `Solution` | assembly | | 110 |
 
-Each package is merged with a green CI run; no `sorry` outside `Challenge.lean` (the statements),
-no `native_decide`, axioms only `propext`, `Classical.choice`, `Quot.sound`.
+**Deviation from the paper proof (shorter, same counts).** Steps 3 and 5 only need inequalities
+between the moments: `Σ t ≤ Σ k`, `Σ C(k,2) ≤ Σ C(t,2)`, `Σ C(t,3) ≤ Σ C(k,3)` and `Σ t k ≤ Σ k`;
+with the parity coupling (Lemma P) the chain `Σ f(t) ≤ 0 = Σ f(k)` then closes, which forces `t ≤ 3`
+and equality of all moments (`arith_core`). So V(a) and V(d) are used as upper bounds, V(b) as a
+lower bound, and instead of V(c) (exactly one common toucher of three tangents) only "at most one"
+is needed, which is F3 directly: two such circles would have three common touching circles through
+`P`. Hence neither the Qvist property nor the second half of T(b) is used.
+
+No `sorry` outside `Challenge.lean` (the statements), no `native_decide`.
 
 ## Building
 

@@ -11,7 +11,7 @@ Later projects are added as further folders; no project imports another.
 |---|---|---|
 | [`bush-excess/`](bush-excess/README.md) | A quantitative strengthening of Bush's bound for strength-three covering arrays: Lemma 1, Theorem A, Corollary B (part A) and Theorem D (part D), one registry entry of six theorems | Lean v4.35.0, Mathlib v4.35.0 |
 | [`mds-q9/`](mds-q9/README.md) | The MDS conjecture for alphabet size 9 under the hypothesis HP (every 4-MOLS(9) contains a planar Latin square): under construction, not a registry entry; stage 1 (reduction to the length-11 cases `t = 4, …, 7`) and stage 2 (covering radii of the five linear codes of length 10) proved | Lean v4.35.0, Mathlib v4.35.0 |
-| [`laguerre-arcs/`](laguerre-arcs/README.md) | Satz K: no `(q + 1)`-arc in a Laguerre plane of odd order `q ≥ 7` (Laguerre plane = orthogonal array of strength 3 and index 1 on `q + 1` columns), and as corollaries no orthogonal array of strength 4 and index 1 with `q + 2` columns for odd `q ≥ 7`, at most `q + t - 3` columns for strength `t ≥ 4`: under construction, not a registry entry; statement, sanity check `q = 3` and the reductions of the corollaries proved | Lean v4.35.0, Mathlib v4.35.0 |
+| [`laguerre-arcs/`](laguerre-arcs/README.md) | Satz K: no `(q + 1)`-arc in a Laguerre plane of odd order `q ≥ 7` (Laguerre plane = orthogonal array of strength 3 and index 1 on `q + 1` columns), and as corollaries no orthogonal array of strength 4 and index 1 with `q + 2` columns for odd `q ≥ 7`, at most `q + t - 3` columns for strength `t ≥ 4`: proved (all three statements, axioms `propext`, `Classical.choice`, `Quot.sound`), not a registry entry | Lean v4.35.0, Mathlib v4.35.0 |
 
 ## Declaration of AI use and verification
 

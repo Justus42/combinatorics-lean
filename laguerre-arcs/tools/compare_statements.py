@@ -7,7 +7,8 @@ Checks, for the project folder (the parent of this script's folder):
    the docstring of the first theorem) occurs word for word in LaguerreArcs/Defs.lean, and
    Defs.lean has no further `def`.
 2. Every theorem of Solution.lean has the same statement text as in Challenge.lean; Solution.lean
-   has exactly the theorems of Challenge.lean that are not pending, in the same order.
+   has exactly the theorems of Challenge.lean that are not pending, in the same order, and no
+   `sorry`.
 3. comparator.json names exactly the theorems of Challenge.lean, in order; the pending theorems
    (tools/pending-theorems.json) are among them and are not in Solution.lean.
 4. Challenge.lean imports only Mathlib.
@@ -97,6 +98,8 @@ def check(files):
     if list(sthms) != proved:
         errors.append(f"Solution.lean: theorems {list(sthms)} differ from the proved theorems "
                       f"of Challenge.lean: {proved}")
+    if re.search(r"\bsorry\b", stext):
+        errors.append("Solution.lean: contains sorry")
     for name, stmt in cthms.items():
         if name in sthms and sthms[name] != stmt:
             errors.append(f"Solution.lean: statement of {name} differs from Challenge.lean")
@@ -128,7 +131,9 @@ def self_test(files):
         ("LaguerreArcs/Defs.lean", "end LaguerreArcs", "def extra : ℕ := 0\n\nend LaguerreArcs"),
         ("Challenge.lean", "public import Mathlib\n", "public import Mathlib\npublic import Solution\n"),
         ("comparator.json", '"LaguerreArcs.no_arc",', '"LaguerreArcs.no_arcs",'),
-        ("tools/pending-theorems.json", '"pending": [', '"pending": [\n    "LaguerreArcs.extra",'),
+        ("tools/pending-theorems.json", '"pending": []', '"pending": ["LaguerreArcs.no_arc"]'),
+        ("Solution.lean", "  satz_k\n", "  sorry\n"),
+        ("Solution.lean", "theorem oa_length_le :", "theorem oa_length_le' :"),
         ("Additional.lean", "![1, 0, 0, 0]", "![1, 1, 0, 0]"),
         ("Additional.lean", "IsOA 4 (Finset.univ.filter fun w : Fin 5", "IsOA 3 (Finset.univ.filter fun w : Fin 5"),
     ]
