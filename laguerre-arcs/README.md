@@ -64,11 +64,15 @@ exactly one further point of `K` (tangents), `k(E)` the number of common points 
 | 4 | `SatzK`, `Solution` | assembly | | 110 |
 
 **Deviation from the paper proof (shorter, same counts).** Steps 3 and 5 only need inequalities
-between the moments: `Σ t ≤ Σ k`, `Σ C(k,2) ≤ Σ C(t,2)`, `Σ C(t,3) ≤ Σ C(k,3)` and `Σ t k ≤ Σ k`;
-with the parity coupling (Lemma P) the chain `Σ f(t) ≤ 0 = Σ f(k)` then closes, which forces `t ≤ 3`
-and equality of all moments (`arith_core`). So V(a) and V(d) are used as upper bounds, V(b) as a
-lower bound, and instead of V(c) (exactly one common toucher of three tangents) only "at most one"
-is needed, which is F3 directly: two such circles would have three common touching circles through
+between the moments: `Σ t ≤ Σ k`, `Σ C(k,2) ≤ Σ C(t,2)`, `Σ C(t,3) ≤ Σ C(k,3)` and `Σ t k ≤ Σ k`.
+With `f(n) = [n odd] − n + 2 C(n,2) − 4 C(n,3)` (so `f(n) ≤ 0`, with equality exactly for `n ≤ 3`),
+the parity coupling (Lemma P) gives equal sums of the parity indicators, and the three moment
+inequalities give `0 = Σ_E f(k(E)) ≤ Σ_E f(t(E))`, while `f(t(E)) ≤ 0` pointwise. Hence equality
+holds: `t(E) ≤ 3` for every `E` and the three moment inequalities are equalities (`arith_core`). The
+bound on the mixed moment `Σ t k` is used in the final estimate, with the pointwise bound
+`(t − k)² ≤ 4 ([k ≥ 2] + [t ≥ 2])`. So V(a) and V(d) are used as upper bounds, V(b) as a lower
+bound, and instead of V(c) (exactly one common toucher of three tangents) only "at most one" is
+needed, which is F3 directly: two such circles would have three common touching circles through
 `P`. Hence neither the Qvist property nor the second half of T(b) is used.
 
 No `sorry` outside `Challenge.lean` (the statements), no `native_decide`.

@@ -14,8 +14,9 @@ project:
     linear codes the MDS conjecture (n <= q + 1 for 2 <= t <= q - 1 and odd q) is classical in
     small dimension and was proved by Ball (2012) for prime q; for non-linear codes it is open in
     general. For strength t = 4 and odd q, the case n = q + 2 was ruled out for q in {5, 7} by
-    Kokkala, Krotov and Östergård (2015), using computer classification; to our knowledge after a
-    documented, non-exhaustive search (see review), no argument for all odd q was known.
+    Kokkala, Krotov and Östergård (2015), using computer classification. We do not assert
+    priority: a documented, non-exhaustive literature search (see review) found no earlier proof
+    for all odd q, and the proof here uses neither linearity nor the Miquelian hypothesis.
     This project proves in Lean 4 with Mathlib, for every odd q, without any field, linearity,
     Desargues or Miquel assumption and without computation on concrete objects:
     (Satz K, no_arc) a Laguerre plane of odd order q, given in index-one form as an orthogonal
@@ -23,12 +24,15 @@ project:
     the generators meeting every circle in at most three points) has q <= 5;
     (no_oa_four) for odd q >= 7 there is no index-one orthogonal array of strength 4 with q + 2
     columns over q symbols, i.e. no (q + 2, q^4, q - 1)_q code: the MDS conjecture holds for
-    non-linear codes of dimension 4 and odd q >= 7 (with Kokkala-Krotov-Östergård also for q = 5);
+    arbitrary (not necessarily linear) codes with q^4 words and odd q >= 7 (with
+    Kokkala-Krotov-Östergård also for q = 5);
     (oa_length_le) for odd q >= 7 and t >= 4 an index-one orthogonal array of strength t over q
-    symbols has at most q + t - 3 columns, one less than Bush's bound.
-    The proof couples two points of the putative arc: a parity rule for the circles tangent at
-    one point, a covariance identity between tangent and secant counts, and a moment computation
-    that forces q <= 5. The results concern the MDS conjecture for non-linear codes and arcs in
+    symbols has at most q + t - 3 columns; in the range 4 <= t < q this is one less than Bush's
+    bound.
+    Fixing one point P of the putative arc, the proof compares, for every circle E not through P,
+    the number of arc points on E with the number of tangents of the arc at P that touch E: a
+    parity rule couples the two counts, index-one counting gives inequalities between their
+    binomial moments and a bound on the mixed moment, and these force q <= 5. The results concern the MDS conjecture for non-linear codes and arcs in
     finite Laguerre planes and are intended for researchers in coding theory, finite geometry and
     combinatorial design theory. The mathematics, the Lean proofs and the text were produced by AI
     systems under the author's direction; no human expert has checked the informal proofs (see
@@ -69,7 +73,7 @@ sources:
     type: paper
     location: "Annals of Mathematical Statistics 23 (1952) 426-434"
     relationship: background
-    note: "Bush's bound; oa_length_le improves it by one for odd q >= 7 and t >= 4."
+    note: "Bush's bound; oa_length_le improves it by one for odd q >= 7 and 4 <= t < q."
     author_endorsement: not-contacted
   - title: "On the classification of MDS codes"
     authors:
@@ -80,8 +84,8 @@ sources:
     location: "IEEE Transactions on Information Theory 61 (2015) 6485-6492; arXiv:1411.5822"
     relationship: background
     note: >-
-      Classification of MDS codes over small alphabets; for q in {5, 7} every non-linear MDS code
-      with k >= 3 and d >= 3 is equivalent to a linear one, which rules out the case n = q + 2,
+      Classification of MDS codes over small alphabets; for q in {5, 7} every MDS code with
+      k >= 3 and d >= 3 is equivalent to a linear code, which rules out the case n = q + 2,
       t = 4 for these q. Not used in the proof.
     author_endorsement: not-contacted
   - title: "On sets of vectors of a finite vector space in which every subset of basis size is a basis"
@@ -97,7 +101,8 @@ status:
   scope: >-
     Complete: Satz K (no_arc) and both corollaries (no_oa_four, oa_length_le) are proved; the
     sanity check q = 3 (Additional.lean) shows that the hypotheses of no_arc are satisfiable and
-    that no_oa_four fails for q = 3. Not formalized: the case q = 5 of the corollaries (known,
+    that the non-existence statement of no_oa_four becomes false for q = 3, i.e. without its
+    lower bound on q. Not formalized: the case q = 5 of the corollaries (known,
     see sources), the equivalence of orthogonal arrays of index one with MDS codes (standard), and
     the remarks on the literature.
   sorry_count: 0
@@ -185,7 +190,8 @@ review:
     (q + 1)-arc.
     (4) Priority: a documented, non-exhaustive literature search by AI systems,
     docs/fernziel/GDR_LITERATURWACHE_SATZ_K.pdf (Gemini, in German), which lists the non-linear
-    case for odd q >= 11 as open. It is not a priority claim checked by a human expert.
+    case for odd q >= 11 as open and found no earlier proof for all odd q. It is not a priority
+    claim checked by a human expert.
 
 alignment:
   namespace: "LaguerreArcs"
