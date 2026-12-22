@@ -4,7 +4,9 @@
   "theorem_names": [
     "LaguerreArcs.no_arc",
     "LaguerreArcs.no_oa_four",
-    "LaguerreArcs.oa_length_le"
+    "LaguerreArcs.oa_length_le",
+    "LaguerreArcs.no_arc_laguerrePlane",
+    "LaguerreArcs.no_mds_code"
   ],
   "definition_names": [],
   "permitted_axioms": [
