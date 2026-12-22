@@ -5,9 +5,9 @@ and `mds-q9`). Source: `Justus42/covering-arrays-theory`, `docs/fernziel/T4_X_EB
 (Satz K, §§1–4) and the read-through `docs/fernziel/T4_GEGENLESE_SATZ_K_DOT.md`, which writes out
 every count used below. Status reports: same repository, `docs/fernziel/LEAN_SATZ_K_OPUS.md`.
 
-**Not a registry entry.** `bush-excess` is the running Palomar entry of this repository; whether
-Satz K gets an entry is decided later. The proof uses no computation on concrete objects: it holds
-for every odd `q`.
+**Registry entry candidate** (`project_path` `laguerre-arcs`, metadata in `formalization.yaml`,
+claim set in `comparator.json`); `bush-excess` is the registered entry of this repository. The proof
+uses no computation on concrete objects: it holds for every odd `q`.
 
 ## Statements (`Challenge.lean`, imports only Mathlib)
 
