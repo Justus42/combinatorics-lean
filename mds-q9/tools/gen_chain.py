@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the certificate modules of the chain (stage 3), deterministically.
 
-Input: certs/k4.json, certs/k5.json and certs/k6a.json, exported by covering-arrays-theory/scripts/fernziel/lean_export/export.py
+Input: certs/k4.json, certs/k5.json, certs/k6a.json and certs/k6b.json, exported by covering-arrays-theory/scripts/fernziel/lean_export/export.py
 and imported by tools/import_certs.py (its sha256 is checked against certs/MANIFEST.json).
 
 Step K4 (no (11, 9^4, 8)_9 code under the classification of 7-MOLS(9)) writes
@@ -1311,6 +1311,651 @@ end {NS}
     return out
 
 
+# ================================================================ step K6.2 and the count
+
+SEG6B_U = 300     # records per segment theorem of a union chain (ecTo)
+SEG6B_L = 400     # records per segment theorem of a layer chain
+MOD6B_U = 2400    # records per segment module of a union chain
+MOD6B_L = 3000    # records per segment module of a layer tree
+
+
+def ec_tree(ec, records, seg):
+    """The search tree cut into segments for `ecTo` (MdsQ9/Chain/Closed.lean). A segment runs
+    from a state along single children; it ends after `seg` records, at a node with no or several
+    children, or before a listed leaf. Its end stack (the children of its last record) gets
+    literal states `X<k>`. Returns the root record, the segments (start, records, end refs) in
+    the order of the search, the states and the set of leaf refs; asserts every step."""
+    root = records[0]
+    assert ec.node(0, ec.full, root)
+    pos = 1
+    segs, states, leaves = [], [], set()
+
+    def is_leaf(x):
+        return x[1] == 0 and x[0] in ec.sols
+
+    def walk(ref, x):
+        nonlocal pos
+        cur = []
+        while True:
+            S, A = x
+            r = records[pos]
+            pos += 1
+            assert ec.node(S, A, r)
+            ch = [ec.child(S, A, v) for v in r[1]]
+            cur.append(r)
+            if len(ch) == 1 and not is_leaf(ch[0]) and len(cur) < seg:
+                x = ch[0]
+                continue
+            refs = []
+            for y in ch:
+                states.append(y)
+                refs.append(len(states) - 1)
+            segs.append((ref, cur, refs))
+            for k, y in zip(refs, ch):
+                if is_leaf(y):
+                    leaves.add(k)
+                else:
+                    walk(k, y)
+            return
+
+    for c, u in enumerate(root[1]):
+        x = ec.child(0, ec.full, u)
+        assert not is_leaf(x)
+        walk(("root", c), x)
+    assert pos == len(records)
+    return root, segs, states, leaves
+
+
+def lean_state(x):
+    return f"({x[0]}, {x[1]})"
+
+
+def tree_defs(states):
+    return "\n".join(f"/-- Search state {k}. -/\ndef X{k} : ℕ × ℕ :=\n  {lean_state(x)}\n"
+                     for k, x in enumerate(states))
+
+
+def ref_text(ref, conf, full):
+    if isinstance(ref, tuple):
+        return f"(ecChild {conf} 0 {full} (root.2.getD {ref[1]} 0))"
+    return f"X{ref}"
+
+
+def seg_thms_group(segs, group, H, conf, okP, full):
+    out = []
+    for j in group:
+        ref, rs, fin = segs[j]
+        out.append(f"""/-- Records of segment {j}. -/
+def cs{j} : List ECRec := {lean_recs(rs)}
+
+theorem g{j} : ecTo {H} {conf} {okP} [{", ".join(f"X{k}" for k in fin)}] cs{j}
+    [{ref_text(ref, conf, full)}] = true := by
+  decide +kernel
+""")
+    return "\n".join(out)
+
+
+def tree_closed(segs, leaves, ref, pre):
+    """The term `ECClosed … ref` from the segments (recursively through the end stacks)."""
+    start = {r: j for j, (r, _, _) in enumerate(segs)}
+
+    def closed(r):
+        if r in leaves:
+            return "ecClosed_leaf (by decide +kernel)"
+        j = start[r]
+        return f"ecClosed_of_ecTo {pre}g{j} ({allc(segs[j][2])})"
+
+    def allc(fin):
+        if not fin:
+            return "fun _ h => absurd h List.not_mem_nil"
+        return f"List.forall_mem_cons.2 ⟨{closed(fin[0])}, {allc(fin[1:])}⟩"
+
+    return closed(ref)
+
+
+def seg_groups(segs, per):
+    """Segments grouped into modules: consecutive segments, at most `per` records each."""
+    groups, cur, n = [], [], 0
+    for j, (_, rs, _) in enumerate(segs):
+        if cur and n + len(rs) > per:
+            groups.append(cur)
+            cur, n = [], 0
+        cur.append(j)
+        n += len(rs)
+    if cur:
+        groups.append(cur)
+    return groups
+
+
+def sim_dfs16(R, L, n, s):
+    """The checker dfsS on the tables tab16 (MdsQ9/Chain/Cand16.lean), split by the first three
+    digits (`branch3`): the leaves of branch (v, w, x) are Ls[v][9 w + x]."""
+    N = len(R)
+    rows = [[sum(16 ** i for i, a in enumerate(R) if dgt(a, j) == v) for v in range(9)] for j in range(n)]
+    top = sum(8 * 16 ** i for i in range(N))
+    root = sum((7 - s) * 16 ** i for i in range(N))
+    leaves = []
+    nodes = [0]
+
+    def rec(j, p, e, S):
+        nodes[0] += 1
+        if j == n:
+            leaves.append(e)
+            return
+        for v in range(9):
+            S2 = S + rows[j][v]
+            if S2 & top == 0:
+                rec(j + 1, 9 * p, e + p * v, S2)
+
+    Ls = []
+    for v in range(9):
+        Lv = []
+        for w in range(9):
+            for x in range(9):
+                leaves.clear()
+                S3 = root + rows[0][v] + rows[1][w] + rows[2][x]
+                if S3 & top == 0:
+                    rec(3, 729, v + 9 * w + 81 * x, S3)
+                Lv.append(list(leaves))
+        Ls.append(Lv)
+    assert [e for Lv in Ls for b in Lv for e in b] == L, "candidates not in search order"
+    return rows, top, root, nodes[0], Ls
+
+
+def reps46_file(t4):
+    tdefs = [big_list(f"rep4_6W{r}", c["words"],
+                      f"`{c['id']}` (data set `data/mds_q9`, `sha256_words = {c['sha256_words']}`)")
+             for r, c in enumerate(t4)]
+    tnames = ", ".join(f"rep4_6W{r}" for r in range(len(t4)))
+    return HEADER + f"""module
+
+public import MdsQ9.Chain.Words
+
+/-!
+# The three `(9, 9⁴, 6)` codes `n09k4-01 … 03` (generated by `tools/gen_chain.py`, do not edit)
+
+`rep4_6W0 … rep4_6W2`: the words of `n09k4-01 … n09k4-03` of the data set `data/mds_q9` of
+`covering-arrays-theory` (length 9, 6561 words, minimum distance 6), as word numbers
+`∑ j, 9^j w_j` (`MdsQ9/Chain/Words.lean`), sorted; K6.2 shows under B5 that every `(9, 9⁴, 6)`
+code is equivalent to one of them.
+-/
+
+@[expose] public section
+
+namespace MdsQ9.Chain
+
+""" + "\n".join(tdefs) + f"""
+/-- The word lists of the three `(9, 9⁴, 6)` codes. -/
+def rep4_6L : List (List ℕ) := [{tnames}]
+
+/-- The code `n09k4-0(r+1)`, `r < 3`. -/
+def rep4_6 (r : ℕ) : Finset (Fin 9 → Fin 9) := ofList 9 (rep4_6L.getD r [])
+
+end MdsQ9.Chain
+"""
+
+
+def reps46ok_file(nt):
+    cards = "\n".join(f"""theorem asc46_{r} : ascB (fun x => x) rep4_6W{r} = true := by decide +kernel
+
+theorem lt46_{r} : rep4_6W{r}.all (fun a => decide (a < 9 ^ 9)) = true := by decide +kernel
+
+theorem card46_{r} : (ofList 9 rep4_6W{r}).card = 6561 :=
+  (card_ofList_asc asc46_{r} lt46_{r}).trans (by decide +kernel)
+""" for r in range(nt))
+    return HEADER + f"""module
+
+public import MdsQ9.Chain.LayersEquiv
+public import MdsQ9.Chain.Reps46
+
+/-!
+# The sizes of the codes `rep4_6 r` (generated by `tools/gen_chain.py`, do not edit)
+
+`card46_r`: the {nt} codes `rep4_6 r` have 6561 words (the lists are strictly increasing).
+-/
+
+@[expose] public section
+
+namespace MdsQ9.Chain
+
+{cards}
+end MdsQ9.Chain
+"""
+
+
+def equiv6b_stmt(Rname):
+    return f"""theorem equiv {{Y : Finset (Fin 9 → Fin 9)}} (hY : IsCode Y (9 ^ 4) 6) (σ : Equiv.Perm (Fin 8))
+    (π : Fin 8 → Equiv.Perm (Fin 9)) (hsh : shorten (Y.image (extMap σ π)) = ofList 8 {Rname}) :
+    ∃ r < 3, CodeEquiv Y (rep4_6 r) := by
+  have hY2 : IsCode (Y.image (extMap σ π)) (9 ^ (3 + 1)) (8 - 3 + 1) := isCode_extMap σ π hY
+"""
+
+
+def hconf_thm(n, k, Lname, lenname):
+    return f"""theorem hconf : ∀ u < {Lname}.length, ∀ v < {Lname}.length,
+    agr {n} ({Lname}.getD u 0) ({Lname}.getD v 0) < {k} →
+      (confMask M (2 ^ {Lname}.length - 1) (slotW PW 32 u) Ts).testBit v = false := by
+  rw [hM]; exact hconf_confMask hPW hTs
+"""
+
+
+def candS_split(C, title, Rname, L, Ls, n, s, rows, top, root, ns, parts=3):
+    """As `candS_file`, with the 9 branch theorems in `parts` modules `<C>b<k>` (kernel memory);
+    the theorem `cand` is `cand_text`, placed in a module importing them."""
+    rowtxt = "[" + ",\n    ".join("[" + ", ".join(str(x) for x in row) + "]" for row in rows) + "]"
+    out = {}
+    out[f"MdsQ9/Cert/K62/{C}.lean"] = HEADER + f"""module
+
+public import MdsQ9.Chain.CandS
+public import MdsQ9.Chain.Step
+public import MdsQ9.Chain.Reps5
+
+/-!
+# {title} (generated by `tools/gen_chain.py`, do not edit)
+
+All words of length {n} that agree with every word of `{Rname}` in at most {s} coordinates:
+{len(L)} words, in the order of the depth-first search, in 9 sublists by digit 0. The 9 branch
+theorems are in `{C}b0 … {C}b{parts - 1}`. Checker: `MdsQ9/Chain/CandS.lean`.
+-/
+
+@[expose] public section
+
+set_option maxRecDepth 100000
+
+namespace {ns}.{C}
+
+open MdsQ9.Chain
+
+/-- Tables `tabOf {Rname} j v` (row `j`, entry `v`). -/
+def rows : List (List ℕ) :=
+  {rowtxt}
+
+/-- `topOf {Rname}`. -/
+def TOP : ℕ :=
+  {top}
+
+/-- `rootB {3 - s} {Rname}`. -/
+def S0 : ℕ :=
+  {root}
+
+/-- The candidates with digit 0 equal to `v`, in search order. -/
+def Ls : List (List ℕ) :=
+  {lean_ll(Ls)}
+
+/-- The candidates. -/
+def L : List ℕ := Ls.flatten
+
+theorem len : L.length = {len(L)} := by decide +kernel
+
+theorem nd : ascB (skey {n}) L = true := by decide +kernel
+
+theorem lt : L.all (fun a => decide (a < 9 ^ {n})) = true := by decide +kernel
+
+theorem hrows : rows.length = {n} ∧ ∀ k < {n}, ∀ v < 9, (rows.getD k []).getD v 0 = tabOf {Rname} k v := by
+  decide +kernel
+
+theorem hTOP : TOP = topOf {Rname} := by decide +kernel
+
+theorem hS0 : S0 = rootB ({3} - {s}) {Rname} := by decide +kernel
+
+end {ns}.{C}
+"""
+    per = (9 + parts - 1) // parts
+    for k in range(parts):
+        vs = range(per * k, min(9, per * (k + 1)))
+        out[f"MdsQ9/Cert/K62/{C}b{k}.lean"] = mod_head(
+            [f"{ns}.{C}"], f"{title}: branches {vs[0]} … {vs[-1]}",
+            f"The branch theorems `b{vs[0]} … b{vs[-1]}` of the search over `{C}.L` (`branchS`, "
+            f"`MdsQ9/Chain/CandS.lean`).", f"{ns}.{C}") + "\n".join(
+            f"theorem b{v} : branchS TOP rows S0 {v} (Ls.getD {v} []) = true := by decide +kernel\n"
+            for v in vs) + f"\nend {ns}.{C}\n"
+    cand_text = f"""theorem cand : ∀ u : Fin {n} → Fin 9, (∀ a ∈ {Rname}, {n - s} ≤ hammingDist u (dec {n} a)) →
+    enc u ∈ {C}.L :=
+  candS {n} {s} (by norm_num) (by norm_num) {Rname} {C}.rows {C}.TOP {C}.S0 {C}.Ls {C}.hrows {C}.hTOP {C}.hS0
+    fun v hv => by interval_cases v; exacts [{", ".join(f"{C}.b{v}" for v in range(9))}]
+"""
+    return out, [f"{ns}.{C}b{k}" for k in range(parts)], cand_text
+
+
+def hm_rows(n, Lname, N):
+    """`hM` by `maskChk_of_rows` (MdsQ9/Chain/LayersC.lean): one theorem per column."""
+    return "".join(f"theorem hM{j} : bitChkRow {j} M 0 {Lname} = true := by decide +kernel\n\n"
+                   for j in range(n)) + f"""theorem hM : M = mkMasks {n} {Lname} :=
+  maskChk_of_rows (N := {N}) (by decide +kernel) fun j hj => by
+    interval_cases j
+    exacts [{", ".join(f"hM{j}" for j in range(n))}]
+"""
+
+
+def ec_base_rows(*args):
+    """`ec_base_defs` with `hM` by columns."""
+    text = ec_base_defs(*args)
+    PWv, M, Ts, root, okP, Lname, lenname, N, setname, setdoc, setv, n, k = args
+    old = f"theorem hM : M = mkMasks {n} {Lname} := maskChk_spec (N := {N}) (by decide +kernel)\n"
+    assert old in text
+    return text.replace(old, hm_rows(n, Lname, N))
+
+
+def hiso_blocks(n, Rname, Dname, NR, nD, block=1024):
+    """`hiso` block by block (`isoL_append_of`), the blocks of `big_list` (`Dname<b>`, `Xl<b>`)."""
+    nb = (nD + block - 1) // block
+    assert nb > 1
+    out = "".join(f"""theorem hiso{b} : isoL {n + 1} sig pi (ywN {n} {NR} PR PW PG) {Dname}{b} Xl{b} = true := by
+  decide +kernel
+
+""" for b in range(nb))
+    t = "hiso0"
+    for b in range(1, nb):
+        t = f"isoL_append_of ({t}) hiso{b}"
+    return out + f"""theorem hiso : isoL {n + 1} sig pi (ywN {n} {Rname}.length PR PW PG) {Dname} Xl = true := by
+  rw [hRlen, {Dname}, Xl]
+  exact {t}
+"""
+
+
+def generate6b():
+    d = load_step("k6b")
+    out = {}
+    t3, t4 = d["t3"], d["t4"]
+    assert len(t3) == 5 and len(t4) == 3
+    k6a = load_step("k6a")
+    assert [c["words"] for c in k6a["t3"]] == [c["words"] for c in t3], "t3 differs from k6a"
+    for c in t4:
+        assert c["words"] == sorted(c["words"]) and len(c["words"]) == 6561
+    out["MdsQ9/Chain/Reps46.lean"] = reps46_file(t4)
+    out["MdsQ9/Chain/Reps46Ok.lean"] = reps46ok_file(len(t4))
+    NS = "MdsQ9.Cert.K62"
+    T84, T83 = subsets(8, 4), subsets(8, 3)
+    species = []
+    for q, c in enumerate(t3):
+        R, L = c["words"], d["cands3"][q]
+        Rn = f"rep3_6W{q}"
+        rows, top, rootc, nodes, Ls = sim_dfsS(R, L, 8, 3)
+        assert len(L) == len(set(L)) and all(e < 9 ** 8 for e in L)
+        C, U = f"C{q}", f"U{q}"
+        cfiles, cmods, cand_text = candS_split(C, f"K6.2: candidates of `{c['id']}`", Rn, L, Ls, 8, 3, rows,
+                                               top, rootc, NS)
+        out.update(cfiles)
+        un = d["union"][q]
+        print(f"K6.2 {c['id']}: {len(L)} candidates, {nodes} dfs nodes, union {len(un['records'])} "
+              f"records, {len(un['sols'])} solutions", file=sys.stderr)
+        species.append(f"{NS}.{U}")
+        if not L:
+            assert not un["records"] and not un["sols"]
+            out[f"MdsQ9/Cert/K62/{U}.lean"] = mod_head(
+                ["MdsQ9.Chain.Layers", "MdsQ9.Chain.Reps46"] + cmods,
+                f"K6.2: no candidates for `{c['id']}`",
+                f"""`{Rn}` has no candidate (`{C}.L = []`), so no `(9, 9⁴, 6)` code has this normalized
+shortening (`no_speciesN`, `MdsQ9/Chain/Layers.lean`): the theorem `equiv` holds vacuously.""",
+                f"{NS}.{U}") + cand_text + f"""
+/-- K6.2 for `{c['id']}`: no `(9, 9⁴, 6)` code has this shortening. -/
+""" + equiv6b_stmt(Rn) + f"""  exact (no_speciesN hY2 (by norm_num) hsh cand (by rw [{C}.len]; norm_num)).elim
+
+end {NS}.{U}
+"""
+            continue
+        sols = un["sols"]
+        okP_py = lambda P, R=R: pat_ok(P, 8, 4) and all(not all(dgt(a, j) == v for j, v in P) for a in R)
+        ec = EC(L, 8, T84, okP_py, set(sols))
+        rootU, segsU, statesU, leavesU = ec_tree(ec, un["records"], SEG6B_U)
+        MR = masks_of(R, 8)
+        okL = "(fun P => patOk 8 4 P && noHitM MR (2 ^ 729 - 1) P)"
+        full = f"(2 ^ {len(L)} - 1)"
+        conf = ec_conf(full)
+        H = f"(patMask M {full})"
+        nseg = len(segsU)
+        groups = seg_groups(segsU, MOD6B_U)
+        out[f"MdsQ9/Cert/K62/{U}.lean"] = mod_head(
+            ["MdsQ9.Chain.LayersC"] + cmods,
+            f"K6.2: the union cover of `{c['id']}`",
+            f"""The search of `union_solsC` (`MdsQ9/Chain/LayersC.lean`) over the candidates `{C}.L`:
+every conflict-free set of candidates that hits all patterns of 4 columns missed by `{Rn}`
+(test by the column masks `MR` of `{Rn}`, `noHitM`) is one of the {len(sols)} listed sets `sols`
+(bit sets over the candidates). The tree below the root consists of chains, cut into {nseg}
+segments (`ecTo`, `MdsQ9/Chain/Closed.lean`) between the search states `X<k>` listed here; the
+segments are checked in `{U}s0 … {U}s{len(groups) - 1}`.""",
+            f"{NS}.{U}") + cand_text + f"""
+/-- The column masks `mkMasks 8 {Rn}`. -/
+def MR : List (List ℕ) :=
+  {lean_ll(MR, per=1)}
+
+theorem hMR : MR = mkMasks 8 {Rn} := maskChk_spec (N := 729) (by decide +kernel)
+
+theorem hRlen : {Rn}.length = 729 := by decide +kernel
+
+""" + ec_base_rows(pack(L, 32), ec.M, T84, rootU, okL, f"{C}.L", f"{C}.len", len(L),
+                   "sols", "The listed sets.", sols, 8, 4) + f"""
+theorem hok : ∀ P, {okL} P = true → patOk 8 (3 + 1) P = true ∧ noHit {Rn} P = true := by
+  intro P h
+  simp only [Bool.and_eq_true] at h
+  refine ⟨h.1, noHit_of_noHitM h.1 ?_⟩
+  rw [← hMR, hRlen]
+  exact h.2
+
+""" + hconf_thm(8, 4, f"{C}.L", f"{C}.len") + "\n" + tree_defs(statesU) + f"\nend {NS}.{U}\n"
+        for gi, group in enumerate(groups):
+            out[f"MdsQ9/Cert/K62/{U}s{gi}.lean"] = mod_head(
+                [f"{NS}.{U}"], f"K6.2: segments of the union cover of `{c['id']}`, part {gi}",
+                f"Segments {group[0]} … {group[-1]} of the search below `{U}.root`. Checker: `ecTo`, "
+                f"`MdsQ9/Chain/Closed.lean`.",
+                f"{NS}.{U}") + seg_thms_group(segsU, group, H, conf, okL, full) + f"\nend {NS}.{U}\n"
+        full_l = f"(2 ^ {C}.L.length - 1)"
+        conf_l = ec_conf(full_l)
+        hsub = f"""/-- The children of the root are closed (form of the hypothesis `hsub` of `union_solsC`). -/
+theorem hsub : ∀ i < root.2.length, ECClosed (patMask M {full_l}) {conf_l} {okL} sols
+    (ecChild {conf_l} 0 {full_l} (root.2.getD i 0)) := by
+  rw [{C}.len]
+  intro i hi
+  rw [show root.2.length = {len(rootU[1])} from rfl] at hi
+  interval_cases i
+  exacts [{", ".join(tree_closed(segsU, leavesU, ("root", c), "") for c in range(len(rootU[1])))}]
+"""
+        # ---- the solutions
+        smods, cases, imports = [], [], []
+        for si, sd in enumerate(un["split"]):
+            m = sols[si]
+            assert sd["mask"] == m
+            Lw = [e for i, e in enumerate(L) if m >> i & 1]
+            assert len(Lw) == 5832
+            layers = sd["layers"]
+            ecl = EC(Lw, 8, T83, lambda P: pat_ok(P, 8, 3), set(layers))
+            rootl, segsL, statesL, leavesL = ec_tree(ecl, sd["records"], SEG6B_L)
+            PG = pack(sd["colors"], 4)
+            part_ok(layers, PG, len(Lw))
+            r = sd["cls"]
+            D = t4[r]["words"]
+            Yw = R + [w + 9 ** 8 * g for w, g in zip(Lw, sd["colors"])]
+            iso = sd["iso"]
+            sim_iso(iso["sigma"], iso["pi"], D, iso["index"], Yw, 9)
+            S = f"S{q}_{si}"
+            smods.append(S)
+            okl = "(patOk 8 3)"
+            fulll = f"(2 ^ {len(Lw)} - 1)"
+            confl = ec_conf(fulll)
+            Hl = f"(patMask M {fulll})"
+            lgroups = seg_groups(segsL, MOD6B_L)
+            out[f"MdsQ9/Cert/K62/{S}.lean"] = mod_head(
+                ["MdsQ9.Chain.LayersC", "MdsQ9.Chain.Reps46", f"{NS}.{U}"],
+                f"K6.2: solution {si} of the union cover of `{c['id']}`, its layers and `{t4[r]['id']}`",
+                f"""`Lw`: the {len(Lw)} candidates in the set `{U}.sols[{si}]`. The search of `layers_isoC`
+(`MdsQ9/Chain/LayersC.lean`): every conflict-free set of them that hits all patterns of 3
+columns is one of the 8 sets `layers`, which partition `Lw`; `PG` the class of each vertex. The
+tree below the root is cut into segments (search states `X<k>` here, segments in
+`{S}s0 … {S}s{len(lgroups) - 1}`). `Xl`: the isomorphism from `{t4[r]['id']}` (`rep4_6W{r}`) to
+`Y_g = ({Rn} × {{0}}) ∪ {{(w_v, g v)}}`. Checkers: `MdsQ9/Chain/Cover.lean`, `Closed.lean`,
+`IsoN.lean`.""",
+                f"{NS}.{S}") + big_list("Lw", Lw, f"The candidates in the set `{U}.sols[{si}]`") + f"""
+theorem hLw : filterBits ({U}.sols.getD {si} 0) {C}.L = Lw := by decide +kernel
+
+theorem len : Lw.length = {len(Lw)} := by decide +kernel
+
+""" + ec_base_rows(pack(Lw, 32), ecl.M, T83, rootl, okl, "Lw", "len", len(Lw), "layers",
+                   "The 8 layers (bit sets over `Lw`).", layers, 8, 3) + "\n" + \
+                hconf_thm(8, 3, "Lw", "len") + "\n" + \
+                part_defs(PG, "Lw", "len") + "\n" + \
+                iso_defs(pack(R, 32), 729, iso["sigma"], iso["pi"], iso["index"], 8, Rn, "Lw", "len", 729,
+                         f"rep4_6W{r}") + "\n" + \
+                hiso_blocks(8, Rn, f"rep4_6W{r}", 729, len(D)) + "\n" + tree_defs(statesL) + f"\nend {NS}.{S}\n"
+            for gi, group in enumerate(lgroups):
+                out[f"MdsQ9/Cert/K62/{S}s{gi}.lean"] = mod_head(
+                    [f"{NS}.{S}"], f"K6.2: segments of the layer search of `{S}`, part {gi}",
+                    f"Segments {group[0]} … {group[-1]} of the search below `{S}.root`. Checker: `ecTo`, "
+                    f"`MdsQ9/Chain/Closed.lean`.",
+                    f"{NS}.{S}") + seg_thms_group(segsL, group, Hl, confl, okl, fulll) + f"\nend {NS}.{S}\n"
+                imports.append(f"{NS}.{S}s{gi}")
+            full_w = f"(2 ^ {S}.Lw.length - 1)"
+            conf_w = f"(fun u => confMask {S}.M {full_w} (slotW {S}.PW 32 u) {S}.Ts)"
+            pre = f"{S}."
+            hsubl = f"""    have hsub{si} : ∀ i < {S}.root.2.length, ECClosed (patMask {S}.M {full_w}) {conf_w} (patOk 8 3)
+        {S}.layers (ecChild {conf_w} 0 {full_w} ({S}.root.2.getD i 0)) := by
+      rw [{S}.len]
+      intro i hi
+      rw [show {S}.root.2.length = {len(rootl[1])} from rfl] at hi
+      interval_cases i
+      exacts [{", ".join(tree_closed(segsL, leavesL, ("root", c), pre) for c in range(len(rootl[1])))}]
+"""
+            cases.append(f"""  · rw [{S}.hLw] at hL
+    have hsl : {S}.Lw.Sublist {C}.L := by rw [← {S}.hLw]; exact filterBits_sublist _ _
+{hsubl}    exact ⟨{r}, by norm_num, equiv_of_layersC (n := 8) (t := 3) (by norm_num) hY σ π hsh hL
+      (hsl.nodup hnd) (fun a ha => hlt a (hsl.subset ha)) {S}.hPW {S}.hPR {S}.hRlt {S}.hM
+      (conf := {conf_w}) {S}.hconf {S}.hroot hsub{si} {S}.hpb {S}.hpc {S}.hsig {S}.hpi {S}.hiso {S}.hXl
+      (le_of_eq (hY.1.trans (card46_{r}).symm))⟩""")
+        E = f"E{q}"
+        imps = ["MdsQ9.Chain.Reps46Ok"] + [f"{NS}.{U}s{gi}" for gi in range(len(groups))] + \
+            [f"{NS}.{m}" for m in smods] + imports
+        out[f"MdsQ9/Cert/K62/{E}.lean"] = mod_head(
+            imps, f"K6.2: the `(9, 9⁴, 6)` codes over `{c['id']}`",
+            f"""Every `(9, 9⁴, 6)` code whose normalized shortening is `{Rn}` is equivalent to one of
+`rep4_6 r`: its prefixes are one of the {len(sols)} listed sets of `{U}` (`union_solsC`, the
+chains closed segment by segment), and each set gives the code class (`equiv_of_layersC`, data
+in `{smods[0]} …`).""",
+            f"{NS}.{U}") + hsub + f"""
+/-- K6.2 for `{c['id']}`. -/
+""" + equiv6b_stmt(Rn) + f"""  have hnd := nodup_of_ascB _ {C}.nd
+  have hlt := all_lt {C}.lt
+  obtain ⟨m, hm, hL⟩ := union_solsC (by norm_num) hY2 hsh cand hnd hlt hM
+    (conf := {conf_l}) hconf (okP := {okL}) hok hroot hsub
+  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hm
+  rw [← List.getD_eq_getElem _ 0 hi] at hL
+  rw [show sols.length = {len(sols)} from rfl] at hi
+  interval_cases i
+""" + "\n".join(cases) + f"""
+
+end {NS}.{U}
+"""
+        species[-1] = f"{NS}.{U}"
+    # ---- the count
+    counts = []
+    for r, c in enumerate(t4):
+        R, L = c["words"], d["cands4"][r]
+        Rn = f"rep4_6W{r}"
+        assert len(L) == 9 ** 5 - 9 ** 4 and len(set(L)) == len(L)
+        rows, top, rootc, nodes, Ls = sim_dfs16(R, L, 9, 4)
+        print(f"count {c['id']}: {len(L)} candidates, {nodes} dfs nodes", file=sys.stderr)
+        N = f"N{r}"
+        rowtxt = "[" + ",\n    ".join("[" + ", ".join(str(x) for x in row) + "]" for row in rows) + "]"
+        out[f"MdsQ9/Cert/K62/{N}R.lean"] = mod_head(
+            ["MdsQ9.Chain.Cand16", "MdsQ9.Chain.Reps46"], f"The count: tables of `{c['id']}`",
+            f"""Tables `tab16 {Rn} j v` of the candidate checker with 4-bit counters
+(`MdsQ9/Chain/Cand16.lean`), its top bits and the counters at the root (start value 3, i.e.
+`s = 4`), each row checked by its own theorem, block by block (`tab16_append`).""",
+            f"{NS}.{N}") + f"""/-- Tables `tab16 {Rn} j v` (row `j`, entry `v`). -/
+def rows : List (List ℕ) :=
+  {rowtxt}
+
+/-- `top16 {Rn}`. -/
+def TOP : ℕ :=
+  {top}
+
+/-- `root16 3 {Rn}`. -/
+def S0 : ℕ :=
+  {rootc}
+
+theorem hTOP : TOP = top16 {Rn} := by decide +kernel
+
+theorem hS0 : S0 = root16 (7 - 4) {Rn} := by decide +kernel
+
+""" + "\n".join(f"""theorem row{j} : ∀ v < 9, (rows.getD {j} []).getD v 0 = tab16 {Rn} {j} v := by
+  rw [{Rn}]
+  simp only [tab16_append]
+  decide +kernel
+""" for j in range(9)) + f"""
+theorem hrows : rows.length = 9 ∧ ∀ k < 9, ∀ v < 9, (rows.getD k []).getD v 0 = tab16 {Rn} k v := by
+  refine ⟨rfl, fun k hk => ?_⟩
+  interval_cases k
+  exacts [{", ".join(f"row{j}" for j in range(9))}]
+
+end {NS}.{N}
+"""
+        for v in range(9):
+            Lv = Ls[v]
+            out[f"MdsQ9/Cert/K62/{N}_{v}.lean"] = mod_head(
+                [f"{NS}.{N}R"], f"The count: candidates of `{c['id']}` with digit 0 equal to {v}",
+                f"""`Lv`: the candidates with digit 0 equal to {v}, in 81 sublists by the digits 1 and 2
+(`branch3`, `MdsQ9/Chain/Cand16.lean`), {sum(len(b) for b in Lv)} words.""",
+                f"{NS}.{N}.B{v}") + f"""set_option maxRecDepth 100000
+
+/-- The candidates of the branches `({v}, w, x)`, sublist `9 w + x`. -/
+def Lv : List (List ℕ) :=
+  {lean_ll(Lv)}
+
+""" + "\n".join(f"""theorem b{w}_{x} : branch3 TOP rows S0 {v} {w} {x} (Lv.getD (9 * {w} + {x}) []) = true := by
+  decide +kernel
+""" for w in range(9) for x in range(9)) + f"""
+theorem hb : ∀ w < 9, ∀ x < 9, branch3 TOP rows S0 {v} w x (Lv.getD (9 * w + x) []) = true := by
+  intro w hw x hx
+  interval_cases w <;> interval_cases x
+  exacts [{", ".join(f"b{w}_{x}" for w in range(9) for x in range(9))}]
+
+end {NS}.{N}.B{v}
+"""
+        out[f"MdsQ9/Cert/K62/{N}.lean"] = mod_head(
+            ["MdsQ9.Chain.Count"] + [f"{NS}.{N}_{v}" for v in range(9)],
+            f"The count: the candidates of `{c['id']}`",
+            f"""`count`: at most `9⁵ − 9⁴ = 52488` words of length 9 agree with every word of `rep4_6 {r}`
+in at most 4 coordinates: the {len(L)} words of `Ls` (`cand16_3`, `card_candSet_le`).""",
+            f"{NS}.{N}") + f"""/-- The candidates, by digit 0. -/
+def Ls : List (List (List ℕ)) := [{", ".join(f"B{v}.Lv" for v in range(9))}]
+
+theorem hb : ∀ v < 9, ∀ w < 9, ∀ x < 9,
+    branch3 TOP rows S0 v w x ((Ls.getD v []).getD (9 * w + x) []) = true := by
+  intro v hv
+  interval_cases v
+  exacts [{", ".join(f"B{v}.hb" for v in range(9))}]
+
+theorem len : Ls.flatten.flatten.length = 9 ^ 5 - 9 ^ 4 := by decide +kernel
+
+/-- **The count for `{c['id']}`.** -/
+theorem count : (candSet 4 (rep4_6 {r})).card ≤ 9 ^ 5 - 9 ^ 4 := by
+  rw [← len]
+  refine card_candSet_le fun u hu => cand16_3 9 4 (by norm_num) (by norm_num) {Rn} rows TOP S0 Ls hrows
+    hTOP hS0 hb u fun a ha => hu _ (mem_ofList.mpr ⟨a, ha, rfl⟩)
+
+end {NS}.{N}
+"""
+        counts.append(f"{NS}.{N}")
+    out["MdsQ9/Cert/K62/All.lean"] = mod_head(
+        ["MdsQ9.Chain.Reps5Ok", "MdsQ9.Chain.Reps46Ok"] + species + [f"{NS}.E{q}" for q in range(5)
+                                                                   if d["cands3"][q]] + counts,
+        "K6.2 and the count: all classes",
+        "`species`: for every code `rep3_6 q`, a `(9, 9⁴, 6)` code with this normalized shortening is\n"
+        "equivalent to one of `rep4_6 r` (the theorems `equiv` of `U<q>` and `E<q>`). `count`: each\n"
+        "`rep4_6 r` has at most `9⁵ − 9⁴` candidates (`N<r>`).",
+        f"{NS}") + f"""theorem species {{Y : Finset (Fin 9 → Fin 9)}} (hY : IsCode Y (9 ^ 4) 6) (σ : Equiv.Perm (Fin 8))
+    (π : Fin 8 → Equiv.Perm (Fin 9)) (q : ℕ) (hq : q < 5)
+    (hsh : shorten (Y.image (extMap σ π)) = rep3_6 q) : ∃ r < 3, CodeEquiv Y (rep4_6 r) := by
+  interval_cases q
+""" + "\n".join(f"  · exact {a}.equiv hY σ π hsh" for a in species) + f"""
+
+theorem count (r : ℕ) (hr : r < 3) : (candSet 4 (rep4_6 r)).card ≤ 9 ^ 5 - 9 ^ 4 := by
+  interval_cases r
+  exacts [{", ".join(f"{a}.count" for a in counts)}]
+
+end {NS}
+"""
+    return out
+
+
 def generate():
     d = load()
     out = {}
@@ -1348,6 +1993,7 @@ def main(argv):
     out = generate()
     out.update(generate5())
     out.update(generate6a())
+    out.update(generate6b())
     if "--check" in argv:
         bad = 0
         for rel, text in out.items():

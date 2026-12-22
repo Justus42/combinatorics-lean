@@ -36,9 +36,13 @@ project:
     case t = 6 is proved under the hypothesis B5 (every (7, 9^2, 6) code, i.e. every 5-MOLS(9), is
     equivalent to one of the 56 representatives n07k2-01 ... n07k2-56): every (8, 9^3, 6) code is
     equivalent to one of the five codes n08k3-01 ... 05 (equiv_t3_6_of_B5), with the same kinds
-    of certificates (candidates now checked in the order of a depth-first search). The steps
-    K6.2 - K6.4 and no_code_eleven_t6_of_B5 are not formalized yet. The main theorem mds_q9 (HP => E) is stated, not yet proved
-    (tools/pending-theorems.json).
+    of certificates (candidates now checked in the order of a depth-first search). Stage 4, part 2:
+    the case t = 6 is proved under B5: every (9, 9^4, 6) code is equivalent to one of the three
+    codes n09k4-01 ... 03 (equiv_t4_6_of_B5, step K6.2), every (10, 9^5, 6) code has covering
+    radius at most 4 (radius_t5_6_of_B5, by a general counting step: each of the three codes has
+    exactly 52 488 = 9^5 - 9^4 candidates, and the candidate count is invariant under code
+    equivalence), hence no (11, 9^6, 6) code (no_code_eleven_t6_of_B5). The main theorem mds_q9
+    (HP => E) is stated, not yet proved (tools/pending-theorems.json).
   authors:
     - "Justus Jeserigk"
   license: "Apache-2.0"
@@ -88,11 +92,10 @@ status:
     (stage 2), conditional on B7 the chain step t = 4 (stage 3: isCode_rep7, radius_t3_of_B7,
     no_code_eleven_t4_of_B7) and conditional on B6 the chain step t = 5 (stage 3, part 2:
     isCode_rep6, equiv_t3_of_B6, radius_t4_of_B6, no_code_eleven_t5_of_B6) and conditional on B5
-    the step K6.1 (stage 4, part 1: isCode_rep5, equiv_t3_6_of_B5) of Additional.lean.
-    Stated, not proved: mds_q9 (HP => E); its proof needs the rest of the chain step t = 6 (K6.2 -
-    K6.4) and the step t = 7 (stages 4-5
-    of the building plan),
-    the bases B5-B8 from H4 (stage 4) and B4 (HP => H4).
+    the chain step t = 6 (stage 4, parts 1 and 2: isCode_rep5, equiv_t3_6_of_B5,
+    equiv_t4_6_of_B5, radius_t5_6_of_B5, no_code_eleven_t6_of_B5) of Additional.lean.
+    Stated, not proved: mds_q9 (HP => E); its proof needs the step t = 7 (stage 5 of the building
+    plan), the bases B5-B8 from H4 (stage 4) and B4 (HP => H4).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -131,7 +134,14 @@ automation:
         Claude (Opus session); stage 4, part 1 (K6.1): the depth-first candidate checker with
         candidate lists in search order (MdsQ9/Chain/CandS.lean), the layer step for general
         length (MdsQ9/Chain/LayersEquiv.lean), the export of certs/k6a.json with the class
-        detection by nauty certificates, and the generator: Claude (Opus session);
+        detection by nauty certificates, and the generator: Claude (Opus session); stage 4, part 2
+        (K6.2 and the counting step): the counting step (a covering radius from the number of
+        candidates of one layer, with the invariance of that number under code equivalence,
+        MdsQ9/Chain/Count.lean), the cutting of the exact-cover search trees into kernel-checked
+        segments between listed search states (MdsQ9/Chain/Closed.lean), the layer step with an
+        abstract conflict and admissibility test (MdsQ9/Chain/LayersC.lean), the candidate checker
+        with 4-bit counters split by the first three digits (MdsQ9/Chain/Cand16.lean), the export of
+        certs/k6b.json and the generator: Claude (Opus session);
         read-throughs and literature checks: Gemini (Google) and ChatGPT (OpenAI).
         The Lean files of this project (definitions, statement, reductions, proofs) were written by
         Claude Code sessions (Claude, Anthropic) and built with Lean 4.35.0 and Mathlib v4.35.0;
@@ -171,6 +181,10 @@ fidelity:
     for B5: the 56 representatives and the five codes n08k3-01 ... 05 (rep3_6) are word lists in
     MdsQ9/Chain/Reps5.lean, generated from certs/k6a.json; isCode_rep5 checks that the
     representatives are (7, 81, 6) codes; the completeness of the 56 species is the content of B5.
+    The three codes n09k4-01 ... 03 of step K6.2 (rep4_6) are word lists in
+    MdsQ9/Chain/Reps46.lean, generated from certs/k6b.json (Reps46Ok checks that each has 9^4
+    distinct words). That every (9, 9^4, 6) code is equivalent to one of them is proved
+    (equiv_t4_6_of_B5), not assumed.
 
 review:
   status: "none"
@@ -204,9 +218,15 @@ alignment:
       lean: "MdsQ9.equiv_t3_6_of_B5"
       module: "Additional"
       status: "complete"
+      note: "Conditional on B5 (classification of 5-MOLS(9))."
+    - source: "Building plan, stage 4: step K6 (no (11, 9^6, 6) code) under B5"
+      lean: "MdsQ9.no_code_eleven_t6_of_B5"
+      module: "Additional"
+      status: "complete"
       note: >-
-        Conditional on B5 (classification of 5-MOLS(9)). The rest of step K6 (K6.2 - K6.4,
-        no (11, 9^6, 6) code) is not formalized yet.
+        Conditional on B5; with equiv_t3_6_of_B5 (K6.1), equiv_t4_6_of_B5 (K6.2) and
+        radius_t5_6_of_B5 (the counting step: 52 488 candidates for each of the three
+        (9, 9^4, 6) classes).
     - source: "Building plan: main theorem HP => E"
       lean: "MdsQ9.mds_q9"
       module: "Challenge"

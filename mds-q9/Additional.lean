@@ -61,6 +61,12 @@ equivalent to one of the 56 representatives `Chain.rep5 p` (data set `n07k2-01 �
 * `isCode_rep5`: the 56 representatives are such codes (unconditional).
 * `equiv_t3_6_of_B5` (K6.1): every `(8, 9³, 6)` code is equivalent to one of the five codes
   `Chain.rep3_6 q` (`n08k3-01 … 05`).
+
+Stage 4, part 2 (certificates `MdsQ9/Cert/K62/` from `certs/k6b.json`), under B5:
+* `equiv_t4_6_of_B5` (K6.2): every `(9, 9⁴, 6)` code is equivalent to one of the three codes
+  `Chain.rep4_6 r` (`n09k4-01 … 03`, `MdsQ9/Chain/Reps46.lean`).
+* `radius_t5_6_of_B5` (count step): every `(10, 9⁵, 6)` code has covering radius at most 4.
+* `no_code_eleven_t6_of_B5` (K6): no `(11, 9⁶, 6)` code.
 -/
 
 @[expose] public section
@@ -226,5 +232,31 @@ theorem equiv_t3_6_of_B5 :
   (∀ X : Finset (Fin 7 → Fin 9), IsCode X 81 6 → ∃ p < 56, CodeEquiv X (Chain.rep5 p)) →
     ∀ Y : Finset (Fin 8 → Fin 9), IsCode Y (9 ^ 3) 6 → ∃ q < 5, CodeEquiv Y (Chain.rep3_6 q) :=
   Chain.equiv_t3_6_of_B5
+
+/-- **K6.2 under B5**: if every `(7, 9², 6)` code is equivalent to one of the 56 representatives
+`Chain.rep5 p`, then every `(9, 9⁴, 6)` code is equivalent to one of the three codes
+`Chain.rep4_6 r` (the codes `n09k4-01 … 03` of the data set). Source:
+`MdsQ9.Chain.equiv_t4_6_of_B5` (`MdsQ9/Chain/T6.lean`). -/
+theorem equiv_t4_6_of_B5 :
+  (∀ X : Finset (Fin 7 → Fin 9), IsCode X 81 6 → ∃ p < 56, CodeEquiv X (Chain.rep5 p)) →
+    ∀ Z : Finset (Fin 9 → Fin 9), IsCode Z (9 ^ 4) 6 → ∃ r < 3, CodeEquiv Z (Chain.rep4_6 r) :=
+  Chain.equiv_t4_6_of_B5
+
+/-- **Count step under B5**: if every `(7, 9², 6)` code is equivalent to one of the 56
+representatives `Chain.rep5 p`, then every `(10, 9⁵, 6)` code has covering radius at most 4.
+Source: `MdsQ9.Chain.radius_t5_6_of_B5` (`MdsQ9/Chain/T6.lean`). -/
+theorem radius_t5_6_of_B5 :
+  (∀ X : Finset (Fin 7 → Fin 9), IsCode X 81 6 → ∃ p < 56, CodeEquiv X (Chain.rep5 p)) →
+    ∀ Y : Finset (Fin 10 → Fin 9), IsCode Y (9 ^ 5) 6 →
+      ∀ u : Fin 10 → Fin 9, ∃ y ∈ Y, hammingDist u y ≤ 4 :=
+  Chain.radius_t5_6_of_B5
+
+/-- **K6 under B5**: if every `(7, 9², 6)` code is equivalent to one of the 56 representatives
+`Chain.rep5 p`, there is no `(11, 9⁶, 6)` code over `Fin 9`. Source:
+`MdsQ9.Chain.no_code_t6_of_B5` (`MdsQ9/Chain/T6.lean`). -/
+theorem no_code_eleven_t6_of_B5 :
+  (∀ X : Finset (Fin 7 → Fin 9), IsCode X 81 6 → ∃ p < 56, CodeEquiv X (Chain.rep5 p)) →
+    ∀ C : Finset (Fin 11 → Fin 9), ¬ IsCode C (9 ^ 6) 6 :=
+  Chain.no_code_t6_of_B5
 
 end MdsQ9
