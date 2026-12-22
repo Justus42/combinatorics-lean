@@ -61,7 +61,9 @@ Builds run in GitHub Actions only on manual start:
   `sorry`; the gates must then fail.
 * `.github/workflows/palomar-preflight.yml` (`Palomar preflight`): Palomar's own reusable verifier
   at the pinned PalomarSubmission commit `e54accd4d2753bddebc7a485cad6f6ca73ec6df5`, profile
-  `palomar-standard-v1`, for the single entry (`bush-excess/comparator.json`,
-  `bush-excess/formalization.yaml`). Predictive only; it is not a registry submission.
+  `palomar-standard-v1`. The input `entry` selects the entry: `bush-excess` (default,
+  `bush-excess/comparator.json`, `bush-excess/formalization.yaml`) or a preflight-only entry of
+  `mds-q9` (`mds-q9-t6`, `-s1`, `-k4`, `-k5`, `-k6`; files in `mds-q9/palomar-t6/`). A job `report`
+  prints the mechanical report into its log. Predictive only; it is not a registry submission.
 
 Locally, in a project folder: `lake exe cache get && lake build`.
