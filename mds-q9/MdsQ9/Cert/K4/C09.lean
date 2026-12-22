@@ -16,6 +16,9 @@ All words of length 9 that agree with every word of `n09k2-10` in at most 2 coor
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Cert.K4.C09
 
 open MdsQ9.Chain

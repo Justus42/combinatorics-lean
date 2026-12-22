@@ -24,6 +24,9 @@ in at most 4 coordinates: the 52488 words of `Ls` (`cand16_3`, `card_candSet_le`
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Cert.K62.N1
 
 open MdsQ9.Chain

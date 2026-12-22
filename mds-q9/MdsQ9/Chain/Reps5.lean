@@ -21,6 +21,9 @@ them. Do not edit.
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Chain
 
 /-- `n07k2-01` (data set `data/mds_q9`, `sha256_words = de1bafc5d5400bc1a248483a98fe181648544b695a1c8ff5eb5b8a71537408da`). -/

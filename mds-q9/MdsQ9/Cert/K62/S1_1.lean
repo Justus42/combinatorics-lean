@@ -22,6 +22,9 @@ tree below the root is cut into segments (search states `X<k>` here, segments in
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Cert.K62.S1_1
 
 open MdsQ9.Chain

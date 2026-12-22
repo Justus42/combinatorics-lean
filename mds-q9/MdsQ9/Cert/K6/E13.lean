@@ -18,6 +18,9 @@ each set gives the code class (`equiv_of_layersN`, data in `S13_0 …`).
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Cert.K6.U13
 
 open MdsQ9.Chain

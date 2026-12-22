@@ -14,6 +14,9 @@ The branch theorems `b0 … b2` of the search over `C2.L` (`branchS`, `MdsQ9/Cha
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Cert.K62.C2
 
 open MdsQ9.Chain

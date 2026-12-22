@@ -70,6 +70,9 @@ equivalent to one of `rep3_6 q` (the theorems `equiv` of `U<pp>` and `E<pp>`).
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Cert.K6
 
 open MdsQ9.Chain

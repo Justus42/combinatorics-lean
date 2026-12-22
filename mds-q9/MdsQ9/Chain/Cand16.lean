@@ -19,7 +19,9 @@ The searches are split by a prefix of digits, one declaration per branch (kernel
 `cand16` by the first two digits (branch `(v, w)` against its own sublist `Ls[9 v + w]`,
 `branch2`; the candidates of the `(8, 9³, 6)` codes, about 10⁵ nodes), `cand16_3` by the first
 three (branch `(v, w, x)` against `Ls[v][9 w + x]`, `branch3`; the count of the `(9, 9⁴, 6)`
-codes, about half a million nodes).
+codes, about half a million nodes), `cand16_4` by the first four (branch `(v, w, x, y)` against
+`Ls[v][w][9 x + y]`, `branch4`; the count of the `(9, 9⁵, 5)` codes, two to three million nodes
+per code and 59 049 counters per table entry, STUFE5A §2).
 -/
 
 @[expose] public section
@@ -45,10 +47,21 @@ def top16 : List ℕ → ℕ
   | [] => 0
   | _ :: R => 8 + 16 * top16 R
 
+theorem top16_append (R1 R2 : List ℕ) : top16 (R1 ++ R2) = top16 R1 + 16 ^ R1.length * top16 R2 := by
+  induction R1 with
+  | nil => simp [top16]
+  | cons a R ih => simp only [List.cons_append, top16, ih, List.length_cons, pow_succ]; ring
+
 /-- `∑ i, 16^i · b`, the counters at the root with start value `b`. -/
 def root16 (b : ℕ) : List ℕ → ℕ
   | [] => 0
   | _ :: R => b + 16 * root16 b R
+
+theorem root16_append (b : ℕ) (R1 R2 : List ℕ) :
+    root16 b (R1 ++ R2) = root16 b R1 + 16 ^ R1.length * root16 b R2 := by
+  induction R1 with
+  | nil => simp [root16]
+  | cons a R ih => simp only [List.cons_append, root16, ih, List.length_cons, pow_succ]; ring
 
 /-- The packed counters after `j` coordinates, start value `b`. -/
 def pack16 (b : ℕ) : List ℕ → (ℕ → ℕ) → ℕ → ℕ
@@ -285,5 +298,103 @@ theorem cand16_3 (n s : ℕ) (hs : s ≤ 7) (hn : 3 ≤ n) (R : List ℕ) (rows 
       rw [List.getD_eq_getElem _ _ hl]; exact List.getElem_mem _
     · rw [List.getD_eq_default _ _ (by omega)] at hmem; simp at hmem
   · rw [List.getD_eq_default Ls _ (by omega)] at hmem; simp at hmem
+
+
+theorem getD_subset_flatten {α : Type} (L : List (List α)) (i : ℕ) : L.getD i [] ⊆ L.flatten := by
+  intro e he
+  by_cases h : i < L.length
+  · rw [List.getD_eq_getElem _ _ h] at he
+    exact List.mem_flatten.mpr ⟨_, List.getElem_mem h, he⟩
+  · rw [List.getD_eq_default _ _ (by omega)] at he; simp at he
+
+theorem length_flatten3 {α : Type} (Ls : List (List (List (List α)))) :
+    Ls.flatten.flatten.flatten.length =
+      (Ls.map fun a => (a.map fun b => (b.map List.length).sum).sum).sum := by
+  simp [List.length_flatten, List.map_flatten, List.sum_flatten, Function.comp_def]
+
+/-- Branch `(v, w, x, y)` of the first four digits, checked against the sublist `r`. -/
+def branch4 (TOP : ℕ) (rows : List (List ℕ)) (S0 v w x y : ℕ) (r : List ℕ) : Bool :=
+  (S0 + (rows.headD []).getD v 0 + (rows.tail.headD []).getD w 0 +
+      (rows.tail.tail.headD []).getD x 0 + (rows.tail.tail.tail.headD []).getD y 0) &&& TOP != 0 ||
+    doneS (dfsS TOP rows.tail.tail.tail.tail 6561 (v + 9 * w + 81 * x + 729 * y)
+      (S0 + (rows.headD []).getD v 0 + (rows.tail.headD []).getD w 0 +
+        (rows.tail.tail.headD []).getD x 0 + (rows.tail.tail.tail.headD []).getD y 0) r)
+
+/-- **Candidate checker, 4-bit counters, split by the first four digits.** -/
+theorem cand16_4 (n s : ℕ) (hs : s ≤ 7) (hn : 4 ≤ n) (R : List ℕ) (rows : List (List ℕ))
+    (TOP S0 : ℕ) (Ls : List (List (List (List ℕ))))
+    (hrows : rows.length = n ∧ ∀ k < n, ∀ v < 9, (rows.getD k []).getD v 0 = tab16 R k v)
+    (hTOP : TOP = top16 R) (hS0 : S0 = root16 (7 - s) R)
+    (hb : ∀ v < 9, ∀ w < 9, ∀ x < 9, ∀ y < 9,
+      branch4 TOP rows S0 v w x y (((Ls.getD v []).getD w []).getD (9 * x + y) []) = true) :
+    ∀ u : Fin n → Fin 9, (∀ a ∈ R, n - s ≤ hammingDist u (dec n a)) →
+      enc u ∈ Ls.flatten.flatten.flatten := by
+  intro u hu
+  have hc : ∀ a ∈ R, cntA a (seq u) n ≤ s := by
+    intro a ha
+    have h1 := card_agree u (dec n a)
+    have h2 := hu a ha
+    rw [cntA_eq_sum]
+    have : ∀ i ∈ range n, (if dgt9 a i = seq u i then 1 else 0) =
+        (if seq (dec n a) i = seq u i then 1 else 0) := by
+      intro i hi
+      simp only [seq, show i < n from mem_range.mp hi, dite_true, dec]
+    rw [sum_congr rfl this]
+    omega
+  obtain ⟨row0, row1, row2, row3, rows', hr⟩ :
+      ∃ row0 row1 row2 row3 rows', rows = row0 :: row1 :: row2 :: row3 :: rows' := by
+    match rows, hrows with
+    | a :: b :: c :: d :: l, _ => exact ⟨a, b, c, d, l, rfl⟩
+    | [], h => simp at h; omega
+    | [_], h => simp at h; omega
+    | [_, _], h => simp at h; omega
+    | [_, _, _], h => simp at h; omega
+  subst hr
+  set v := seq u 0 with hv
+  set w := seq u 1 with hw
+  set x := seq u 2 with hx
+  set y := seq u 3 with hy
+  have hv9 : v < 9 := seq_lt u 0
+  have hw9 : w < 9 := seq_lt u 1
+  have hx9 : x < 9 := seq_lt u 2
+  have hy9 : y < 9 := seq_lt u 3
+  have h := hb v hv9 w hw9 x hx9 y hy9
+  simp only [branch4, List.headD_cons, List.tail_cons, Bool.or_eq_true] at h
+  have hrow0 : row0.getD v 0 = tab16 R 0 v := by simpa using hrows.2 0 (by omega) v hv9
+  have hrow1 : row1.getD w 0 = tab16 R 1 w := by simpa using hrows.2 1 (by omega) w hw9
+  have hrow2 : row2.getD x 0 = tab16 R 2 x := by simpa using hrows.2 2 (by omega) x hx9
+  have hrow3 : row3.getD y 0 = tab16 R 3 y := by simpa using hrows.2 3 (by omega) y hy9
+  have hS4 : S0 + row0.getD v 0 + row1.getD w 0 + row2.getD x 0 + row3.getD y 0 =
+      pack16 (7 - s) R (seq u) 4 := by
+    rw [hrow0, hrow1, hrow2, hrow3, hS0, ← pack16_zero (7 - s) R (seq u), hv, hw, hx, hy,
+      pack16_succ _ _ _ 3, pack16_succ _ _ _ 2, pack16_succ _ _ _ 1, pack16_succ _ _ _ 0]
+  have hland : pack16 (7 - s) R (seq u) 4 &&& top16 R = 0 :=
+    pack16_land _ R (seq u) 4 fun a ha => by
+      have := (cntA_mono a (seq u) hn).trans (hc a ha); omega
+  rw [hS4, hTOP, hland] at h
+  simp only [bne_self_eq_false, Bool.false_eq_true, false_or] at h
+  have hd : ∃ out, dfsS (top16 R) rows' (9 ^ 4) (∑ i ∈ range 4, 9 ^ i * seq u i)
+      (pack16 (7 - s) R (seq u) 4) (((Ls.getD v []).getD w []).getD (9 * x + y) []) = some out := by
+    revert h
+    simp only [sum_range_succ, sum_range_zero, pow_zero, pow_one, one_mul, zero_add, ← hv, ← hw,
+      ← hx, ← hy, show (9 : ℕ) ^ 4 = 6561 by norm_num, show (9 : ℕ) ^ 3 = 729 by norm_num,
+      show (9 : ℕ) ^ 2 = 81 by norm_num]
+    rw [show v + 9 * w + 81 * x + 729 * y = v + 9 * w + x * 81 + y * 729 by ring]
+    cases dfsS (top16 R) rows' 6561 (v + 9 * w + x * 81 + y * 729) (pack16 (7 - s) R (seq u) 4)
+        (((Ls.getD v []).getD w []).getD (9 * x + y) []) with
+    | none => simp [doneS]
+    | some out => exact fun _ => ⟨out, rfl⟩
+  obtain ⟨out, hout⟩ := hd
+  have hlen : rows'.length + 4 = n := by simpa using hrows.1
+  have htab : ∀ k < rows'.length, ∀ z < 9, (rows'.getD k []).getD z 0 = tab16 R (4 + k) z := by
+    intro k hk z hz
+    have := hrows.2 (k + 4) (by omega) z hz
+    simpa [add_comm] using this
+  have hmem := dfsS_spec16 n s hs R (seq u) (seq_lt u) hc rows' 4 _ _
+    (((Ls.getD v []).getD w []).getD (9 * x + y) []) out (by omega) htab rfl rfl hout
+  rw [enc_eq_sum]
+  obtain ⟨l, hl, hel⟩ := List.mem_flatten.mp (getD_subset_flatten _ (9 * x + y) hmem)
+  obtain ⟨m, hm, hlm⟩ := List.mem_flatten.mp (getD_subset_flatten _ w hl)
+  exact List.mem_flatten.mpr ⟨l, List.mem_flatten.mpr ⟨m, getD_subset_flatten _ v hm, hlm⟩, hel⟩
 
 end MdsQ9.Chain

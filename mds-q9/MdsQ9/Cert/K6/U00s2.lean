@@ -14,6 +14,9 @@ Records of subtree 2 below the root of `U00.root`. Checker: `MdsQ9/Chain/Cover.l
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Cert.K6.U00
 
 open MdsQ9.Chain

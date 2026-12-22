@@ -1989,11 +1989,31 @@ def generate():
     return out
 
 
+ASYNC_OFF = """@[expose] public section
+
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+"""
+
+
+def no_async(rel, text):
+    """`set_option Elab.async false` after the opening of the public section of a certificate
+    module: the declarations are then elaborated one after another, and the kernel memory of
+    each `decide +kernel` check is freed at its end instead of at the end of the module."""
+    key = "@[expose] public section\n"
+    if key not in text:
+        assert "decide" not in text, rel
+        return text
+    assert text.count(key) == 1, rel
+    return text.replace(key, ASYNC_OFF, 1)
+
+
 def main(argv):
     out = generate()
     out.update(generate5())
     out.update(generate6a())
     out.update(generate6b())
+    out = {rel: no_async(rel, text) for rel, text in out.items()}
     if "--check" in argv:
         bad = 0
         for rel, text in out.items():
@@ -2010,8 +2030,10 @@ def main(argv):
     for rel, text in out.items():
         p = ROOT / rel
         p.parent.mkdir(parents=True, exist_ok=True)
+        if p.exists() and p.read_text(encoding="utf-8") == text:
+            continue  # unchanged: keep the file (and its time stamp)
         p.write_text(text, encoding="utf-8")
-    print(f"gen_chain: wrote {len(out)} files")
+    print(f"gen_chain: {len(out)} files up to date")
     return 0
 
 
