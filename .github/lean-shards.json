@@ -1,0 +1,19 @@
+{
+  "note": "Shard list of the Lean CI (.github/workflows/lean.yml), read by scripts/lean-ci-plan.py. Each shard is one matrix job; its modules are the module names matching one of its fnmatch patterns. Modules that shard modules import, but that lie in no shard, form the base job; all other modules are built by the closing job. How to add a shard: mds-q9/README.md, section 'CI'.",
+  "projects": {
+    "bush-excess": {
+      "shards": []
+    },
+    "mds-q9": {
+      "shards": [
+        {"name": "k5", "modules": ["MdsQ9.Cert.K5.*"]},
+        {"name": "k6-a", "modules": ["MdsQ9.Cert.K6.[CUSE]0[0-9]*"]},
+        {"name": "k6-b", "modules": ["MdsQ9.Cert.K6.[CUSE][12][0-9]*"]},
+        {"name": "k6-c", "modules": ["MdsQ9.Cert.K6.[CUSE][345][0-9]*"]},
+        {"name": "k62-a", "modules": ["MdsQ9.Cert.K62.[CUSE][012]*"]},
+        {"name": "k62-b", "modules": ["MdsQ9.Cert.K62.[CUSE][34]*"]},
+        {"name": "k62-n", "modules": ["MdsQ9.Cert.K62.N*"]}
+      ]
+    }
+  }
+}
