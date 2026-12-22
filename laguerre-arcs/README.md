@@ -1,7 +1,8 @@
-# laguerre-arcs – no `(q + 1)`-arcs in Laguerre planes of odd order `q ≥ 7` (Satz K)
+# laguerre-arcs – no `(q + 1)`-arcs in Laguerre planes of odd order `q ≥ 7` (Theorem K, German: Satz K)
 
-Lean 4 / Mathlib project (toolchain `leanprover/lean4:v4.35.0`, Mathlib `v4.35.0`, as `bush-excess`
-and `mds-q9`). Source: `Justus42/covering-arrays-theory`, `docs/fernziel/T4_X_EBENE_FABLE.md`
+Lean 4 / Mathlib project (toolchain `leanprover/lean4:v4.35.0`, Mathlib `v4.35.0`, the same toolchain as the
+other projects of this repository, `bush-excess` and `mds-q9`, which are independent of this one).
+The source documents named below are in German. Source: `Justus42/covering-arrays-theory`, `docs/fernziel/T4_X_EBENE_FABLE.md`
 (Satz K, §§1–4) and the read-through `docs/fernziel/T4_GEGENLESE_SATZ_K_DOT.md`, which writes out
 every count used below. Status reports: same repository, `docs/fernziel/LEAN_SATZ_K_OPUS.md`.
 
@@ -50,7 +51,7 @@ Notation: `agr u v` the set of columns where `u` and `v` agree; circles `u ≠ v
 exactly one further point of `K` (tangents), `k(E)` the number of common points of `E ∈ 𝓔` and `K`,
 `t(E)` the number of `C ∈ T` touching `E`.
 
-| Package | File | Content | Source (Dot) | Lines |
+| Package | File | Content | Source (section of the read-through) | Lines |
 |---|---|---|---|---|
 | 1 | `Defs`, `Sanity`, `Corollary` | statement, sanity check `q = 3`, reductions of the corollaries | §4 (K3) | 270 |
 | 2 | `Basic` | index-1 counts (`1`, `q`, `q²` circles through 3, 2, 1 points), two circles share `≤ 2` points, fan lemma | 1.1 | 180 |
@@ -73,9 +74,34 @@ bound on the mixed moment `Σ t k` is used in the final estimate, with the point
 `(t − k)² ≤ 4 ([k ≥ 2] + [t ≥ 2])`. So V(a) and V(d) are used as upper bounds, V(b) as a lower
 bound, and instead of V(c) (exactly one common toucher of three tangents) only "at most one" is
 needed, which is F3 directly: two such circles would have three common touching circles through
-`P`. Hence neither the Qvist property nor the second half of T(b) is used.
+`P`. Hence Qvist's theorem for affine points (zero or two tangents) and the second half of T(b)
+are not used; only its special case for directions (K1, K2) is needed, proved directly by parity.
+The final inequality of `Arith` (`4 C(q,3) ≤ C(q,2)(q − 1)`, i.e. `q ≤ 5`) is obtained from the
+mixed-moment bound and differs from step 5 of the source.
 
 No `sorry` outside `Challenge.lean` (the statements), no `native_decide`.
+
+## Literature and priority
+
+* **Bush (1952)**: index-one arrays of strength `t` over `q` symbols, `q` odd, `3 ≤ t ≤ q`, have at
+  most `q + t − 2` columns; for `q ≤ t` at most `t + 1`. `oa_length_le` is one better for odd
+  `q ≥ 7` and `4 ≤ t < q`.
+* **Known cases.** Miquelian Laguerre planes of odd order `q ≥ 5` have no `(q + 1)`-arc (Bisi and
+  Rinaldi 2000, Prop. 2, via conics and Segre's theorem). Laguerre planes of order 5, 7 and 9 are
+  classified and Miquelian (Steinke 1992 for order 9), so `q = 5, 7, 9` were known. For codes:
+  `q = 5` (Kounias and Petros 1975) and `q ∈ {5, 7}` (Kokkala, Krotov and Östergård 2015, computer
+  classification); linear codes for all odd `q` (Segre 1955). The formula `q + t − 3` appears in
+  Kounias and Petros (1975, Cor. 1) for even `q` not divisible by 36, a different range.
+* **New** (to our knowledge): the field-free statement for every odd order, which covers
+  non-Miquelian Laguerre planes and non-linear codes without any classification; the first open
+  case was `q = 11`.
+* **Searches** (documented, non-exhaustive, by AI systems; in `Justus42/covering-arrays-theory`):
+  `docs/fernziel/SATZ_K_PRIORITAET_DOT.md` (original texts of Bush, Kounias–Petros, Bisi–Rinaldi,
+  Steinke, Alderson–Bruen–Silverman, Kokkala–Krotov–Östergård and Ball checked; a corollary in the
+  author's version of Alderson 2005 that seems to state `n ≤ q + k − 3` without assuming `q` even
+  is, by its proof and by Alderson–Bruen–Silverman 2007, a statement for even `q` only) and
+  `docs/fernziel/GDR_LITERATURWACHE_SATZ_K.pdf`. Not read in full: Sonnino, "k-archi nei piani di
+  Benz" (1995), cited by Bisi–Rinaldi for the Miquelian case.
 
 ## Building
 
