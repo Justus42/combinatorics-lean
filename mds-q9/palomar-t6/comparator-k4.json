@@ -1,0 +1,14 @@
+{
+  "challenge_module": "PalomarT6.Challenge",
+  "solution_module": "PalomarT6.K4",
+  "theorem_names": [
+    "MdsQ9.Chain.isCode_rep7",
+    "MdsQ9.Chain.no_code_t4_of_B7"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
