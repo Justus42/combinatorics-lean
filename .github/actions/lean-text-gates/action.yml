@@ -1,0 +1,58 @@
+# The gates of the Lean CI that need no Lean build, for one project folder. Used by
+# .github/workflows/lean.yml twice: early (quick failure) and in the closing job on the full state.
+name: Lean text gates
+description: Copied sources unchanged, statements, byte-for-byte regeneration, no native_decide
+inputs:
+  project:
+    description: Project folder
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Copied can-464 sources are unchanged (except the listed file)
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: |
+        if [ -f tools/can464-source.sha256 ]; then sha256sum -c tools/can464-source.sha256; fi
+
+    - name: Copied bush-excess sources are unchanged (mds-q9)
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: |
+        if [ -f tools/bush-excess-source.sha256 ]; then sha256sum -c tools/bush-excess-source.sha256; fi
+
+    - name: Statements against the definitions file and the comparator config
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: |
+        if [ -f tools/compare_statements.py ]; then
+          python3 -I tools/compare_statements.py
+          python3 -I tools/compare_statements.py --self-test
+        fi
+
+    - name: Radius tables and certificates regenerate byte for byte (mds-q9)
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: |
+        if [ -f tools/gen_radius.py ]; then
+          python3 -m venv /tmp/genvenv
+          /tmp/genvenv/bin/pip install --quiet --disable-pip-version-check numpy
+          /tmp/genvenv/bin/python -I tools/gen_radius.py --check
+        fi
+
+    - name: Chain certificates match MANIFEST and regenerate byte for byte (mds-q9)
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: |
+        if [ -f tools/gen_chain.py ]; then
+          python3 -I tools/import_certs.py --check
+          python3 -I tools/gen_chain.py --check
+        fi
+
+    - name: Forbid native_decide
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: |
+        if grep -rn --include='*.lean' 'native_decide' .; then
+          echo "native_decide is not allowed"; exit 1
+        fi
