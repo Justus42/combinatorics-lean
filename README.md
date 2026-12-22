@@ -59,8 +59,9 @@ Builds run in GitHub Actions only on manual start:
   (`scripts/check-lean-sources.py`), statement comparison, `lake build`, axiom gate, sorry gate,
   full build log with SHA-256. The input `negative_control` adds a file with an own axiom and a
   `sorry`; the gates must then fail. Large projects are built in several jobs of one run (base,
-  shards from `.github/lean-shards.json`, closing job with the full `lake build` and all gates);
-  see `mds-q9/README.md`, section "CI".
+  shards from `.github/lean-shards.json` with a cache per shard, closing job with
+  `lake build --no-build` on the whole project and all gates); the input `fresh` ignores every
+  cache and must be green before a Palomar submission. See `mds-q9/README.md`, section "CI".
 * `.github/workflows/palomar-preflight.yml` (`Palomar preflight`): Palomar's own reusable verifier
   at the pinned PalomarSubmission commit `e54accd4d2753bddebc7a485cad6f6ca73ec6df5`, profile
   `palomar-standard-v1`, for the single entry (`bush-excess/comparator.json`,

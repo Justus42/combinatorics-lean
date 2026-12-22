@@ -108,14 +108,27 @@ lake exe cache get && lake build
 ## CI
 
 The workflow `.github/workflows/lean.yml` builds this project in several jobs of one run: a base job,
-one job per shard, and a closing job that unpacks all partial builds, runs `lake build` on the whole
-project and then every gate. The shards are listed in `.github/lean-shards.json`; the groups follow
-from the imports (`scripts/lean-ci-plan.py`):
+one job per shard, and a closing job. The closing job unpacks all partial builds of the run, builds
+the closing group, runs `lake build --no-build` on the whole project (fails if any module would have
+to be rebuilt) and then every gate on the full state. The shards are listed in
+`.github/lean-shards.json`; the groups follow from the imports (`scripts/lean-ci-plan.py`):
 
-* a shard is a list of `fnmatch` patterns on module names (e.g. `MdsQ9.Cert.K6.[CUSE]0[0-9]*`);
-* the base job builds every module that shard modules import and that lies in no shard;
+* a shard is a list of `fnmatch` patterns on module names (e.g. `MdsQ9.Cert.K6.[CUSE]0[0-9]*`) and
+  optionally `"timeout"` (minutes, default 90, at most 240) for its job;
+* the base job builds every module that shard modules import and that lies in no shard; it is
+  always built fresh;
 * the closing job builds the rest (`Challenge`, `Solution`, `Additional`, `Checks`, the `All` and
-  `T<n>` modules); it fails if it has to rebuild a module of the base or of a shard.
+  `T<n>` modules); it fails if it has to build a module of the base or of a shard.
+
+**Cache of a shard.** Each shard job starts from its own cache of an earlier run (`actions/cache`,
+key: hash of the shard sources and of the sources it imports, the toolchain, `lake-manifest.json`,
+`lakefile.toml` and `scripts/lean-ci-plan.py`; an older entry of the same shard is the fallback).
+Lake rebuilds every module whose inputs changed; an unchanged shard builds nothing. The closing job
+does not trust the cache: `lake build --no-build` checks every module against the sources.
+
+**Fresh run.** Started with the input `fresh: true`, the workflow ignores every shard cache and
+builds everything from the sources (the Mathlib cache of `lake exe cache get` is used as always).
+**A green fresh run on the submitted commit is required before every Palomar submission.**
 
 **Adding a shard** (e.g. stage 5, K7 by species): add one entry
 `{"name": "k7-a", "modules": ["MdsQ9.Cert.K7.[CUSE]0[0-9]*"]}` to the list of `mds-q9` in
@@ -130,4 +143,4 @@ module of another shard, or if a module the shards need imports a shard (then th
 shard belong into the base, as K4 and the radius modules today: `Chain.Step` imports `Chain.T4`,
 which imports all of K4 and, via `Radius.Main`, all radius modules). With an old `build.txt` it
 prints the summed module time per group; one job (4 cores) builds about four module-minutes per
-minute, and every job has a limit of 90 minutes.
+minute.

@@ -1,14 +1,19 @@
 # Build and gates for every Lean project folder of this repository. Manual start only.
 #
-# Job graph. Every job builds from a fresh checkout; build files pass between the jobs of one run
-# only, as artifacts (retention 1 day), never through a cache between runs. The Mathlib cache is
-# fetched with `lake exe cache get` in every building job, as before.
+# Job graph. Every job starts from a fresh checkout; build files pass between the jobs of one run
+# as artifacts (retention 1 day). The Mathlib cache is fetched with `lake exe cache get` in every
+# building job, as before.
 #
 #   plan ─┬─ gates (per project; source rules and text gates, early failure)
-#         ├─ base  (per project with shards; modules that the shards import)
-#         │    └─ shard (matrix from .github/lean-shards.json; starts from base)
-#         └──────────── final (per project; unpacks base and every shard, `lake build` of the
-#                              whole project, then every gate on the full state)
+#         ├─ base  (per project with shards; modules that the shards import; always built fresh)
+#         │    └─ shard (matrix from .github/lean-shards.json; starts from base and from its
+#         │              own cache of an earlier run, lake rebuilds what changed)
+#         └──────────── final (per project; unpacks base and every shard, builds the closing
+#                              group, then `lake build --no-build` on the whole project must pass
+#                              without any rebuild; then every gate on the full state)
+#
+# Input `fresh`: ignore every shard cache and build everything from the sources. A green fresh run
+# is required before every Palomar submission (mds-q9/README.md, section "CI").
 #
 # Groups: scripts/lean-ci-plan.py. A new shard is one entry in .github/lean-shards.json
 # (mds-q9/README.md, section "CI").
@@ -19,6 +24,10 @@ on:
     inputs:
       negative_control:
         description: Add a file with an own axiom and a sorry; every gate must then fail
+        type: boolean
+        default: false
+      fresh:
+        description: Ignore every shard cache and build everything fresh (required before a Palomar submission)
         type: boolean
         default: false
 
@@ -103,7 +112,7 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.shard) }}
     name: shard (${{ matrix.project }}, ${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: ${{ matrix.timeout }}
     steps:
       - name: Fresh checkout
         uses: actions/checkout@v4
@@ -119,6 +128,8 @@ jobs:
           project: ${{ matrix.project }}
           group: shard:${{ matrix.shard }}
           part: ${{ matrix.shard }}
+          cache: 'true'
+          fresh: ${{ inputs.fresh && 'true' || 'false' }}
 
   final:
     needs: [plan, base, shard]
@@ -212,35 +223,43 @@ jobs:
             tar --zstd -xf "$RUNNER_TEMP/parts/$d/olean.tar.zst"
           done
 
-      - name: Build
+      - name: Build the closing group (everything not built by base or a shard)
+        run: |
+          targets=$(python3 -I ../scripts/lean-ci-plan.py targets "${{ matrix.project }}" final)
+          lake build $targets 2>&1 | tee closing.txt
+
+      - name: Rest built here (only modules of the closing group; partial builds accepted)
+        working-directory: .
+        run: python3 -I scripts/lean-ci-plan.py check-built "${{ matrix.project }}" final "${{ matrix.project }}/closing.txt"
+
+      - name: Build (lake build --no-build, the whole project; fails if anything must be rebuilt)
         id: build
-        run: lake build 2>&1 | tee build.txt
+        run: lake build --no-build 2>&1 | tee build.txt
 
       - name: Full build log (SHA-256, gzip as base64 between markers)
         if: always()
         run: |
-          touch build.txt
-          sha256sum build.txt
-          wc -l build.txt
-          echo "----- BEGIN build.txt.gz base64 -----"
-          gzip -9 -n -c build.txt | base64 -w 76
-          echo "----- END build.txt.gz base64 -----"
+          touch closing.txt build.txt
+          for f in closing.txt build.txt; do
+            sha256sum $f
+            wc -l $f
+            echo "----- BEGIN $f.gz base64 -----"
+            gzip -9 -n -c $f | base64 -w 76
+            echo "----- END $f.gz base64 -----"
+          done
 
       - name: Upload the full build log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-txt-${{ matrix.project }}
-          path: ${{ matrix.project }}/build.txt
+          path: |
+            ${{ matrix.project }}/build.txt
+            ${{ matrix.project }}/closing.txt
 
-      - name: Rest built here (only modules of the closing group; partial builds accepted)
+      - name: Every message of the partial builds and the closing group is replayed in build.txt
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        working-directory: .
-        run: python3 -I scripts/lean-ci-plan.py check-built "${{ matrix.project }}" final "${{ matrix.project }}/build.txt"
-
-      - name: Every message of the partial builds is replayed in build.txt
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.parts.outputs.parts != '' }}
-        run: python3 -I ../scripts/lean-ci-plan.py check-replay build.txt "$RUNNER_TEMP"/parts/*/build.txt
+        run: python3 -I ../scripts/lean-ci-plan.py check-replay build.txt closing.txt $(ls "$RUNNER_TEMP"/parts/*/build.txt 2>/dev/null)
 
       - name: Axiom gate (every axiom list in build.txt, count fixed by Checks.lean)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

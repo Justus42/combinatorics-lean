@@ -30,10 +30,22 @@ called from any directory. Subcommands:
                                   fails unless every message (info, warning, error with a .lean
                                   position) of a module built in a partial job occurs in
                                   FINAL_LOG (built or replayed there) at least as often
+  cache-key PROJECT GROUP         key of the cache of a shard between runs (see below)
   summary  [OLD_LOG]              groups, module counts and, with OLD_LOG (a lake output with
                                   times), the summed module times per group
+
+Cache of a shard between runs (actions/cache): the key is
+  lean-<project>-<shard>-<D>-<S>
+with S the SHA-256 over the names and sources of the shard modules and D the SHA-256 over
+lean-toolchain, lake-manifest.json, lakefile.toml, this script and the sources of every module of
+the project that the shard imports (transitively). The workflow restores an older entry of the same
+shard as a fallback; lake then rebuilds every module whose inputs changed, and the shard job fails if
+it builds a module outside the shard. A run with the input `fresh` ignores every such cache.
+
+Optional per shard: "timeout" (minutes, 1 to 240, default 90) for its job.
 """
 import collections
+import hashlib
 import fnmatch
 import json
 import os
@@ -48,8 +60,10 @@ BUILT_RE = re.compile(r"^\S+ \[\d+/\d+\] Built (\S+)")
 STATUS_RE = re.compile(r"^\S+ \[\d+/\d+\] (\w+) ")
 TIME_RE = re.compile(r"^\S+ \[\d+/\d+\] Built (\S+)(?: \((?:(\d+)m)?([\d.]+)?(m?s)?\))?$")
 MSG_START = re.compile(r"^(info|warning|error): \S+\.lean:\d+:\d+: ")
-MSG_END = re.compile(r"^(info|warning|error): |^\S+ \[\d+/\d+\] |^Build completed|^Some required ")
+MSG_END = re.compile(r"^(info|warning|error): |^\S+ \[\d+/\d+\] |^Build completed|^All targets |^Some required ")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+DEFAULT_TIMEOUT, MAX_TIMEOUT = 90, 240
+CACHE_VERSION = "v1"
 
 
 def die(msg):
@@ -111,11 +125,16 @@ class Plan:
         self.imports = {m: [i for i in header_imports(p) if i in self.mods]
                         for m, p in self.mods.items()}
         self.shards = collections.OrderedDict()
+        self.timeout = {}
         owner = {}
         for sh in spec.get("shards", []):
             name = sh["name"]
             if not NAME_RE.match(name) or name in self.shards or name in ("base", "final"):
                 die(f"{project}: shard name {name!r} invalid or repeated")
+            t = sh.get("timeout", DEFAULT_TIMEOUT)
+            if not isinstance(t, int) or not 1 <= t <= MAX_TIMEOUT:
+                die(f"{project}: shard {name}: timeout {t!r} not an integer in 1..{MAX_TIMEOUT}")
+            self.timeout[name] = t
             members = set()
             for pat in sh["modules"]:
                 hit = {m for m in self.mods if fnmatch.fnmatchcase(m, pat)}
@@ -149,6 +168,38 @@ class Plan:
                     die(f"{project}: base module {m} imports {i} (shard {owner[i]})")
         self.final = set(self.mods) - base - set(owner)
 
+    def closure(self, mods):
+        seen, todo = set(), [i for m in mods for i in self.imports[m]]
+        while todo:
+            m = todo.pop()
+            if m not in seen:
+                seen.add(m)
+                todo.extend(self.imports[m])
+        return seen - set(mods)
+
+    def cache_key(self, g):
+        if not g.startswith("shard:"):
+            die(f"{self.project}: only shards have a cache, not {g!r}")
+        mods = self.group(g)
+
+        def digest(names, extra):
+            h = hashlib.sha256()
+            for path in extra:
+                h.update(path.encode() + b"\0" + path_bytes(path) + b"\0")
+            for m in sorted(names):
+                h.update(m.encode() + b"\0" + self.mods[m].read_bytes() + b"\0")
+            return h.hexdigest()[:20]
+
+        def path_bytes(rel):
+            p = ROOT / rel
+            return p.read_bytes() if p.exists() else b"<missing>"
+
+        extra = [f"{self.project}/{f}" for f in ("lean-toolchain", "lake-manifest.json", "lakefile.toml")]
+        extra.append("scripts/lean-ci-plan.py")
+        d = digest(self.closure(mods), extra)
+        s = digest(mods, [])
+        return f"lean-{self.project}-{g[6:]}-{CACHE_VERSION}-{d}-{s}"
+
     def group(self, g):
         if g == "base":
             return self.base
@@ -167,7 +218,8 @@ def load():
 
 def cmd_matrix(plans):
     base = [{"project": p} for p, pl in plans.items() if pl.base]
-    shard = [{"project": p, "shard": s} for p, pl in plans.items() for s in pl.shards]
+    shard = [{"project": p, "shard": s, "timeout": pl.timeout[s]}
+             for p, pl in plans.items() for s in pl.shards]
     final = [{"project": p} for p in plans]
     out = {
         "base": json.dumps({"include": base}),
@@ -314,6 +366,12 @@ def main(argv):
         cmd_files(plans, args[0], args[1])
     elif cmd == "check-built":
         cmd_check_built(plans, *args)
+    elif cmd == "cache-key":
+        key = plans[args[0]].cache_key(args[1])
+        print(key)
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                f.write(f"key={key}\nprefix={key.rsplit('-', 1)[0]}-\nshard_prefix=lean-{args[0]}-{args[1][6:]}-{CACHE_VERSION}-\n")
     elif cmd == "summary":
         cmd_summary(plans, *args)
     else:
