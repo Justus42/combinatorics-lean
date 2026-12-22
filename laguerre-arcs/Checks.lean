@@ -9,6 +9,7 @@ public import Solution
 public import Additional
 public import LaguerreArcs.Corollary
 public import LaguerreArcs.Rules
+public import LaguerreArcs.ArcT
 
 /-!
 # Checks (not part of a registry entry)
@@ -27,8 +28,14 @@ far.
 -- 2. Axioms of the reductions of the corollaries to Satz K (LaguerreArcs/Corollary.lean).
 #print axioms LaguerreArcs.no_oa_four_of_no_arc
 #print axioms LaguerreArcs.oa_length_le_of_no_arc
--- 3. Axioms of intermediate results of the proof of Satz K (LaguerreArcs/Basic.lean, Rules.lean).
+-- 3. Axioms of intermediate results of the proof of Satz K (LaguerreArcs/Basic.lean ... ArcT.lean).
 #print axioms LaguerreArcs.card_pattern
 #print axioms LaguerreArcs.rule3
 #print axioms LaguerreArcs.rule4
 #print axioms LaguerreArcs.F3
+#print axioms LaguerreArcs.IsOvalAt.card_pencil_tangents
+#print axioms LaguerreArcs.le_card_common_touch
+#print axioms LaguerreArcs.card_triple_touch_le
+#print axioms LaguerreArcs.card_touch_through_off_le
+#print axioms LaguerreArcs.isOvalAt_arc
+#print axioms LaguerreArcs.parity
