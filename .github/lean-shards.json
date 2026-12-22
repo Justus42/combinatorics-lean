@@ -4,6 +4,9 @@
     "bush-excess": {
       "shards": []
     },
+    "laguerre-arcs": {
+      "shards": []
+    },
     "mds-q9": {
       "shards": [
         {"name": "k5", "modules": ["MdsQ9.Cert.K5.*"]},

@@ -1,4 +1,5 @@
-# Build and gates for every Lean project folder of this repository. Manual start only.
+# Build and gates for every Lean project folder of this repository. Runs on pushes to main, on pull
+# requests against main and on manual start (with the inputs below).
 #
 # Job graph. Every job starts from a fresh checkout; build files pass between the jobs of one run
 # as artifacts (retention 1 day). The Mathlib cache is fetched with `lake exe cache get` in every
@@ -20,6 +21,10 @@
 name: Lean build
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       negative_control:
