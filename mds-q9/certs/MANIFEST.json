@@ -15,10 +15,18 @@
    "inputs": "data/mds_q9 (classes.json, codes/*.txt.gz)",
    "sha256": "3d18cb20c4843bb4b0c5dd3863b4f7bfc84dd30867225ff88532e412ae4e5c6b",
    "source_path": "scripts/fernziel/lean_export/out/k5.json"
+  },
+  "k6a.json": {
+   "command": "python3 scripts/fernziel/lean_export/export.py k6a",
+   "commit": "10fe9a40b7ce958a8edf067e9e45e28aebe27c33",
+   "exporter_sha256": "139595f9e778cea89c1e012f64b96bc8fb989aea926be864067bb14cadb89e49",
+   "inputs": "data/mds_q9 (classes.json, codes/*.txt.gz)",
+   "sha256": "6111f012a1f6bfaba56f052e25f7f3c25f153aab82931fb9b5736d00aff492ef",
+   "source_path": "scripts/fernziel/lean_export/out/k6a.json"
   }
  },
  "source": {
-  "commit": "2a8591d5d28c364cd35c31ca9b6888e7b5558a0d",
+  "commit": "10fe9a40b7ce958a8edf067e9e45e28aebe27c33",
   "repository": "Justus42/covering-arrays-theory"
  }
 }

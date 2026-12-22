@@ -11,6 +11,7 @@ public import MdsQ9.Radius.Main
 public import MdsQ9.Chain.T4
 public import MdsQ9.Chain.Reps7Ok
 public import MdsQ9.Chain.T5
+public import MdsQ9.Chain.T6
 
 /-!
 # Additional theorems: formalized in this project, but not part of the claim set
@@ -52,6 +53,14 @@ equivalent to one of the 15 representatives `Chain.rep6 p` (data set `n08k2-01 �
 * `equiv_t3_of_B6` (K5.1): every `(9, 9³, 7)` code is equivalent to `Chain.rep3` (`n09k3-01`).
 * `radius_t4_of_B6` (K5.2 + K5.3): every `(10, 9⁴, 7)` code has covering radius at most 5.
 * `no_code_eleven_t5_of_B6` (K5): no `(11, 9⁵, 7)` code.
+
+Stage 4, part 1 (certificates `MdsQ9/Cert/K6/` from `certs/k6a.json`), under the hypothesis
+**B5**: every code of length 7 with 81 words and minimum distance 6 (5 MOLS of order 9) is
+equivalent to one of the 56 representatives `Chain.rep5 p` (data set `n07k2-01 … n07k2-56`,
+`MdsQ9/Chain/Reps5.lean`):
+* `isCode_rep5`: the 56 representatives are such codes (unconditional).
+* `equiv_t3_6_of_B5` (K6.1): every `(8, 9³, 6)` code is equivalent to one of the five codes
+  `Chain.rep3_6 q` (`n08k3-01 … 05`).
 -/
 
 @[expose] public section
@@ -202,5 +211,20 @@ theorem no_code_eleven_t5_of_B6 :
   (∀ X : Finset (Fin 8 → Fin 9), IsCode X 81 7 → ∃ p < 15, CodeEquiv X (Chain.rep6 p)) →
     ∀ C : Finset (Fin 11 → Fin 9), ¬ IsCode C (9 ^ 5) 7 :=
   Chain.no_code_t5_of_B6
+
+/-- The 56 representatives of B5 (the species `n07k2-01 … 56` of 5-MOLS(9)) are codes of
+length 7 with 81 words and minimum distance 6. Source: `MdsQ9.Chain.isCode_rep5`. -/
+theorem isCode_rep5 :
+  ∀ p < 56, IsCode (Chain.rep5 p) 81 6 :=
+  Chain.isCode_rep5
+
+/-- **K6.1 under B5**: if every `(7, 9², 6)` code is equivalent to one of the 56 representatives
+`Chain.rep5 p`, then every `(8, 9³, 6)` code is equivalent to one of the five codes
+`Chain.rep3_6 q` (the codes `n08k3-01 … 05` of the data set). Source:
+`MdsQ9.Chain.equiv_t3_6_of_B5` (`MdsQ9/Chain/T6.lean`). -/
+theorem equiv_t3_6_of_B5 :
+  (∀ X : Finset (Fin 7 → Fin 9), IsCode X 81 6 → ∃ p < 56, CodeEquiv X (Chain.rep5 p)) →
+    ∀ Y : Finset (Fin 8 → Fin 9), IsCode Y (9 ^ 3) 6 → ∃ q < 5, CodeEquiv Y (Chain.rep3_6 q) :=
+  Chain.equiv_t3_6_of_B5
 
 end MdsQ9
