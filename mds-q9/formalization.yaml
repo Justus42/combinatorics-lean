@@ -27,7 +27,12 @@ project:
     representatives n09k2-01 ... n09k2-11 of the data set): no (11, 9^4, 8) code
     (no_code_eleven_t4_of_B7), through radius_t3_of_B7 (every (10, 9^3, 8) code has covering
     radius at most 6), with candidate, coloring and isomorphism certificates checked by kernel
-    decide. The main theorem mds_q9 (HP => E) is stated, not yet proved
+    decide. Stage 3, part 2: the step t = 5 is proved under the hypothesis B6 (every (8, 9^2, 7)
+    code, i.e. every 6-MOLS(9), is equivalent to one of the 15 representatives n08k2-01 ...
+    n08k2-15): no (11, 9^5, 7) code (no_code_eleven_t5_of_B6), through equiv_t3_of_B6 (every
+    (9, 9^3, 7) code is equivalent to n09k3-01) and radius_t4_of_B6 (every (10, 9^4, 7) code has
+    covering radius at most 5), with candidate, exact-cover search-tree, layer-partition and
+    isomorphism certificates checked by kernel decide. The main theorem mds_q9 (HP => E) is stated, not yet proved
     (tools/pending-theorems.json).
   authors:
     - "Justus Jeserigk"
@@ -75,9 +80,11 @@ sources:
 status:
   scope: >-
     Proved: mds_q9_of_length_eleven (stage 1), the four chain steps and the five covering radii
-    (stage 2) and, conditional on B7, the chain step t = 4 (stage 3: isCode_rep7,
-    radius_t3_of_B7, no_code_eleven_t4_of_B7) of Additional.lean. Stated, not proved: mds_q9
-    (HP => E); its proof needs the chain steps t = 5, 6, 7 (stages 3-5 of the building plan),
+    (stage 2), conditional on B7 the chain step t = 4 (stage 3: isCode_rep7, radius_t3_of_B7,
+    no_code_eleven_t4_of_B7) and conditional on B6 the chain step t = 5 (stage 3, part 2:
+    isCode_rep6, equiv_t3_of_B6, radius_t4_of_B6, no_code_eleven_t5_of_B6) of Additional.lean.
+    Stated, not proved: mds_q9 (HP => E); its proof needs the chain steps t = 6, 7 (stages 3-5
+    of the building plan),
     the bases B5-B8 from H4 (stage 4) and B4 (HP => H4).
   sorry_count: 0
   sorry_in_definitions: 0
@@ -108,7 +115,13 @@ automation:
         derivation of the check matrices from the data set: Claude (Opus session); the checkers
         of stage 3 (layer lemma, depth-first candidate checker with packed counters, propagation
         coloring checker, isomorphism checker, the identification of linCode K42.H 7 with the
-        class n10k3-01) and the certificate export and generator: Claude (Opus session);
+        class n10k3-01) and the certificate export and generator: Claude (Opus session); the
+        checkers of stage 3, part 2 (generalized candidate checker with bucketed leaves,
+        exact-cover search-tree checker, layer covers in place of the propagation coloring of
+        K4 (a design choice: with a searched rainbow the propagation would also work), the
+        partition into listed layers, the union cover of
+        n08k2-02 and the dead pattern of n08k2-04), the export of certs/k5.json and the generator:
+        Claude (Opus session);
         read-throughs and literature checks: Gemini (Google) and ChatGPT (OpenAI).
         The Lean files of this project (definitions, statement, reductions, proofs) were written by
         Claude Code sessions (Claude, Anthropic) and built with Lean 4.35.0 and Mathlib v4.35.0;
@@ -140,7 +153,11 @@ fidelity:
     hypothesis B7 of stage 3 names the 11 representatives of the data set as word lists
     (MdsQ9/Chain/Reps7.lean, generated from certs/k4.json, whose sha256 is fixed in
     certs/MANIFEST.json); Lean checks that they are (9, 81, 8) codes (isCode_rep7), not that
-    the list of species is complete (that is the content of B7).
+    the list of species is complete (that is the content of B7). Likewise for B6: the 15
+    representatives and the code n09k3-01 (rep3) are word lists in MdsQ9/Chain/Reps6.lean,
+    generated from certs/k5.json; isCode_rep6 checks that the representatives are (8, 81, 7)
+    codes; the completeness of the 15 species is the content of B6. The identification of
+    linCode K53.H 6 with the word list n10k4-01 is part of the proof of radius_t4_of_B6.
 
 review:
   status: "none"
@@ -163,6 +180,13 @@ alignment:
       module: "Additional"
       status: "complete"
       note: "Conditional on B7 (classification of 7-MOLS(9)); with radius_t3_of_B7 (K4.1 + K4.2)."
+    - source: "Building plan, stage 3: step K5 (no (11, 9^5, 7) code) under B6"
+      lean: "MdsQ9.no_code_eleven_t5_of_B6"
+      module: "Additional"
+      status: "complete"
+      note: >-
+        Conditional on B6 (classification of 6-MOLS(9)); with equiv_t3_of_B6 (K5.1) and
+        radius_t4_of_B6 (K5.2 + K5.3).
     - source: "Building plan: main theorem HP => E"
       lean: "MdsQ9.mds_q9"
       module: "Challenge"
