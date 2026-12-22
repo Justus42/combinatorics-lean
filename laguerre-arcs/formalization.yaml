@@ -13,10 +13,15 @@ project:
     n - t + 1. Bush (1952) showed n <= q + t - 2 for odd q > t >= 3 (no linearity assumed). For
     linear codes the MDS conjecture (n <= q + 1 for 2 <= t <= q - 1 and odd q) is classical in
     small dimension and was proved by Ball (2012) for prime q; for non-linear codes it is open in
-    general. For strength t = 4 and odd q, the case n = q + 2 was ruled out for q in {5, 7} by
-    Kokkala, Krotov and Östergård (2015), using computer classification. We do not assert
-    priority: a documented, non-exhaustive literature search (see review) found no earlier proof
-    for all odd q, and the proof here uses neither linearity nor the Miquelian hypothesis.
+    general. For strength t = 4 and odd q, the case n = q + 2 was ruled out for q = 5 by Kounias
+    and Petros (1975) and for q in {5, 7} by Kokkala, Krotov and Östergård (2015), using computer
+    classification. In Laguerre-plane language, Bisi and Rinaldi (2000) showed that a Miquelian
+    Laguerre plane of odd order q >= 5 has no (q + 1)-arc; since every Laguerre plane of order 9
+    is Miquelian (Steinke 1992), this also covers q = 9. For odd q >= 11 the question was open for
+    non-Miquelian planes and non-linear codes. We do not assert priority: a documented,
+    non-exhaustive literature search (see review) found no earlier proof of the unrestricted
+    odd-order statement, and the proof here uses neither linearity nor the Miquelian hypothesis
+    nor a classification of Laguerre planes.
     This project proves in Lean 4 with Mathlib, for every odd q, without any field, linearity,
     Desargues or Miquel assumption and without computation on concrete objects:
     (Satz K, no_arc) a Laguerre plane of odd order q, given in index-one form as an orthogonal
@@ -28,7 +33,7 @@ project:
     Kokkala-Krotov-Östergård also for q = 5);
     (oa_length_le) for odd q >= 7 and t >= 4 an index-one orthogonal array of strength t over q
     symbols has at most q + t - 3 columns; in the range 4 <= t < q this is one less than Bush's
-    bound.
+    bound (the same formula was known for even q not divisible by 36, Kounias and Petros 1975).
     Fixing one point P of the putative arc, the proof compares, for every circle E not through P,
     the number of arc points on E with the number of tangents of the arc at P that touch E: a
     parity rule couples the two counts, index-one counting gives inequalities between their
@@ -74,6 +79,40 @@ sources:
     location: "Annals of Mathematical Statistics 23 (1952) 426-434"
     relationship: background
     note: "Bush's bound; oa_length_le improves it by one for odd q >= 7 and 4 <= t < q."
+    author_endorsement: not-contacted
+  - title: "Arcs in Laguerre planes"
+    authors:
+      - "C. Bisi"
+      - "G. Rinaldi"
+    type: paper
+    location: "Pure Mathematics and Applications 11 (2000) 23-32, Proposition 2"
+    relationship: background
+    note: >-
+      The Miquelian case: in a Miquelian Laguerre plane of odd order q >= 5 every arc has at most
+      q points. Proved with conics in a derived Desarguesian plane (Segre's theorem); no_arc
+      removes the Miquelian hypothesis. Not used in the proof.
+    author_endorsement: not-contacted
+  - title: "A remark on Benz planes of order 9"
+    authors:
+      - "G. F. Steinke"
+    type: paper
+    location: "Ars Combinatoria 34 (1992) 257-267, Theorem C"
+    relationship: background
+    note: >-
+      Every Laguerre plane of order 9 is Miquelian; with Bisi-Rinaldi this gives the case q = 9 of
+      no_arc and no_oa_four. Not used in the proof.
+    author_endorsement: not-contacted
+  - title: "Orthogonal arrays of strength three and four with index unity"
+    authors:
+      - "S. Kounias"
+      - "C. I. Petros"
+    type: paper
+    location: "Sankhya: The Indian Journal of Statistics, Series B 37 (1975) 228-240"
+    relationship: background
+    note: >-
+      Theorem 3.3: for q = 5 the maximum number of columns at strength 4 is six. Corollary 1:
+      n <= q + t - 3 for 4 <= t <= q and even q not divisible by 36, a different parameter range
+      from oa_length_le. Not used in the proof.
     author_endorsement: not-contacted
   - title: "On the classification of MDS codes"
     authors:
@@ -188,10 +227,13 @@ review:
     non-miquelian Laguerre plane of odd order is known; in the miquelian planes of odd order
     5 to 13 two independent search programs, and for q <= 11 SAT with DRAT proofs, find no
     (q + 1)-arc.
-    (4) Priority: a documented, non-exhaustive literature search by AI systems,
-    docs/fernziel/GDR_LITERATURWACHE_SATZ_K.pdf (Gemini, in German), which lists the non-linear
-    case for odd q >= 11 as open and found no earlier proof for all odd q. It is not a priority
-    claim checked by a human expert.
+    (4) Priority: documented, non-exhaustive literature searches by AI systems:
+    docs/fernziel/SATZ_K_PRIORITAET_DOT.md (ChatGPT; original texts of Bush, Kounias-Petros,
+    Bisi-Rinaldi, Steinke, Alderson-Bruen-Silverman, Kokkala-Krotov-Östergård and Ball checked)
+    and docs/fernziel/GDR_LITERATURWACHE_SATZ_K.pdf (Gemini). Neither found an earlier proof of
+    the unrestricted odd-order statement; Sonnino, "k-archi nei piani di Benz" (Note di
+    Matematica 15, 1995), cited by Bisi-Rinaldi for the Miquelian case, was not read in full. It
+    is not a priority claim checked by a human expert.
 
 alignment:
   namespace: "LaguerreArcs"
