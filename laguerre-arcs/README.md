@@ -17,14 +17,36 @@ Fin q)` of strength 3 and index 1 (`IsOA 3 L`): generators are the columns, poin
 `(j, a)`, circles the words. A `(q + 1)`-arc is a word `K` that agrees with every word of `L` in at
 most three coordinates (`IsArc L K`).
 
+A Laguerre plane in the axiomatic sense (`LaguerrePlane Point`, the standard definition of Benz,
+*Vorlesungen über Geometrie der Algebren*, 1973, and Steinke, *Topological circle geometries*,
+Handbook of Incidence Geometry, 1995) has points of an arbitrary type, circles as sets of points and
+a parallelism `Par` (an equivalence relation; its classes are the generators) with the axioms
+(L1) three pairwise non-parallel points lie on exactly one circle, (L2) touching (through a point
+`r ∉ c` not parallel to `p ∈ c` there is exactly one circle `d` with `c ∩ d = {p}`), (L3) every
+circle meets every generator in exactly one point, (L4) some circle has at least three points and
+some point is not on it. It is finite of order `q` (`IsFiniteOfOrder q`) if it has finitely many
+generators and every generator has `q` points; a `k`-arc (`LaguerrePlane.IsArc k A`) is a set of
+`k` pairwise non-parallel points with at most three on every circle.
+
 | Theorem | Content | State |
 |---|---|---|
 | `LaguerreArcs.no_arc` | **Satz K**: `q` odd, `IsOA 3 L`, `IsArc L K` ⇒ `q ≤ 5` | proved |
 | `LaguerreArcs.no_oa_four` | odd `q ≥ 7`: no `IsOA 4 C` for `C : Finset (Fin (q + 2) → Fin q)` | proved |
 | `LaguerreArcs.oa_length_le` | odd `q ≥ 7`, `IsOA t C`, `t ≥ 4` ⇒ `n ≤ q + t - 3` | proved |
+| `LaguerreArcs.no_arc_laguerrePlane` | **Satz K, axiomatic**: `L : LaguerrePlane Point` finite of odd order `q` with a `(q + 1)`-arc ⇒ `q ≤ 5` | proved |
+| `LaguerreArcs.no_mds_code` | **MDS form**: odd `q ≥ 7`: no `C : Finset (Fin (q + 2) → Fin q)` with `C.card = q ^ 4` and `hammingDist u v ≥ q - 1` for distinct `u, v ∈ C` | proved |
 
-All three are proved in `Solution.lean` (statements word for word those of `Challenge.lean`);
-axioms `propext`, `Classical.choice`, `Quot.sound` (`Checks.lean`).
+All five are proved in `Solution.lean` (statements word for word those of `Challenge.lean`);
+axioms `propext`, `Classical.choice`, `Quot.sound` (`Checks.lean`). `comparator.json` names the
+five theorems and no definitions (`definition_names` is empty, as for `bush-excess`): Palomar's
+comparator compares the definitions used by the statements by their bodies anyway, whereas a name
+in `definition_names` would be a deliberate hole whose body may differ.
+
+**Axioms used by the translation.** `no_arc_laguerrePlane` uses of the axioms only (L1), (L3) and
+that parallelism is an equivalence relation, and of the order only that every generator has `q`
+points. (L2), (L4) and the finiteness of the set of generators are not needed; they stay in the
+definition so that it is the standard one. Nor is the number `q + 1` of generators counted: only
+the `q + 1` generators through the points of the arc are used.
 
 The statements are fixed in `tools/compare_statements.py`. The reductions of the two corollaries
 to Satz K are proved in `LaguerreArcs/Corollary.lean` (`no_oa_four_of_no_arc`,
@@ -32,16 +54,40 @@ to Satz K are proved in `LaguerreArcs/Corollary.lean` (`no_oa_four_of_no_arc`,
 word with `w (last) = 1` is a `(q + 1)`-arc of it; for `t > 4` fix one column at a time, then delete
 surplus columns.
 
-## Sanity check (`Additional.lean`)
+The two translations: `LaguerreArcs/Axiomatic.lean` numbers the points `k 0, …, k q` of the arc and,
+on the generator through `k i`, the `q` points by `Fin q`; the word of a circle lists the numbers
+of its points on these generators. The words form an orthogonal array of strength 3 and index 1
+(three letters name three pairwise non-parallel points, (L1)), and the word of the arc agrees with
+the word of a circle `c` exactly in the columns `i` with `k i ∈ c`. `LaguerreArcs/Mds.lean`: in a
+code of length `q + 2` with minimum distance `≥ q - 1` two words agree in at most 3 coordinates, so
+restriction to any 4 coordinates is injective, and with `q ^ 4` words bijective (`IsOA 4`).
+
+## Sanity and plausibility checks (`Additional.lean`)
 
 | Theorem | Content |
 |---|---|
 | `sanity_three` | the layer `{w : Fin 4 → Fin 3 | Σ wᵢ = 0}` is a Laguerre plane of order 3 and `(1, 0, 0, 0)` a 4-arc of it |
 | `sanity_oa_four_three` | `{w : Fin 5 → Fin 3 | Σ wᵢ = 0}` is an orthogonal array of strength 4 and index 1 with `q + 2 = 5` columns |
+| `sanity_seven_laguerre` | the doubly extended Reed–Solomon code of dimension 3 over `ZMod 7` (polynomials of degree `≤ 2` at `0, …, 6`, coefficient of `X²` at column 7) is an orthogonal array of strength 3 and index 1 on `q + 1 = 8` columns: a Laguerre plane of order 7 |
+| `sanity_seven_oa_four` | the same with dimension 4 (degree `≤ 3`): an orthogonal array of strength 4 and index 1 with `q + 1 = 8` columns |
+| `sanity_three_laguerrePlane` | there is a finite Laguerre plane of order 3 in the axiomatic sense (`LaguerrePlane`) with a 4-arc |
+| `sanity_seven_laguerrePlane` | there is a finite Laguerre plane of order 7 in the axiomatic sense |
 
-So the hypotheses of `no_arc` are satisfiable for `q = 3` (the conclusion `3 ≤ 5` holds), and
-`no_oa_four` would be false for `q = 3`. The case `q = 5` (no `(7, 5⁴, 4)_5` code) is known from the
-literature and not part of this project.
+So the hypotheses of `no_arc` and of `no_arc_laguerrePlane` are satisfiable for `q = 3` (the
+conclusion `3 ≤ 5` holds), and `no_oa_four` would be false for `q = 3`. For `q = 7` the bound of
+`no_oa_four` is sharp: `q + 1 = 8` columns are attained at strength 4. The case `q = 5` (no
+`(7, 5⁴, 4)_5` code) is known from the literature and not part of this project.
+
+The Reed–Solomon checks are proved by interpolation, without enumeration
+(`LaguerreArcs/ReedSolomon.lean`): two distinct coefficient vectors give a nonzero polynomial `D` of
+degree `≤ k - 1`; the words agree at a finite column iff it is a root of `D`, and if they also agree
+at infinity, `deg D ≤ k - 2`; so they agree in fewer than `k` columns, and `isOA_of_card_of_agree`
+(`Mds.lean`) applies. The axiomatic examples come from the converse translation
+(`LaguerreArcs/FromOA.lean`): the graphs `{(j, w j)}` of the words of an orthogonal array of
+strength 3 and index 1 on `q + 1` columns, `q ≥ 2`, are the circles of a Laguerre plane of order
+`q` with parallelism "same column" ((L2) is `card_touch_at_through` of `Tangent.lean`), and the
+graph of an arc in the sense of `IsArc` is a `(q + 1)`-arc. This shows that the axiomatic
+definition is not vacuous; it is not part of the claim set.
 
 ## Structure of the proof
 
@@ -63,6 +109,11 @@ exactly one further point of `K` (tangents), `k(E)` the number of common points 
 | 4 | `Moments` | binomial moment identity; steps 1, 2, 4 | §3 | 240 |
 | 4 | `Arith` | steps 3 and 5 for an abstract finite family; `4 C(q,3) ≤ C(q,2)(q − 1)` ⇒ `q ≤ 5` | §3 | 120 |
 | 4 | `SatzK`, `Solution` | assembly | | 110 |
+| 5 | `Defs` | axiomatic Laguerre planes (L1)–(L4), order, `k`-arcs | | 50 |
+| 5 | `Axiomatic` | translation axiomatic plane with arc ⇒ orthogonal array with arc; `no_arc_laguerrePlane` | | 180 |
+| 5 | `Mds` | code with `q ^ t` words and fewer than `t` agreements ⇒ `IsOA t`; `no_mds_code` | | 80 |
+| 5 | `ReedSolomon` | doubly extended Reed–Solomon codes over `ZMod 7`, by interpolation (check `q = 7`) | | 200 |
+| 5 | `FromOA`, `SanityAxiomatic` | converse translation orthogonal array ⇒ axiomatic plane; examples `q = 3`, `q = 7` | | 240 |
 
 **Deviation from the paper proof (shorter, same counts).** Steps 3 and 5 only need inequalities
 between the moments: `Σ t ≤ Σ k`, `Σ C(k,2) ≤ Σ C(t,2)`, `Σ C(t,3) ≤ Σ C(k,3)` and `Σ t k ≤ Σ k`.

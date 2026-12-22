@@ -4,19 +4,22 @@
 Checks, for the project folder (the parent of this script's folder):
 
 1. Every definition block of Challenge.lean (the paragraphs between `namespace LaguerreArcs` and
-   the docstring of the first theorem) occurs word for word in LaguerreArcs/Defs.lean, and
-   Defs.lean has no further `def`.
+   the docstring of the first theorem: `universe`, `def` and `structure` blocks) occurs word for
+   word in LaguerreArcs/Defs.lean, and Defs.lean declares nothing further (no other `def`,
+   `structure`, `abbrev`, `class`, `inductive`, `instance`, `theorem` or `lemma`).
 2. Every theorem of Solution.lean has the same statement text as in Challenge.lean; Solution.lean
    has exactly the theorems of Challenge.lean that are not pending, in the same order, and no
    `sorry`.
 3. comparator.json names exactly the theorems of Challenge.lean, in order; the pending theorems
    (tools/pending-theorems.json) are among them and are not in Solution.lean.
 4. Challenge.lean imports only Mathlib.
-5. The statements of Challenge.lean are the fixed texts of CHALLENGE (Satz K and its two
-   corollaries), so a change of a statement needs a change of this script as well.
+5. The statements of Challenge.lean are the fixed texts of CHALLENGE (Satz K, its two
+   corollaries, Satz K for axiomatic Laguerre planes and the MDS-code form), so a change of a
+   statement needs a change of this script as well.
 6. Additional.lean has exactly the theorems of ADDITIONAL, in order, with the fixed statements
-   below (the sanity check for q = 3); none of them is in Challenge.lean or comparator.json, and
-   Additional.lean imports neither Challenge nor Solution.
+   below (the sanity checks for q = 3 and q = 7 and for the axiomatic definition); none of them is
+   in Challenge.lean or comparator.json, and Additional.lean imports neither Challenge nor
+   Solution.
 
 --self-test runs the same checks on altered copies held in memory and fails unless every
 alteration is detected (negative control). Exit code 0 only if every check passes.
@@ -29,9 +32,21 @@ from pathlib import Path
 NS = "LaguerreArcs"
 SUM4 = "(Finset.univ.filter fun w : Fin 4 → Fin 3 => ∑ j, w j = 0)"
 SUM5 = "(Finset.univ.filter fun w : Fin 5 → Fin 3 => ∑ j, w j = 0)"
+RS3 = ("((Finset.univ : Finset (Fin 3 → ZMod 7)).image fun c (j : Fin 8) =>\n"
+       "    (ZMod.finEquiv 7).symm\n"
+       "      (if j = 7 then c 2 else c 0 + c 1 * ((j : ℕ) : ZMod 7) + c 2 * ((j : ℕ) : ZMod 7) ^ 2))")
+RS4 = ("((Finset.univ : Finset (Fin 4 → ZMod 7)).image fun c (j : Fin 8) =>\n"
+       "    (ZMod.finEquiv 7).symm\n"
+       "      (if j = 7 then c 3 else c 0 + c 1 * ((j : ℕ) : ZMod 7) + c 2 * ((j : ℕ) : ZMod 7) ^ 2 +\n"
+       "        c 3 * ((j : ℕ) : ZMod 7) ^ 3))")
 ADDITIONAL = {
     "sanity_three": f"  IsOA 3 {SUM4} ∧\n    IsArc {SUM4} ![1, 0, 0, 0]",
     "sanity_oa_four_three": f"  IsOA 4 {SUM5}",
+    "sanity_seven_laguerre": f"  IsOA 3 {RS3}",
+    "sanity_seven_oa_four": f"  IsOA 4 {RS4}",
+    "sanity_three_laguerrePlane":
+        "  ∃ L : LaguerrePlane (Fin 4 × Fin 3), L.IsFiniteOfOrder 3 ∧ ∃ A, L.IsArc 4 A",
+    "sanity_seven_laguerrePlane": "  ∃ L : LaguerrePlane (Fin 8 × Fin 7), L.IsFiniteOfOrder 7",
 }
 CHALLENGE = {
     "no_arc": "  ∀ (q : ℕ), Odd q → ∀ (L : Finset (Fin (q + 1) → Fin q)), IsOA 3 L →\n"
@@ -39,7 +54,15 @@ CHALLENGE = {
     "no_oa_four": "  ∀ (q : ℕ), Odd q → 7 ≤ q → ∀ C : Finset (Fin (q + 2) → Fin q), ¬ IsOA 4 C",
     "oa_length_le": "  ∀ (q t n : ℕ), Odd q → 7 ≤ q → 4 ≤ t → ∀ C : Finset (Fin n → Fin q), IsOA t C →\n"
                     "    n ≤ q + t - 3",
+    "no_arc_laguerrePlane":
+        "  ∀ (Point : Type u) (L : LaguerrePlane Point) (q : ℕ), L.IsFiniteOfOrder q → Odd q →\n"
+        "    ∀ A : Set Point, L.IsArc (q + 1) A → q ≤ 5",
+    "no_mds_code":
+        "  ∀ (q : ℕ), Odd q → 7 ≤ q → ¬ ∃ C : Finset (Fin (q + 2) → Fin q), C.card = q ^ 4 ∧\n"
+        "    ∀ u ∈ C, ∀ v ∈ C, u ≠ v → q - 1 ≤ hammingDist u v",
 }
+DECL_RE = (r"^(?:noncomputable\s+)?(?:def|abbrev|structure|class|inductive|instance|theorem|lemma)"
+           r"\s+(\S+)")
 FILES = ["Challenge.lean", "Solution.lean", "Additional.lean", "LaguerreArcs/Defs.lean",
          "comparator.json", "tools/pending-theorems.json"]
 
@@ -75,8 +98,8 @@ def check(files):
         if block not in defs:
             errors.append("Challenge.lean: definition block not word for word in Defs.lean: "
                           f"{block.splitlines()[-1][:70]!r}")
-    cdefs = re.findall(r"^def (\S+)", "\n".join(blocks), re.M)
-    ddefs = re.findall(r"^def (\S+)", defs, re.M)
+    cdefs = re.findall(DECL_RE, "\n".join(blocks), re.M)
+    ddefs = re.findall(DECL_RE, defs, re.M)
     if cdefs != ddefs:
         errors.append(f"Defs.lean: definitions {ddefs} differ from Challenge.lean: {cdefs}")
     pending = json.loads(files["tools/pending-theorems.json"])["pending"]
@@ -136,6 +159,31 @@ def self_test(files):
         ("Solution.lean", "theorem oa_length_le :", "theorem oa_length_le' :"),
         ("Additional.lean", "![1, 0, 0, 0]", "![1, 1, 0, 0]"),
         ("Additional.lean", "IsOA 4 (Finset.univ.filter fun w : Fin 5", "IsOA 3 (Finset.univ.filter fun w : Fin 5"),
+        # Satz K for axiomatic Laguerre planes and the MDS form
+        ("Challenge.lean", "L.IsArc (q + 1) A → q ≤ 5", "L.IsArc (q + 2) A → q ≤ 5"),
+        ("Challenge.lean", "L.IsFiniteOfOrder q → Odd q →", "L.IsFiniteOfOrder q → q ≠ 0 →"),
+        ("Challenge.lean", "C.card = q ^ 4 ∧", "C.card = q ^ 3 ∧"),
+        ("Challenge.lean", "q - 1 ≤ hammingDist u v", "q - 2 ≤ hammingDist u v"),
+        ("Challenge.lean", "(L.generator p).encard = q", "(L.generator p).encard = q + 1"),
+        ("Challenge.lean", "universe u\n", "universe u v\n"),
+        ("LaguerreArcs/Defs.lean", "∃! c, c ∈ circles ∧ p₁ ∈ c ∧ p₂ ∈ c ∧ p₃ ∈ c",
+         "∃ c, c ∈ circles ∧ p₁ ∈ c ∧ p₂ ∈ c ∧ p₃ ∈ c"),
+        ("LaguerreArcs/Defs.lean", "r ∈ d ∧ c ∩ d = {p}", "r ∈ d ∧ c ∩ d ⊆ {p}"),
+        ("LaguerreArcs/Defs.lean", "∃! r, Par p r ∧ r ∈ c", "∃ r, Par p r ∧ r ∈ c"),
+        ("LaguerreArcs/Defs.lean", "3 ≤ c.encard ∧ ∃ p, p ∉ c", "2 ≤ c.encard ∧ ∃ p, p ∉ c"),
+        ("LaguerreArcs/Defs.lean", "(c ∩ A).encard ≤ 3", "(c ∩ A).encard ≤ 4"),
+        ("LaguerreArcs/Defs.lean", "A.Pairwise (fun p r => ¬ L.Par p r)", "A.Pairwise (fun p r => p ≠ r)"),
+        ("LaguerreArcs/Defs.lean", "end LaguerreArcs",
+         "structure Extra where\n  x : ℕ\n\nend LaguerreArcs"),
+        ("comparator.json", '"LaguerreArcs.no_mds_code"', '"LaguerreArcs.no_mds_codes"'),
+        ("Solution.lean", "  no_mds_code_proof\n", "  sorry\n"),
+        ("Solution.lean", "C.card = q ^ 4 ∧", "C.card = q ^ 5 ∧"),
+        ("Additional.lean", "IsOA 4 ((Finset.univ : Finset (Fin 4 → ZMod 7))",
+         "IsOA 3 ((Finset.univ : Finset (Fin 4 → ZMod 7))"),
+        ("Additional.lean", "c 3 * ((j : ℕ) : ZMod 7) ^ 3", "c 3 * ((j : ℕ) : ZMod 7) ^ 4"),
+        ("Additional.lean", "L.IsFiniteOfOrder 3 ∧ ∃ A, L.IsArc 4 A",
+         "L.IsFiniteOfOrder 3 ∧ ∃ A, L.IsArc 3 A"),
+        ("Additional.lean", "L.IsFiniteOfOrder 7 :=", "L.IsFiniteOfOrder 8 :="),
     ]
     if "theorem no_arc :" in files["Solution.lean"]:
         alterations.append(("Solution.lean", "IsArc L K → q ≤ 5", "IsArc L K → q ≤ 6"))

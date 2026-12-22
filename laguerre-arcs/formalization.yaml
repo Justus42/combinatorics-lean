@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-# Registry entry candidate of the project laguerre-arcs: the three theorems of Challenge.lean
+# Registry entry candidate of the project laguerre-arcs: the five theorems of Challenge.lean
 # (comparator.json). The entry bush-excess of this repository is registered; this project is
 # submitted separately with project_path laguerre-arcs.
 version: "v0.4"
@@ -62,7 +62,7 @@ sources:
     location: >-
       Research notes docs/fernziel/T4_X_EBENE_FABLE.md (in German), sections 1-4, in the public
       GitHub repository Justus42/covering-arrays-theory at commit
-      2e387f921ff70ad1bee1a3fdb981a25dbfab4e70 (SHA-256 of the file
+      842d66b1f2885d0a18330e953951031510f43cbf (SHA-256 of the file
       dcde1e2b6d767698a00f42786e381f0cf27fa908e23d10934ff5258767ef8b33), with the read-through
       docs/fernziel/T4_GEGENLESE_SATZ_K_DOT.md at the same commit (SHA-256
       539ae54b58851d2cb92558c883d7026ad8420e7797b51a5d89dc10974854b1aa), which writes out every
@@ -156,15 +156,23 @@ sources:
 
 status:
   scope: >-
-    Complete: Satz K (no_arc) and both corollaries (no_oa_four, oa_length_le) are proved; the
-    sanity check q = 3 (Additional.lean) shows that the hypotheses of no_arc are satisfiable and
-    that the non-existence statement of no_oa_four becomes false for q = 3, i.e. without its
-    lower bound on q. Not formalized: the case q = 5 of the corollaries (known,
-    see sources), the equivalence of orthogonal arrays of index one with MDS codes (standard), the
-    standard equivalence between finite Laguerre planes of order q in the axiomatic sense and
-    orthogonal arrays of strength 3 and index one on q + 1 columns over q symbols (label the q
-    points of each generator by Fin q; the touching axiom follows by counting, since the derived
-    structure at a point is an affine plane of order q), and the remarks on the literature.
+    Complete: Satz K (no_arc) and both corollaries (no_oa_four, oa_length_le) are proved, Satz K
+    also for finite Laguerre planes in the standard axiomatic sense (no_arc_laguerrePlane, axioms
+    (L1)-(L4) of Benz and Steinke, by translation into the orthogonal-array form), and no_oa_four
+    also in the MDS-code form (no_mds_code: no (q + 2, q^4, q - 1)_q code for odd q >= 7, with
+    Mathlib's hammingDist, by the direction MDS code => orthogonal array of index one). The
+    sanity check q = 3 (Additional.lean) shows that the hypotheses of no_arc and of
+    no_arc_laguerrePlane are satisfiable and that the non-existence statement of no_oa_four becomes
+    false for q = 3, i.e. without its lower bound on q; the plausibility check q = 7 gives a
+    Laguerre plane of order 7 and an orthogonal array of strength 4 and index one with q + 1 = 8
+    columns (doubly extended Reed-Solomon codes over ZMod 7, by interpolation). Both directions of
+    the translation between finite Laguerre planes in the axiomatic sense and orthogonal arrays of
+    strength 3 and index one are formalized: axiomatic plane with arc => orthogonal array with arc
+    in the proof of no_arc_laguerrePlane, orthogonal array => axiomatic plane of order q in
+    Additional.lean. Not formalized: the case q = 5 of the corollaries (known, see sources), the
+    count that a finite Laguerre plane of order q has q + 1 generators (not needed: the
+    translation uses only the q + 1 generators through the points of the arc), the converse
+    direction orthogonal array => MDS code (not needed), and the remarks on the literature.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -182,6 +190,18 @@ status:
       comparator_config: "comparator.json"
       literature_dependencies: []
     - declaration: "LaguerreArcs.oa_length_le"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "LaguerreArcs.no_arc_laguerrePlane"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "LaguerreArcs.no_mds_code"
       file: "Solution.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -220,11 +240,19 @@ automation:
 
 fidelity:
   divergences: >-
-    Laguerre planes are given as orthogonal arrays of strength 3 and index one (Finsets of words, so no
-    repeated circles); the alphabet is Fin q. The arc is a word K, i.e. a transversal of the
-    generators, with at most three agreements with every circle. Orthogonal arrays of strength t
-    quantify over sets of exactly t columns. The MDS-code form of the corollaries is not stated;
-    no_oa_four and oa_length_le are stated for orthogonal arrays. The case q = 5 of the
+    In no_arc, Laguerre planes are given as orthogonal arrays of strength 3 and index one (Finsets
+    of words, so no repeated circles); the alphabet is Fin q. The arc is a word K, i.e. a
+    transversal of the generators, with at most three agreements with every circle. In
+    no_arc_laguerrePlane, Laguerre planes are given in the standard axiomatic form (points of an
+    arbitrary type, circles as sets of points, parallelism as an equivalence relation, axioms
+    (L1)-(L4) of Benz and Steinke); finite of order q means finitely many generators with q points
+    each, and a (q + 1)-arc is a set of q + 1 pairwise non-parallel points with at most three on
+    every circle. The proof uses only (L1), (L3), parallelism being an equivalence relation and the
+    generator size q; (L2), (L4) and the finiteness of the set of generators are kept in the
+    definition for fidelity to the standard definition. Orthogonal arrays of strength t quantify
+    over sets of exactly t columns. The MDS-code form is stated for no_oa_four (no_mds_code: codes
+    as Finsets of words over Fin q, minimum distance with Mathlib's hammingDist, linearity not
+    assumed); oa_length_le is stated for orthogonal arrays only. The case q = 5 of the
     corollaries is not part of the project; they are stated for odd q >= 7. The proof follows the
     read-through but needs only inequalities between the moments of steps 1, 2 and 4; V(c) is
     replaced by the bound "at most one" (from F3), so the Qvist property is not used (see
@@ -237,7 +265,7 @@ review:
   notes: >-
     No human mathematical review. Separate checks, each with its own scope, recorded in the
     repository Justus42/covering-arrays-theory at commit
-    2e387f921ff70ad1bee1a3fdb981a25dbfab4e70 (in German unless noted).
+    842d66b1f2885d0a18330e953951031510f43cbf (in German unless noted).
     (1) Kernel check: every proof builds in GitHub Actions from a fresh checkout with Lean 4.35.0
     and Mathlib v4.35.0, with only the axioms propext, Classical.choice and Quot.sound and no
     sorry outside the statement file; tools/compare_statements.py fixes the statements and
@@ -255,6 +283,13 @@ review:
     the unrestricted odd-order statement; Sonnino, "k-archi nei piani di Benz" (Note di
     Matematica 15, 1995), cited by Bisi-Rinaldi for the Miquelian case, was not read in full. It
     is not a priority claim checked by a human expert.
+    SHA-256 of the files named, at that commit: T4_GEGENLESE_SATZ_K_DOT.md
+    539ae54b58851d2cb92558c883d7026ad8420e7797b51a5d89dc10974854b1aa,
+    T4_SATZ_K_FALSIFIKATION_OPUS.md
+    abea57f4e132651ca30eee09aff47a40ca2880ceb21ac8dab936c3ea6b5c30d6,
+    SATZ_K_PRIORITAET_DOT.md ed5dfea38b4fad2c0ab53a20d04c894fe3108834654ecea0ca96a3c17eefef16,
+    GDR_LITERATURWACHE_SATZ_K.pdf
+    c8748ef810a03ea36a6232c2ff506730841f12494b099b1f77590cc8a8ab3c81.
 
 alignment:
   namespace: "LaguerreArcs"
@@ -268,11 +303,27 @@ alignment:
       lean: "LaguerreArcs.no_oa_four"
       module: "Challenge"
       status: "complete"
-      note: "Proved from Satz K (no_oa_four_of_no_arc); stated for orthogonal arrays, not MDS codes."
+      note: "Proved from Satz K (no_oa_four_of_no_arc); the MDS-code form is no_mds_code."
     - source: "T4_X_EBENE_FABLE.md, section 4, Folgerung 3 (odd q >= 7), with K3 of the read-through"
       lean: "LaguerreArcs.oa_length_le"
       module: "Challenge"
       status: "complete"
       note: "Proved from Satz K (oa_length_le_of_no_arc)."
+    - source: "T4_X_EBENE_FABLE.md, section 3: Satz K, for Laguerre planes in the axiomatic sense"
+      lean: "LaguerreArcs.no_arc_laguerrePlane"
+      module: "Challenge"
+      status: "complete"
+      note: >-
+        Proved from no_arc (LaguerreArcs/Axiomatic.lean): number the q + 1 generators through the
+        points of the arc and the q points on each of them by Fin q; the words of the circles form
+        an orthogonal array of strength 3 and index one, and the arc gives a word with at most
+        three agreements with every circle.
+    - source: "T4_X_EBENE_FABLE.md, section 4, Folgerung 2 (odd q >= 7), MDS-code form"
+      lean: "LaguerreArcs.no_mds_code"
+      module: "Challenge"
+      status: "complete"
+      note: >-
+        Proved from no_oa_four (LaguerreArcs/Mds.lean): a code of length q + 2 with q^4 words and
+        minimum distance at least q - 1 is an orthogonal array of strength 4 and index one.
 
 acknowledgements: "Lean 4 and Mathlib."
