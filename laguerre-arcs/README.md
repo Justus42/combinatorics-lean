@@ -146,13 +146,21 @@ No `sorry` outside `Challenge.lean` (the statements), no `native_decide`.
 * **New** (to our knowledge): the field-free statement for every odd order, which covers
   non-Miquelian Laguerre planes and non-linear codes without any classification; the first open
   case was `q = 11`.
+* **Older terminology.** In the language of Heise and Karzel (1972) an index-one orthogonal array
+  of strength 4 with `q + 2` columns is a Laguerre 2-structure of order `q`; `no_oa_four` excludes
+  them for odd `q ≥ 7`. Heise (1978) excluded strength 3 with `q + 2` columns (and strength 4 with
+  `q + 3`) for odd `q`, field-free; `q = 5` at strength 4 was excluded by Maneri and Silverman
+  (1966). Sonnino (1995) treats Laguerre planes on a quadratic cone (the classical case).
 * **Searches** (documented, non-exhaustive, by AI systems; in `Justus42/covering-arrays-theory`):
   `docs/fernziel/SATZ_K_PRIORITAET_DOT.md` (original texts of Bush, Kounias–Petros, Bisi–Rinaldi,
   Steinke, Alderson–Bruen–Silverman, Kokkala–Krotov–Östergård and Ball checked; a corollary in the
   author's version of Alderson 2005 that seems to state `n ≤ q + k − 3` without assuming `q` even
-  is, by its proof and by Alderson–Bruen–Silverman 2007, a statement for even `q` only) and
-  `docs/fernziel/GDR_LITERATURWACHE_SATZ_K.pdf`. Not read in full: Sonnino, "k-archi nei piani di
-  Benz" (1995), cited by Bisi–Rinaldi for the Miquelian case.
+  is, by its proof and by Alderson–Bruen–Silverman 2007, a statement for even `q` only),
+  `docs/fernziel/SATZ_K_PRIORITAET_NACHSUCHE_DOT.md` (older terminology; original texts of Heise
+  1978, Heise–Karzel 1972, Heise–Seybold 1975, Silverman 1960, Maneri–Silverman 1966/1971,
+  Bruen–Silverman 1983 and Sonnino 1995 checked) and `docs/fernziel/GDR_LITERATURWACHE_SATZ_K.pdf`.
+  Not read in full: Heise 1979 (ISNM 46), Heise 1978/79 (Modena), Halder–Heise 1975 and Willems
+  1983 / Willems–Thas 1983.
 
 ## Building
 
