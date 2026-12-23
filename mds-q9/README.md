@@ -159,3 +159,7 @@ shard belong into the base, as K4 and the radius modules today: `Chain.Step` imp
 which imports all of K4 and, via `Radius.Main`, all radius modules). With an old `build.txt` it
 prints the summed module time per group; one job (4 cores) builds about four module-minutes per
 minute.
+
+Stage 5, part 1 added nine shards: `k72-a`, `k72-b`, `k72-c` and `k73-a`, `k73-b`, `k73-c` (K7.2 and
+K7.3 by species, as K6; `k73-b` is the species `n08k4-02` with the union over 104 976 candidates) and
+`k7n-0`, `k7n-1`, `k7n-2` (the count step of `t = 7`, one shard per class).
