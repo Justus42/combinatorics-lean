@@ -7,46 +7,48 @@ version: "v0.4"
 project:
   name: "No (q+1)-arcs in Laguerre planes of odd order q >= 7, and no index-one orthogonal array of strength 4 with q + 2 columns for odd q >= 7"
   description: >-
-    An orthogonal array of index one and strength t with n >= t columns over q symbols is a set of
-    q^t words of length n in which every assignment of values to any t columns occurs exactly once;
-    equivalently a (possibly non-linear) MDS code of length n, size q^t and minimum distance
-    n - t + 1. Bush (1952) showed n <= q + t - 2 for odd q > t >= 3 (no linearity assumed). For
-    linear codes the MDS conjecture (n <= q + 1 for 2 <= t <= q - 1 and odd q) is classical in
-    small dimension and was proved by Ball (2012) for prime q; for non-linear codes it is open in
-    general. For strength t = 4 and odd q, the case n = q + 2 was ruled out for q = 5 by Maneri
-    and Silverman (1966) and by Kounias and Petros (1975), and for q in {5, 7} by Kokkala, Krotov
-    and Östergård (2015), using computer classification. Heise (1978) excluded the length q + 3
-    at strength 4 (and q + 2 at strength 3) for odd q, not the length q + 2 at strength 4; in the
-    language of Heise and Karzel (1972) the corollary excludes Laguerre 2-structures of odd order
-    at least seven. In Laguerre-plane language, Bisi and Rinaldi (2000) showed that a Miquelian
-    Laguerre plane of odd order q >= 5 has no (q + 1)-arc (Sonnino 1995 for Laguerre planes on a
-    quadratic cone); since every Laguerre plane of order 9 is Miquelian (Steinke 1992), this also
-    covers q = 9. The proof here assumes neither linearity nor the Miquelian property and uses no
-    classification. Our documented, non-exhaustive search found no earlier proof of the
-    unrestricted odd-order statement. We make no priority claim.
-    This project proves in Lean 4 with Mathlib, for every odd q, without any field, linearity,
-    Desargues or Miquel assumption and without computation on concrete objects:
+    We prove in Lean 4 with Mathlib, for every odd q, without any field, linearity, Desargues or
+    Miquel assumption and without computation on concrete objects:
     (Theorem K, German "Satz K") a finite Laguerre plane of odd order q that has a (q + 1)-arc
     (q + 1 pairwise non-parallel points, at most three on every circle) has q <= 5, both for
     Laguerre planes given by the standard axioms (L1)-(L4) (no_arc_laguerrePlane) and for their
-    description as orthogonal arrays of strength 3 on q + 1 columns over q symbols (no_arc);
+    description as orthogonal arrays of strength 3 and index one on q + 1 columns over q symbols
+    (no_arc);
     (no_oa_four, no_mds_code) for odd q >= 7 there is no index-one orthogonal array of strength 4
     with q + 2 columns over q symbols, and no code of length q + 2 over q symbols with q^4 words
     and minimum Hamming distance at least q - 1, i.e. no unrestricted (not necessarily linear)
-    (q + 2, q^4, q - 1)_q code (q need not be a prime power): the length bound n <= q + 1 of the
-    MDS conjecture holds for such codes (with the known case q = 5, for all odd q >= 5);
+    (q + 2, q^4, q - 1)_q code; q need not be a prime power;
     (oa_length_le) for odd q >= 7 and t >= 4 an index-one orthogonal array of strength t over q
-    symbols has at most q + t - 3 columns; in the range 4 <= t < q this is one less than Bush's
-    bound (Kounias and Petros 1975, Corollary 1, obtained n <= q + t - 3 for even q not divisible
-    by 36 and 4 <= t <= q).
-    Fixing one point P of the putative arc, the proof compares, for every circle E not through P,
-    the number of arc points on E with the number of tangents of the arc at P that touch E: a
-    parity rule couples the two counts, index-one counting gives inequalities between their
-    binomial moments and a bound on the mixed moment, and these force q <= 5. The results concern
-    the MDS conjecture for non-linear codes and arcs in finite Laguerre planes and are intended
-    for researchers in coding theory, finite geometry and combinatorial design theory. The
-    mathematics, the Lean proofs and the text were produced by AI systems under the author's
-    direction; no human expert has checked the informal proofs.
+    symbols has at most q + t - 3 columns.
+    Background. An index-one orthogonal array of strength t with n >= t columns over q symbols is
+    a set of q^t words of length n in which every assignment of values to any t columns occurs
+    exactly once; equivalently, a (possibly non-linear) MDS code of length n, size q^t and minimum
+    distance n - t + 1. The MDS conjecture predicts n <= q + 1 for 2 <= t <= q - 1 and odd q. For
+    linear codes it is known in small dimension and, by Ball (2012), for prime q; for non-linear
+    codes it is open in general. Bush (1952) showed n <= q + t - 2 for odd q > t >= 3, without
+    assuming linearity; oa_length_le improves this by one in the range 4 <= t < q, and no_oa_four
+    is the length bound n <= q + 1 of the MDS conjecture for codes with q^4 words (for all odd
+    q >= 5, together with the known case q = 5).
+    Known cases. For strength 4 and length q + 2, the case q = 5 was ruled out by Maneri and
+    Silverman (1966) and by Kounias and Petros (1975), and the cases q in {5, 7} by Kokkala,
+    Krotov and Östergård (2015), using computer classification. Heise (1978) excluded, for odd q,
+    strength 3 with q + 2 columns and hence strength 4 with q + 3 columns, but not strength 4 with
+    q + 2 columns; in the language of Heise and Karzel (1972), no_oa_four excludes Laguerre
+    2-structures of odd order at least seven. Bisi and Rinaldi (2000) showed that a Miquelian
+    Laguerre plane of odd order q >= 5 has no (q + 1)-arc (Sonnino 1995 for Laguerre planes on a
+    quadratic cone); since every Laguerre plane of order 9 is Miquelian (Steinke 1992), this also
+    covers q = 9. Kounias and Petros (1975, Corollary 1) obtained n <= q + t - 3 for even q not
+    divisible by 36 and 4 <= t <= q, a different range. The proof here assumes neither linearity
+    nor the Miquelian property and uses no classification. Our documented, non-exhaustive search
+    found no earlier proof of the unrestricted odd-order statement. We make no priority claim.
+    Proof idea. Fixing one point P of the putative arc, the proof compares, for every circle E not
+    through P, the number of arc points on E with the number of tangents of the arc at P that
+    touch E: a parity rule couples the two counts, index-one counting gives inequalities between
+    their binomial moments and a bound on the mixed moment, and these force q <= 5.
+    The results concern the MDS conjecture for non-linear codes and arcs in finite Laguerre planes
+    and are intended for researchers in coding theory, finite geometry and combinatorial design
+    theory. The mathematics, the Lean proofs and the text were produced by AI systems under the
+    author's direction; no human expert has checked the informal proofs.
   authors:
     - name: "Justus Jeserigk"
       orcid: "0000-0002-4796-075X"

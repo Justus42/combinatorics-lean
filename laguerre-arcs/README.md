@@ -139,8 +139,9 @@ No `sorry` outside `Challenge.lean` (the statements), no `native_decide`.
   `q ≥ 7` and `4 ≤ t < q`.
 * **Known cases.** Miquelian Laguerre planes of odd order `q ≥ 5` have no `(q + 1)`-arc (Bisi and
   Rinaldi 2000, Prop. 2, via conics and Segre's theorem). Laguerre planes of order 5, 7 and 9 are
-  classified and Miquelian (Steinke 1992 for order 9), so `q = 5, 7, 9` were known. For codes:
-  `q = 5` (Kounias and Petros 1975) and `q ∈ {5, 7}` (Kokkala, Krotov and Östergård 2015, computer
+  classified and Miquelian (Steinke 1992 for order 9; see the survey in Monzillo, Penttila and
+  Siciliano, Des. Codes Cryptogr. 92 (2024), §1.3), so `q = 5, 7, 9` were known. For codes:
+  `q = 5` (Maneri and Silverman 1966; Kounias and Petros 1975) and `q ∈ {5, 7}` (Kokkala, Krotov and Östergård 2015, computer
   classification). For odd prime powers `q ≥ 5`, the projective arc bound in PG(3, q) excludes
   linear `(q + 2, q⁴, q − 1)_q` codes (Segre 1955). Kounias and Petros (1975, Cor. 1) obtained
   `n ≤ q + t − 3` for even `q` not divisible by 36 and `4 ≤ t ≤ q`, a different range.
