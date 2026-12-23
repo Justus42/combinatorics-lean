@@ -17,6 +17,9 @@ names 56 codes of the right kind. `card36_q`: the 5 codes `rep3_6 q` have 729 wo
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Chain
 
 theorem pw5_00 : rep5W00.Pairwise fun a b => agr 7 a b + 6 ≤ 7 := by decide +kernel

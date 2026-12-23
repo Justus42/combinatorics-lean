@@ -28,6 +28,9 @@ in `S1_0 …`).
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Cert.K62.U1
 
 open MdsQ9.Chain

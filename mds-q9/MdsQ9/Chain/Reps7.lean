@@ -17,6 +17,9 @@ code is equivalent to one of them. `isCode_rep7` checks that they are such codes
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Chain
 
 /-- `n09k2-01` (data set `data/mds_q9`, `sha256_words = c9065770255afaaae512ee71624ce88fd99280f498a3d4609792d5dc34b7ba7b`). -/

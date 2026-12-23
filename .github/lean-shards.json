@@ -15,7 +15,16 @@
         {"name": "k6-c", "modules": ["MdsQ9.Cert.K6.[CUSE][345][0-9]*"]},
         {"name": "k62-a", "modules": ["MdsQ9.Cert.K62.[CUSE][012]*"]},
         {"name": "k62-b", "modules": ["MdsQ9.Cert.K62.[CUSE][34]*"]},
-        {"name": "k62-n", "modules": ["MdsQ9.Cert.K62.N*"]}
+        {"name": "k62-n", "modules": ["MdsQ9.Cert.K62.N*"]},
+        {"name": "k72-a", "modules": ["MdsQ9.Cert.K72.[CUSE]0*"]},
+        {"name": "k72-b", "modules": ["MdsQ9.Cert.K72.[CUSE][12]*"]},
+        {"name": "k72-c", "modules": ["MdsQ9.Cert.K72.[CUSE][345]*"]},
+        {"name": "k73-a", "modules": ["MdsQ9.Cert.K73.[CUSE][034]*"]},
+        {"name": "k73-b", "modules": ["MdsQ9.Cert.K73.[CUSE]1*"], "timeout": 120},
+        {"name": "k73-c", "modules": ["MdsQ9.Cert.K73.[CUSE][25]*"]},
+        {"name": "k7n-0", "modules": ["MdsQ9.Cert.K7N.N0*"]},
+        {"name": "k7n-1", "modules": ["MdsQ9.Cert.K7N.N1*"]},
+        {"name": "k7n-2", "modules": ["MdsQ9.Cert.K7N.N2*"]}
       ]
     }
   }

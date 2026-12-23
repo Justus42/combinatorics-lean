@@ -15,6 +15,9 @@ public import MdsQ9.Chain.Reps46
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Chain
 
 theorem asc46_0 : ascB (fun x => x) rep4_6W0 = true := by decide +kernel

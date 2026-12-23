@@ -14,6 +14,9 @@ Segments 0 … 20 of the search below `S3_0.root`. Checker: `ecTo`, `MdsQ9/Chain
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Cert.K62.S3_0
 
 open MdsQ9.Chain

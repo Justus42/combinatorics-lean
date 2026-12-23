@@ -27,7 +27,13 @@ Checks, for the project folder (the parent of this script's folder):
    and `rep3_6` from `rep3_6W0 … rep3_6W4`, the representatives `n07k2-01 … 56` and the codes
    `n08k3-01 … 05` of certs/k6a.json), and for step K6.2 (MdsQ9/Chain/Reps46.lean: `rep4_6`
    from `rep4_6W0 … rep4_6W2`, each the concatenation of its blocks, the codes `n09k4-01 … 03` of
-   certs/k6b.json, whose codes `n08k3` must be those of certs/k6a.json).
+   certs/k6b.json, whose codes `n08k3` must be those of certs/k6a.json). For step K7 (hypothesis
+   H7 with `Chain.rep3_5`, MdsQ9/Chain/Reps35.lean: `rep3_5` from the list literals
+   `rep3_5W0 … rep3_5W5`, the codes `n07k3-01 … 06` of certs/k7a.json), and the codes of the
+   conclusions `rep4_5` (MdsQ9/Chain/Reps45.lean, `n08k4-01 … 06` of certs/k7a.json and
+   certs/k7b.json) and `rep5_5` (MdsQ9/Chain/Reps55.lean, `n09k5-01 … 03` of certs/k7b.json and
+   certs/k7n.json): their blocks are packed numbers (`unpackL 32 k P`, `P` a hex literal or
+   `jn` of hex chunks of 2^14 bits, MdsQ9/Chain/Forced.lean), decoded here.
 7. The statements of the radius theorems (RADIUS) of Additional.lean name exactly the check
    matrices of CODES in tools/gen_radius.py (from which the tables and certificates are
    generated) and the radius m - 1.
@@ -40,6 +46,8 @@ import hashlib
 import json
 import re
 import sys
+
+sys.set_int_max_str_digits(0)  # the certificates of t = 7 hold numbers with > 4300 digits
 from pathlib import Path
 
 PLANAR_SHA = "a3e486f53793dc64b211919fcbfab81aee9a81d9288523142ffe499ef35161f6"
@@ -50,6 +58,8 @@ ADDITIONAL = ("Additional.lean", [
     "isCode_rep6", "equiv_t3_of_B6", "radius_t4_of_B6", "no_code_eleven_t5_of_B6",
     "isCode_rep5", "equiv_t3_6_of_B5", "equiv_t4_6_of_B5", "radius_t5_6_of_B5",
     "no_code_eleven_t6_of_B5",
+    "isCode_rep3_5", "equiv_t4_5_of_H7", "equiv_t5_5_of_H7", "radius_t6_5_of_H7",
+    "no_code_eleven_t7_of_H7",
 ])
 RADIUS = {"radius_n10k6": "n10k6-01", "radius_n10k5_01": "n10k5-01",
           "radius_n10k5_02": "n10k5-02", "radius_n10k4": "n10k4-01", "radius_n10k3": "n10k3-01"}
@@ -79,6 +89,20 @@ CHAIN.update({
                          "      ∀ u : Fin 10 → Fin 9, ∃ y ∈ Y, hammingDist u y ≤ 4",
     "no_code_eleven_t6_of_B5": f"  {B5} →\n    ∀ C : Finset (Fin 11 → Fin 9), ¬ IsCode C (9 ^ 6) 6",
 })
+H7 = "(∀ X : Finset (Fin 7 → Fin 9), IsCode X (9 ^ 3) 5 → ∃ p < 6, CodeEquiv X (Chain.rep3_5 p))"
+CHAIN.update({
+    "isCode_rep3_5": "  ∀ p < 6, IsCode (Chain.rep3_5 p) 729 5",
+    "equiv_t4_5_of_H7": f"  {H7} →\n    ∀ Y : Finset (Fin 8 → Fin 9), IsCode Y (9 ^ 4) 5 → "
+                        "∃ q < 6, CodeEquiv Y (Chain.rep4_5 q)",
+    "equiv_t5_5_of_H7": f"  {H7} →\n    ∀ Z : Finset (Fin 9 → Fin 9), IsCode Z (9 ^ 5) 5 → "
+                        "∃ r < 3, CodeEquiv Z (Chain.rep5_5 r)",
+    "radius_t6_5_of_H7": f"  {H7} →\n    ∀ Y : Finset (Fin 10 → Fin 9), IsCode Y (9 ^ 6) 5 →\n"
+                         "      ∀ u : Fin 10 → Fin 9, ∃ y ∈ Y, hammingDist u y ≤ 3",
+    "no_code_eleven_t7_of_H7": f"  {H7} →\n    ∀ C : Finset (Fin 11 → Fin 9), ¬ IsCode C (9 ^ 7) 5",
+})
+REP3_5_DEF = "def rep3_5 (r : ℕ) : Finset (Fin 7 → Fin 9) := ofList 7 (rep3_5L.getD r [])"
+REP4_5_DEF = "def rep4_5 (r : ℕ) : Finset (Fin 8 → Fin 9) := ofList 8 (rep4_5L.getD r [])"
+REP5_5_DEF = "def rep5_5 (r : ℕ) : Finset (Fin 9 → Fin 9) := ofList 9 (rep5_5L.getD r [])"
 REP5_DEF = "def rep5 (p : ℕ) : Finset (Fin 7 → Fin 9) := ofList 7 (rep5L.getD p [])"
 REP3_6_DEF = "def rep3_6 (q : ℕ) : Finset (Fin 8 → Fin 9) := ofList 8 (rep3_6L.getD q [])"
 REP4_6_DEF = "def rep4_6 (r : ℕ) : Finset (Fin 9 → Fin 9) := ofList 9 (rep4_6L.getD r [])"
@@ -88,7 +112,38 @@ REP7_DEF = "def rep7 (p : ℕ) : Finset (Fin 9 → Fin 9) := ofList 9 (rep7L.get
 FILES = ["Challenge.lean", "Solution.lean", "Additional.lean", "MdsQ9/Defs.lean",
          "comparator.json", "tools/pending-theorems.json", "tools/gen_radius.py",
          "MdsQ9/Chain/Reps7.lean", "certs/k4.json", "MdsQ9/Chain/Reps6.lean", "certs/k5.json",
-         "MdsQ9/Chain/Reps5.lean", "certs/k6a.json", "MdsQ9/Chain/Reps46.lean", "certs/k6b.json"]
+         "MdsQ9/Chain/Reps5.lean", "certs/k6a.json", "MdsQ9/Chain/Reps46.lean", "certs/k6b.json",
+         "MdsQ9/Chain/Reps35.lean", "MdsQ9/Chain/Reps45.lean", "MdsQ9/Chain/Reps55.lean",
+         "certs/k7a.json", "certs/k7b.json", "certs/k7n.json"]
+
+
+def packed_num(text):
+    """The value of a number literal of a packed list: a hex literal or `(jn [c0, c1, …])`."""
+    text = text.strip()
+    if re.fullmatch(r"0x[0-9a-f]+", text):
+        return int(text, 16)
+    m = re.fullmatch(r"\(jn \[(0x[0-9a-f]+(?:,\s*0x[0-9a-f]+)*)\]\)", text, re.S)
+    if m is None:
+        return None
+    return sum(int(c, 16) << (16384 * i) for i, c in enumerate(re.split(r",\s*", m.group(1))))
+
+
+def packed_words(text, name, nblocks):
+    """The words of `name`: the join of the blocks `name_0 … name_<nblocks-1>` (in this order,
+    with `++` and parentheses only), each `unpackL 32 k P`; None if the text is not of this form."""
+    m = re.search(rf"^def {name} : List ℕ :=\n  ([^\n]*)$", text, re.M)
+    if m is None or re.sub(r"[()]", "", m.group(1)).split(" ++ ") != [f"{name}_{b}" for b in range(nblocks)]:
+        return None
+    words = []
+    for b in range(nblocks):
+        mb = re.search(rf"^def {name}_{b} : List ℕ :=\n  unpackL 32 (\d+) (.*?)\n\n", text, re.M | re.S)
+        if mb is None:
+            return None
+        k, P = int(mb.group(1)), packed_num(mb.group(2))
+        if P is None or P >> (32 * k) != 0:
+            return None
+        words += [(P >> (32 * i)) & 0xFFFFFFFF for i in range(k)]
+    return words
 
 
 def radius_statement(H):
@@ -271,6 +326,36 @@ def check(files):
                 words += [int(x) for x in mb.group(1).replace("\n", " ").replace(",", " ").split()]
         if words != rep["words"] or rep["id"] != f"n09k4-{r + 1:02d}":
             errors.append(f"Reps46.lean: rep4_6W{r} differs from {rep['id']} of certs/k6b.json")
+    reps35 = files["MdsQ9/Chain/Reps35.lean"]
+    k7a, k7b, k7n = (json.loads(files[f"certs/{x}.json"]) for x in ("k7a", "k7b", "k7n"))
+    if REP3_5_DEF not in reps35:
+        errors.append("Reps35.lean: rep3_5 is not defined as fixed")
+    m = re.search(r"^def rep3_5L : List \(List ℕ\) := \[(.*?)\]$", reps35, re.M)
+    if m is None or m.group(1) != ", ".join(f"rep3_5W{q}" for q in range(6)):
+        errors.append("Reps35.lean: rep3_5L is not [rep3_5W0, …, rep3_5W5]")
+    if len(k7a["lo"]) != 6:
+        errors.append("certs/k7a.json: not 6 codes n07k3")
+    for q, rep in enumerate(k7a["lo"]):
+        m = re.search(rf"^def rep3_5W{q} : List ℕ := \[(.*?)\]$", reps35, re.M | re.S)
+        words = [int(x) for x in m.group(1).replace("\n", " ").replace(",", " ").split()] if m else None
+        if words != rep["words"] or rep["id"] != f"n07k3-{q + 1:02d}":
+            errors.append(f"Reps35.lean: rep3_5W{q} differs from {rep['id']} of certs/k7a.json")
+    for fname, name, n, codes, prefix, other in (
+            ("MdsQ9/Chain/Reps45.lean", "rep4_5", 8, k7a["hi"], "n08k4", k7b["lo"]),
+            ("MdsQ9/Chain/Reps55.lean", "rep5_5", 9, k7b["hi"], "n09k5", k7n["t5"])):
+        text = files[fname]
+        nr = len(codes)
+        if (REP4_5_DEF if name == "rep4_5" else REP5_5_DEF) not in text:
+            errors.append(f"{fname}: {name} is not defined as fixed")
+        m = re.search(rf"^def {name}L : List \(List ℕ\) := \[(.*?)\]$", text, re.M)
+        if m is None or m.group(1) != ", ".join(f"{name}W{r}" for r in range(nr)):
+            errors.append(f"{fname}: {name}L is not [{name}W0, …]")
+        if [c["words"] for c in codes] != [c["words"] for c in other]:
+            errors.append(f"certs: the codes {prefix} differ between the steps")
+        for r, rep in enumerate(codes):
+            nb = (len(rep["words"]) + 1023) // 1024
+            if packed_words(text, f"{name}W{r}", nb) != rep["words"] or rep["id"] != f"{prefix}-{r + 1:02d}":
+                errors.append(f"{fname}: {name}W{r} differs from {rep['id']}")
     return errors
 
 
@@ -328,6 +413,17 @@ def self_test(files):
         ("MdsQ9/Chain/Reps46.lean", "def rep4_6W10 : List ℕ := [\n    0,", "def rep4_6W10 : List ℕ := [\n    1,"),
         ("MdsQ9/Chain/Reps46.lean", "rep4_6W1, rep4_6W2]", "rep4_6W2, rep4_6W1]"),
         ("MdsQ9/Chain/Reps46.lean", " ++ rep4_6W26\n", "\n"),
+        ("Additional.lean", "∃ q < 6, CodeEquiv Y (Chain.rep4_5 q)", "∃ q < 5, CodeEquiv Y (Chain.rep4_5 q)"),
+        ("Additional.lean", "IsCode X (9 ^ 3) 5 → ∃ p < 6", "IsCode X (9 ^ 3) 5 → ∃ p < 5"),
+        ("Additional.lean", "hammingDist u y ≤ 3", "hammingDist u y ≤ 4"),
+        ("MdsQ9/Chain/Reps35.lean", "ofList 7 (rep3_5L.getD r [])", "ofList 7 (rep3_5L.getD 0 [])"),
+        ("MdsQ9/Chain/Reps35.lean", "def rep3_5W2 : List ℕ := [\n    0,", "def rep3_5W2 : List ℕ := [\n    1,"),
+        ("MdsQ9/Chain/Reps35.lean", "rep3_5W4, rep3_5W5]", "rep3_5W5, rep3_5W4]"),
+        ("MdsQ9/Chain/Reps45.lean", "ofList 8 (rep4_5L.getD r [])", "ofList 8 (rep4_5L.getD 0 [])"),
+        ("MdsQ9/Chain/Reps45.lean", " ++ rep4_5W5_6)", ")"),
+        ("MdsQ9/Chain/Reps55.lean", "def rep5_5W1_3 : List ℕ :=\n  unpackL 32 1024 (jn [0x",
+         "def rep5_5W1_3 : List ℕ :=\n  unpackL 32 1024 (jn [0x1"),
+        ("MdsQ9/Chain/Reps55.lean", "rep5_5W1, rep5_5W2]", "rep5_5W2, rep5_5W1]"),
     ]
     ok = True
     for fname, old, new in alterations:

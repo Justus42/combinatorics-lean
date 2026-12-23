@@ -17,6 +17,9 @@ All words of length 9 that agree with every word of `rep3W` in at most 3 coordin
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 set_option maxRecDepth 100000
 
 namespace MdsQ9.Cert.K5.C3

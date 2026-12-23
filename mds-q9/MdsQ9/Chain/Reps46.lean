@@ -17,6 +17,9 @@ code is equivalent to one of them.
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Chain
 
 /-- `n09k4-01` (data set `data/mds_q9`, `sha256_words = 656223dbcf401e3cb704e49aca8e49f5ee107c5983ec4fdef8c27bf1f7f872f0`), block 0. -/

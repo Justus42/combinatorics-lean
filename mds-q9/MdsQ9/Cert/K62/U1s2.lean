@@ -14,6 +14,9 @@ Segments 16 … 23 of the search below `U1.root`. Checker: `ecTo`, `MdsQ9/Chain/
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Cert.K62.U1
 
 open MdsQ9.Chain

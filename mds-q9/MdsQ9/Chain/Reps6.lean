@@ -20,6 +20,9 @@ under B6 that every `(9, 9³, 7)` code is equivalent to it. Do not edit.
 
 @[expose] public section
 
+/- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
+set_option Elab.async false
+
 namespace MdsQ9.Chain
 
 /-- `n08k2-01` (data set `data/mds_q9`, `sha256_words = ed6d04562d160a47960487724ceff07a63f8babe73fae20859d680e4a904cc4c`). -/
