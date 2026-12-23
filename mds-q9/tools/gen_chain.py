@@ -75,6 +75,12 @@ def dgt(e, j):
     return e // 9 ** j % 9
 
 
+# Generation (default) runs every simulated checker in full. `--check` (CI) skips the simulations
+# whose only result is an assertion (the node checks of the cover searches and the search of the
+# count step of t = 7): the output does not depend on them, and the Lean kernel checks the same.
+VERIFY = True
+
+
 def agr(a, b):
     return sum(dgt(a, j) == dgt(b, j) for j in range(9))
 
@@ -1326,7 +1332,7 @@ def ec_tree(ec, records, seg):
     literal states `X<k>`. Returns the root record, the segments (start, records, end refs) in
     the order of the search, the states and the set of leaf refs; asserts every step."""
     root = records[0]
-    assert ec.node(0, ec.full, root)
+    assert not VERIFY or ec.node(0, ec.full, root)
     pos = 1
     segs, states, leaves = [], [], set()
 
@@ -1340,7 +1346,7 @@ def ec_tree(ec, records, seg):
             S, A = x
             r = records[pos]
             pos += 1
-            assert ec.node(S, A, r)
+            assert not VERIFY or ec.node(S, A, r)
             ch = [ec.child(S, A, v) for v in r[1]]
             cur.append(r)
             if len(ch) == 1 and not is_leaf(ch[0]) and len(cur) < seg:
@@ -2413,7 +2419,12 @@ def sim_dfs16_2(R, L, n, s):
 
 def sim_dfs16_4(R, L, n, s):
     """`cand16_4`: split by the first four digits; the leaves of branch (v, w, x, y) are
-    Ls[v][w][9 x + y]."""
+    Ls[v][w][9 x + y]. Without `VERIFY` only the split of `L` (no search, nodes `None`)."""
+    if not VERIFY:
+        Ls = [[[[] for _ in range(81)] for _ in range(9)] for _ in range(9)]
+        for e in L:
+            Ls[dgt(e, 0)][dgt(e, 1)][9 * dgt(e, 2) + dgt(e, 3)].append(e)
+        return None, None, None, None, Ls
     N = len(R)
     rows = [[sum(1 << (4 * i) for i, a in enumerate(R) if dgt(a, j) == v) for v in range(9)] for j in range(n)]
     top = sum(8 << (4 * i) for i in range(N))
@@ -2766,13 +2777,19 @@ end {NS}.{U}
 them (`prefN_forced`, `MdsQ9/Chain/Forced.lean`, in `E{q}`).""",
                 f"{NS}.{U}") + cand_text + f"\nend {NS}.{U}\n"
         else:
-            okP_py = lambda P, R=R: pat_ok(P, n, k) and all(not all(dgt(a, j) == v for j, v in P) for a in R)
+            MR = fast_masks(R, n)
+            fullR = (1 << len(R)) - 1
+
+            def okP_py(P, MR=MR, fullR=fullR):  # `noHitM`: no word of R matches the pattern
+                m = fullR
+                for j, v in P:
+                    m &= MR[j][v]
+                return pat_ok(P, n, k) and m == 0
             ec = EC7(L, n, Tu, okP_py, set(sols))
             rootU, segsU, statesU, leavesU = ec_tree(ec, un["records"], seg_u)
             groups = seg_groups(segsU, per_mod)
             if local_u:
                 gofU, startU, homeU, sharedU, entriesU = local_tree(segsU, leavesU, groups)
-            MR = fast_masks(R, n)
             H = f"(patMask M {full_l})"
             out[f"{dirp}/{U}.lean"] = mod_head(
                 ["MdsQ9.Chain.LayersC", "MdsQ9.Chain.Forced", f"MdsQ9.Chain.{lo_ok}"] +
@@ -3235,6 +3252,8 @@ def no_async(rel, text):
 
 
 def main(argv):
+    global VERIFY
+    VERIFY = "--check" not in argv
     out = generate()
     out.update(generate5())
     out.update(generate6a())

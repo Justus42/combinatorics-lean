@@ -161,5 +161,6 @@ prints the summed module time per group; one job (4 cores) builds about four mod
 minute.
 
 Stage 5, part 1 added nine shards: `k72-a`, `k72-b`, `k72-c` and `k73-a`, `k73-b`, `k73-c` (K7.2 and
-K7.3 by species, as K6; `k73-b` is the species `n08k4-02` with the union over 104 976 candidates) and
+K7.3 by species, as K6; `k73-b` is the species `n08k4-02` with the union over 104 976 candidates,
+fresh 64 min, time limit 120 min) and
 `k7n-0`, `k7n-1`, `k7n-2` (the count step of `t = 7`, one shard per class).
