@@ -1,0 +1,29 @@
+# Toolchain and Mathlib cache for one project folder (as in the single-job workflow before).
+name: Lean setup
+description: Install elan, show versions, get the Mathlib cache
+inputs:
+  project:
+    description: Project folder
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Install elan (toolchain from lean-toolchain)
+      shell: bash
+      run: |
+        curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+        sh /tmp/elan-init.sh -y --default-toolchain none
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+    - name: Show versions
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: |
+        cat lean-toolchain
+        lean --version
+        lake --version
+
+    - name: Get Mathlib cache
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: lake exe cache get

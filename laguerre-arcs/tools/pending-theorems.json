@@ -1,0 +1,4 @@
+{
+  "note": "Theorems of comparator.json that are stated in Challenge.lean but not yet proved (no counterpart in Solution.lean, no #print axioms in Checks.lean). CI accepts their sorry in Challenge.lean only while they are listed here. The project must not be submitted while this list is non-empty. Empty: all theorems of comparator.json are proved (three since package 3, five since package 5).",
+  "pending": []
+}

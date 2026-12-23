@@ -1,33 +1,173 @@
-# Build and gates for every Lean project folder of this repository. Manual start only.
+# Build and gates for every Lean project folder of this repository. Runs on pushes to main, on pull
+# requests against main and on manual start (with the inputs below).
+#
+# Job graph. Every job starts from a fresh checkout; build files pass between the jobs of one run
+# as artifacts (retention 1 day). The Mathlib cache is fetched with `lake exe cache get` in every
+# building job, as before.
+#
+#   plan ─┬─ gates (per project; source rules and text gates, early failure)
+#         ├─ base  (per project with shards; modules that the shards import; always built fresh)
+#         │    └─ shard (matrix from .github/lean-shards.json; starts from base and from its
+#         │              own cache of an earlier run, lake rebuilds what changed)
+#         └──────────── final (per project; unpacks base and every shard, builds the closing
+#                              group, then `lake build --no-build` on the whole project must pass
+#                              without any rebuild; then every gate on the full state)
+#
+# Input `fresh`: ignore every shard cache and build everything from the sources. A green fresh run
+# is required before every Palomar submission (mds-q9/README.md, section "CI").
+#
+# Groups: scripts/lean-ci-plan.py. A new shard is one entry in .github/lean-shards.json
+# (mds-q9/README.md, section "CI").
 name: Lean build
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       negative_control:
         description: Add a file with an own axiom and a sorry; every gate must then fail
         type: boolean
         default: false
+      fresh:
+        description: Ignore every shard cache and build everything fresh (required before a Palomar submission)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    # explicit bash: -eo pipefail, so `lake build | tee` fails when the build fails
+    shell: bash
+
 jobs:
-  build:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      base: ${{ steps.plan.outputs.base }}
+      has_base: ${{ steps.plan.outputs.has_base }}
+      shard: ${{ steps.plan.outputs.shard }}
+      has_shard: ${{ steps.plan.outputs.has_shard }}
+      final: ${{ steps.plan.outputs.final }}
+    steps:
+      - name: Fresh checkout
+        uses: actions/checkout@v4
+
+      - name: Module groups (checks the shard list against the imports)
+        id: plan
+        run: |
+          python3 -I scripts/lean-ci-plan.py matrix
+          python3 -I scripts/lean-ci-plan.py summary
+
+  gates:
+    needs: plan
     strategy:
       fail-fast: false
-      matrix:
-        project: [bush-excess, mds-q9]
+      matrix: ${{ fromJSON(needs.plan.outputs.final) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Fresh checkout
+        uses: actions/checkout@v4
+
+      - name: Source rules for the whole repository (module header, line limits, no links)
+        run: python3 -I scripts/check-lean-sources.py .
+
+      - name: Text gates (early; the closing job repeats them on the full state)
+        uses: ./.github/actions/lean-text-gates
+        with:
+          project: ${{ matrix.project }}
+
+  base:
+    needs: plan
+    if: needs.plan.outputs.has_base == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.base) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    steps:
+      - name: Fresh checkout
+        uses: actions/checkout@v4
+
+      - name: Lean setup
+        uses: ./.github/actions/lean-setup
+        with:
+          project: ${{ matrix.project }}
+
+      - name: Base modules
+        uses: ./.github/actions/lean-part
+        with:
+          project: ${{ matrix.project }}
+          group: base
+          part: base
+
+  shard:
+    needs: [plan, base]
+    if: >-
+      ${{ !cancelled() && needs.plan.outputs.has_shard == 'true'
+      && (needs.base.result == 'success' || needs.base.result == 'skipped') }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.shard) }}
+    name: shard (${{ matrix.project }}, ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.timeout }}
+    steps:
+      - name: Fresh checkout
+        uses: actions/checkout@v4
+
+      - name: Lean setup
+        uses: ./.github/actions/lean-setup
+        with:
+          project: ${{ matrix.project }}
+
+      - name: Shard modules
+        uses: ./.github/actions/lean-part
+        with:
+          project: ${{ matrix.project }}
+          group: shard:${{ matrix.shard }}
+          part: ${{ matrix.shard }}
+          cache: 'true'
+          fresh: ${{ inputs.fresh && 'true' || 'false' }}
+
+  final:
+    needs: [plan, base, shard]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.final) }}
+    runs-on: ubuntu-latest
+    # measured: 5 min 18 s for mds-q9 with K6 (run 51094099315); text gates 2.5 min, setup 1.3 min
+    timeout-minutes: 30
     defaults:
       run:
-        # explicit bash: -eo pipefail, so `lake build | tee` fails when the build fails
         shell: bash
         working-directory: ${{ matrix.project }}
     steps:
       - name: Fresh checkout
         uses: actions/checkout@v4
+
+      - name: Partial builds of this project (each must have succeeded)
+        id: parts
+        working-directory: .
+        run: |
+          parts=$(python3 -I scripts/lean-ci-plan.py parts "${{ matrix.project }}" final)
+          echo "parts=${parts}" >> "$GITHUB_OUTPUT"
+          echo "partial builds: [${parts}]"
+          if [ -n "$parts" ]; then
+            for r in "${{ needs.base.result }}" "${{ needs.shard.result }}"; do
+              case "$r" in
+                success|skipped) ;;
+                *) echo "FAIL: a partial build did not succeed (base: ${{ needs.base.result }}, shard: ${{ needs.shard.result }})"; exit 1 ;;
+              esac
+            done
+          fi
 
       - name: Source rules for the whole repository (module header, line limits, no links)
         working-directory: .
@@ -56,76 +196,76 @@ jobs:
           sed -i 's/^defaultTargets = \[/defaultTargets = ["NegativeControl", /' lakefile.toml
           grep -n "NegativeControl" lakefile.toml
 
-      - name: Copied can-464 sources are unchanged (except the listed file)
-        run: |
-          if [ -f tools/can464-source.sha256 ]; then sha256sum -c tools/can464-source.sha256; fi
+      - name: Text gates on the full state
+        uses: ./.github/actions/lean-text-gates
+        with:
+          project: ${{ matrix.project }}
 
-      - name: Copied bush-excess sources are unchanged (mds-q9)
-        run: |
-          if [ -f tools/bush-excess-source.sha256 ]; then sha256sum -c tools/bush-excess-source.sha256; fi
+      - name: Lean setup
+        uses: ./.github/actions/lean-setup
+        with:
+          project: ${{ matrix.project }}
 
-      - name: Statements against the definitions file and the comparator config
+      - name: Download the partial builds of this run
+        if: steps.parts.outputs.parts != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lean-part.${{ matrix.project }}.*
+          path: ${{ runner.temp }}/parts
+
+      - name: Unpack the partial builds (exactly the planned ones, disjoint files)
+        if: steps.parts.outputs.parts != ''
         run: |
-          if [ -f tools/compare_statements.py ]; then
-            python3 -I tools/compare_statements.py
-            python3 -I tools/compare_statements.py --self-test
+          want=$(for p in ${{ steps.parts.outputs.parts }}; do echo "lean-part.${{ matrix.project }}.$p"; done | sort)
+          have=$(ls "$RUNNER_TEMP/parts" | sort)
+          if [ "$want" != "$have" ]; then
+            echo "FAIL: partial builds expected:"; echo "$want"; echo "found:"; echo "$have"; exit 1
           fi
+          for d in $have; do sha256sum "$RUNNER_TEMP/parts/$d/olean.tar.zst" "$RUNNER_TEMP/parts/$d/build.txt"; done
+          for d in $have; do tar --zstd -tf "$RUNNER_TEMP/parts/$d/olean.tar.zst"; done | sort | uniq -d > "$RUNNER_TEMP/dup.txt"
+          if [ -s "$RUNNER_TEMP/dup.txt" ]; then echo "FAIL: files in two partial builds:"; cat "$RUNNER_TEMP/dup.txt"; exit 1; fi
+          for d in $have; do
+            echo "$d: $(tar --zstd -tf "$RUNNER_TEMP/parts/$d/olean.tar.zst" | wc -l) files"
+            tar --zstd -xf "$RUNNER_TEMP/parts/$d/olean.tar.zst"
+          done
 
-      - name: Radius tables and certificates regenerate byte for byte (mds-q9)
+      - name: Build the closing group (everything not built by base or a shard)
         run: |
-          if [ -f tools/gen_radius.py ]; then
-            python3 -m venv /tmp/genvenv
-            /tmp/genvenv/bin/pip install --quiet --disable-pip-version-check numpy
-            /tmp/genvenv/bin/python -I tools/gen_radius.py --check
-          fi
+          targets=$(python3 -I ../scripts/lean-ci-plan.py targets "${{ matrix.project }}" final)
+          lake build $targets 2>&1 | tee closing.txt
 
-      - name: Chain certificates match MANIFEST and regenerate byte for byte (mds-q9)
-        run: |
-          if [ -f tools/gen_chain.py ]; then
-            python3 -I tools/import_certs.py --check
-            python3 -I tools/gen_chain.py --check
-          fi
+      - name: Rest built here (only modules of the closing group; partial builds accepted)
+        working-directory: .
+        run: python3 -I scripts/lean-ci-plan.py check-built "${{ matrix.project }}" final "${{ matrix.project }}/closing.txt"
 
-      - name: Forbid native_decide
-        run: |
-          if grep -rn --include='*.lean' 'native_decide' .; then
-            echo "native_decide is not allowed"; exit 1
-          fi
-
-      - name: Install elan (toolchain from lean-toolchain)
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
-          sh /tmp/elan-init.sh -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Show versions
-        run: |
-          cat lean-toolchain
-          lean --version
-          lake --version
-
-      - name: Get Mathlib cache
-        run: lake exe cache get
-
-      - name: Build
+      - name: Build (lake build --no-build, the whole project; fails if anything must be rebuilt)
         id: build
-        run: lake build 2>&1 | tee build.txt
+        run: lake build --no-build 2>&1 | tee build.txt
 
       - name: Full build log (SHA-256, gzip as base64 between markers)
         if: always()
         run: |
-          sha256sum build.txt
-          wc -l build.txt
-          echo "----- BEGIN build.txt.gz base64 -----"
-          gzip -9 -n -c build.txt | base64 -w 76
-          echo "----- END build.txt.gz base64 -----"
+          touch closing.txt build.txt
+          for f in closing.txt build.txt; do
+            sha256sum $f
+            wc -l $f
+            echo "----- BEGIN $f.gz base64 -----"
+            gzip -9 -n -c $f | base64 -w 76
+            echo "----- END $f.gz base64 -----"
+          done
 
       - name: Upload the full build log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-txt-${{ matrix.project }}
-          path: ${{ matrix.project }}/build.txt
+          path: |
+            ${{ matrix.project }}/build.txt
+            ${{ matrix.project }}/closing.txt
+
+      - name: Every message of the partial builds and the closing group is replayed in build.txt
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python3 -I ../scripts/lean-ci-plan.py check-replay build.txt closing.txt $(ls "$RUNNER_TEMP"/parts/*/build.txt 2>/dev/null)
 
       - name: Axiom gate (every axiom list in build.txt, count fixed by Checks.lean)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

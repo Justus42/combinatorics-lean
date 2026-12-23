@@ -1,0 +1,329 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Registry entry candidate of the project laguerre-arcs: the five theorems of Challenge.lean
+# (comparator.json). The entry bush-excess of this repository is registered; this project is
+# submitted separately with project_path laguerre-arcs.
+version: "v0.4"
+
+project:
+  name: "No (q+1)-arcs in Laguerre planes of odd order q >= 7, and no index-one orthogonal array of strength 4 with q + 2 columns for odd q >= 7"
+  description: >-
+    An orthogonal array of index one and strength t with n >= t columns over q symbols is a set of
+    q^t words of length n in which every assignment of values to any t columns occurs exactly once;
+    equivalently a (possibly non-linear) MDS code of length n, size q^t and minimum distance
+    n - t + 1. Bush (1952) showed n <= q + t - 2 for odd q > t >= 3 (no linearity assumed). For
+    linear codes the MDS conjecture (n <= q + 1 for 2 <= t <= q - 1 and odd q) is classical in
+    small dimension and was proved by Ball (2012) for prime q; for non-linear codes it is open in
+    general. For strength t = 4 and odd q, the case n = q + 2 was ruled out for q = 5 by Kounias
+    and Petros (1975) and for q in {5, 7} by Kokkala, Krotov and Östergård (2015), using computer
+    classification. In Laguerre-plane language, Bisi and Rinaldi (2000) showed that a Miquelian
+    Laguerre plane of odd order q >= 5 has no (q + 1)-arc; since every Laguerre plane of order 9
+    is Miquelian (Steinke 1992), this also covers q = 9. For odd q >= 11 the question was open for
+    non-Miquelian planes and non-linear codes. We do not assert priority: a documented,
+    non-exhaustive literature search found no earlier proof of the unrestricted
+    odd-order statement, and the proof here uses neither linearity nor the Miquelian hypothesis
+    nor a classification of Laguerre planes.
+    This project proves in Lean 4 with Mathlib, for every odd q, without any field, linearity,
+    Desargues or Miquel assumption and without computation on concrete objects:
+    (Theorem K, German "Satz K", no_arc) a Laguerre plane of odd order q, described as an
+    orthogonal array of strength 3 on q + 1 columns over q symbols, that has a (q + 1)-arc (a transversal of
+    the generators meeting every circle in at most three points) has q <= 5;
+    (no_oa_four) for odd q >= 7 there is no index-one orthogonal array of strength 4 with q + 2
+    columns over q symbols, i.e. no unrestricted (not necessarily linear) (q + 2, q^4, q - 1)_q
+    code over an alphabet of odd size q >= 7 (q need not be a prime power): the length bound
+    n <= q + 1 of the MDS conjecture holds for such codes with q^4 words (with the known case
+    q = 5, for all odd q >= 5);
+    (oa_length_le) for odd q >= 7 and t >= 4 an index-one orthogonal array of strength t over q
+    symbols has at most q + t - 3 columns; in the range 4 <= t < q this is one less than Bush's
+    bound (the same formula was known for even q not divisible by 36, Kounias and Petros 1975).
+    Fixing one point P of the putative arc, the proof compares, for every circle E not through P,
+    the number of arc points on E with the number of tangents of the arc at P that touch E: a
+    parity rule couples the two counts, index-one counting gives inequalities between their
+    binomial moments and a bound on the mixed moment, and these force q <= 5. The results concern the MDS conjecture for non-linear codes and arcs in
+    finite Laguerre planes and are intended for researchers in coding theory, finite geometry and
+    combinatorial design theory. The mathematics, the Lean proofs and the text were produced by AI
+    systems under the author's direction; no human expert has checked the informal proofs.
+  authors:
+    - name: "Justus Jeserigk"
+      orcid: "0000-0002-4796-075X"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Justus Jeserigk"
+
+classification:
+  arxiv: ["math.CO", "cs.IT"]
+  msc2020: ["51B15", "05B15", "94B65", "51E21"]
+
+sources:
+  - title: "t = 4: Was die Kopplung in der Zweiertreffer-Ebene erzwingt (Satz K)"
+    authors:
+      - "Justus Jeserigk"
+    type: other
+    relationship: formalizes
+    location: >-
+      Research notes docs/fernziel/T4_X_EBENE_FABLE.md (in German), sections 1-4, in the public
+      GitHub repository Justus42/covering-arrays-theory at commit
+      842d66b1f2885d0a18330e953951031510f43cbf (SHA-256 of the file
+      dcde1e2b6d767698a00f42786e381f0cf27fa908e23d10934ff5258767ef8b33), with the read-through
+      docs/fernziel/T4_GEGENLESE_SATZ_K_DOT.md at the same commit (SHA-256
+      539ae54b58851d2cb92558c883d7026ad8420e7797b51a5d89dc10974854b1aa), which writes out every
+      count used in the formalization.
+    note: >-
+      Unpublished, AI-produced research notes in a public repository, dated 22 December 2026 and
+      not peer reviewed; the result was first written down there and the Lean project formalizes
+      it, following the read-through with the simplification described in fidelity.
+    contributors:
+      - name: "Claude (Anthropic), session label Fable"
+        role: "found the proof and wrote the research notes"
+      - name: "ChatGPT (OpenAI), session label Dot"
+        role: "wrote the read-through that spells out every count"
+      - name: "Codex/ChatGPT (OpenAI), session label Astra"
+        role: "two-hit plane, rules (3) and (4) and the local model used in the notes"
+    author_endorsement: participated
+  - title: "Orthogonal arrays of index unity"
+    authors:
+      - "K. A. Bush"
+    type: paper
+    location: "Annals of Mathematical Statistics 23 (1952) 426-434"
+    relationship: background
+    note: "Bush's bound; oa_length_le improves it by one for odd q >= 7 and 4 <= t < q."
+    author_endorsement: not-contacted
+  - title: "Arcs in Laguerre planes"
+    authors:
+      - "C. Bisi"
+      - "G. Rinaldi"
+    type: paper
+    location: "Pure Mathematics and Applications 11 (2000) 23-32, Proposition 2"
+    relationship: background
+    note: >-
+      The Miquelian case: in a Miquelian Laguerre plane of odd order q >= 5 every arc has at most
+      q points. Proved with conics in a derived Desarguesian plane (Segre's theorem); no_arc
+      removes the Miquelian hypothesis. Not used in the proof.
+    author_endorsement: not-contacted
+  - title: "A remark on Benz planes of order 9"
+    authors:
+      - "G. F. Steinke"
+    type: paper
+    location: "Ars Combinatoria 34 (1992) 257-267, Theorem C"
+    relationship: background
+    note: >-
+      Every Laguerre plane of order 9 is Miquelian; with Bisi-Rinaldi this gives the case q = 9 of
+      no_arc and no_oa_four. Not used in the proof.
+    author_endorsement: not-contacted
+  - title: "Curve razionali normali e k-archi negli spazi finiti"
+    authors:
+      - "B. Segre"
+    type: paper
+    location: "Annali di Matematica Pura ed Applicata 39 (1955) 357-379"
+    relationship: background
+    note: >-
+      The linear case of dimension 4: for odd q a (q + 1)-arc in PG(3, q) is a twisted cubic and
+      arcs have at most q + 1 points, so linear (q + 2, q^4, q - 1)_q codes do not exist. Cited
+      from secondary literature, not inspected. Not used in the proof.
+    author_endorsement: not-contacted
+  - title: "Orthogonal arrays of strength three and four with index unity"
+    authors:
+      - "S. Kounias"
+      - "C. I. Petros"
+    type: paper
+    location: "Sankhya: The Indian Journal of Statistics, Series B 37 (1975) 228-240"
+    relationship: background
+    note: >-
+      Theorem 3.3: for q = 5 the maximum number of columns at strength 4 is six. Corollary 1:
+      n <= q + t - 3 for 4 <= t <= q and even q not divisible by 36, a different parameter range
+      from oa_length_le. Not used in the proof.
+    author_endorsement: not-contacted
+  - title: "On the classification of MDS codes"
+    authors:
+      - "J. I. Kokkala"
+      - "D. S. Krotov"
+      - "P. R. J. Östergård"
+    type: paper
+    location: "IEEE Transactions on Information Theory 61 (2015) 6485-6492; arXiv:1411.5822"
+    relationship: background
+    note: >-
+      Classification of MDS codes over small alphabets; for q in {5, 7} every MDS code with
+      k >= 3 and d >= 3 is equivalent to a linear code, which rules out the case n = q + 2,
+      t = 4 for these q. Not used in the proof.
+    author_endorsement: not-contacted
+  - title: "On sets of vectors of a finite vector space in which every subset of basis size is a basis"
+    authors:
+      - "S. Ball"
+    type: paper
+    location: "Journal of the European Mathematical Society 14 (2012) 733-748"
+    relationship: background
+    note: "The MDS conjecture for linear codes over prime fields. Not used in the proof."
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Complete: Satz K (no_arc) and both corollaries (no_oa_four, oa_length_le) are proved, Satz K
+    also for finite Laguerre planes in the standard axiomatic sense (no_arc_laguerrePlane, axioms
+    (L1)-(L4) of Benz and Steinke, by translation into the orthogonal-array form), and no_oa_four
+    also in the MDS-code form (no_mds_code: no (q + 2, q^4, q - 1)_q code for odd q >= 7, with
+    Mathlib's hammingDist, by the direction MDS code => orthogonal array of index one). The
+    sanity check q = 3 (Additional.lean) shows that the hypotheses of no_arc and of
+    no_arc_laguerrePlane are satisfiable and that the non-existence statement of no_oa_four becomes
+    false for q = 3, i.e. without its lower bound on q; the plausibility check q = 7 gives a
+    Laguerre plane of order 7 and an orthogonal array of strength 4 and index one with q + 1 = 8
+    columns (doubly extended Reed-Solomon codes over ZMod 7, by interpolation). Both directions of
+    the translation between finite Laguerre planes in the axiomatic sense and orthogonal arrays of
+    strength 3 and index one are formalized: axiomatic plane with arc => orthogonal array with arc
+    in the proof of no_arc_laguerrePlane, orthogonal array => axiomatic plane of order q in
+    Additional.lean. Not formalized: the case q = 5 of the corollaries (known, see sources), the
+    count that a finite Laguerre plane of order q has q + 1 generators (not needed: the
+    translation uses only the q + 1 generators through the points of the arc), the converse
+    direction orthogonal array => MDS code (not needed), and the remarks on the literature.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "LaguerreArcs.no_arc"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "LaguerreArcs.no_oa_four"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "LaguerreArcs.oa_length_le"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "LaguerreArcs.no_arc_laguerrePlane"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "LaguerreArcs.no_mds_code"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude (Anthropic)", "ChatGPT (OpenAI)", "Gemini (Google)"]
+      framework: "Claude Code (for the Lean work)"
+      tool_setup: >-
+        Credit by idea (RULES section 8 of Justus42/covering-arrays-theory; the labels are the
+        session labels used in the documents named): Satz K, Lemma P (parity coupling), the cross
+        rule and the counting proof in five steps: Claude (Fable session, T4_X_EBENE_FABLE.md);
+        the two-hit plane, the rules (3) and (4) for circles through the points of a generator and
+        the local model: Codex/ChatGPT (OpenAI, session label Astra); the proposal to couple two
+        fixed points, and the read-through of Satz K that recovers F1-F3 from index one and writes
+        out every count (T4_GEGENLESE_SATZ_K_DOT.md): ChatGPT (OpenAI, session label Dot); the
+        Lean formalization (statement in orthogonal-array form, the reductions of the corollaries,
+        the sanity check and the proof): Claude Code (Claude, Anthropic; Opus session).
+        Literature checks: Gemini (Google) and ChatGPT (OpenAI).
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based, not tracked"
+        hardware: "API-only agents; builds in cloud containers and on GitHub-hosted runners"
+      prompting_notes: >-
+        Prompt logs are not included. The work followed written task files in the repository
+        Justus42/covering-arrays-theory.
+  spend_usd: "subscription-based, not tracked"
+  notes: >-
+    The author is not a mathematician and has not checked the proofs. He chose the problem,
+    directed and coordinated the AI systems, decided which results to pursue and to publish, and
+    takes responsibility for the publication. The correctness of the formal proofs is
+    established by Lean's kernel check. The informal proofs were read only by AI systems.
+
+fidelity:
+  divergences: >-
+    In no_arc, Laguerre planes are given as orthogonal arrays of strength 3 and index one (Finsets
+    of words, so no repeated circles); the alphabet is Fin q. The arc is a word K, i.e. a
+    transversal of the generators, with at most three agreements with every circle. In
+    no_arc_laguerrePlane, Laguerre planes are given in the standard axiomatic form (points of an
+    arbitrary type, circles as sets of points, parallelism as an equivalence relation, axioms
+    (L1)-(L4) of Benz and Steinke); finite of order q means finitely many generators with q points
+    each, and a (q + 1)-arc is a set of q + 1 pairwise non-parallel points with at most three on
+    every circle. The proof uses only (L1), (L3), parallelism being an equivalence relation and the
+    generator size q; (L2), (L4) and the finiteness of the set of generators are kept in the
+    definition for fidelity to the standard definition. Orthogonal arrays of strength t quantify
+    over sets of exactly t columns. The MDS-code form is stated for no_oa_four (no_mds_code: codes
+    as Finsets of words over Fin q, minimum distance with Mathlib's hammingDist, linearity not
+    assumed); oa_length_le is stated for orthogonal arrays only. The case q = 5 of the
+    corollaries is not part of the project; they are stated for odd q >= 7. The proof follows the
+    read-through but needs only inequalities between the moments of steps 1, 2 and 4; V(c) is
+    replaced by the bound "at most one" (from F3), so the Qvist property is not used (see
+    README.md).
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "AI systems (Claude, ChatGPT, Gemini): the informal proof was written by one system and read by another; the falsification test, the literature searches and the formalization were done by further sessions"
+  notes: >-
+    No human mathematical review. Separate checks, each with its own scope, recorded in the
+    repository Justus42/covering-arrays-theory at commit
+    842d66b1f2885d0a18330e953951031510f43cbf (in German unless noted).
+    (1) Kernel check: every proof builds in GitHub Actions from a fresh checkout with Lean 4.35.0
+    and Mathlib v4.35.0, with only the axioms propext, Classical.choice and Quot.sound and no
+    sorry outside the statement file; tools/compare_statements.py fixes the statements and
+    checks itself against altered copies.
+    (2) Proof read-through: docs/fernziel/T4_GEGENLESE_SATZ_K_DOT.md (ChatGPT), with an
+    independent checking program for every lemma on the miquelian planes of order 5 and 7.
+    (3) Falsification test: docs/fernziel/T4_SATZ_K_FALSIFIKATION_OPUS.md (Claude): no finite
+    non-miquelian Laguerre plane of odd order is known; in the miquelian planes of odd order
+    5 to 13 two independent search programs, and for q <= 11 SAT with DRAT proofs, find no
+    (q + 1)-arc.
+    (4) Priority: documented, non-exhaustive literature searches by AI systems:
+    docs/fernziel/SATZ_K_PRIORITAET_DOT.md (ChatGPT; original texts of Bush, Kounias-Petros,
+    Bisi-Rinaldi, Steinke, Alderson-Bruen-Silverman, Kokkala-Krotov-Östergård and Ball checked)
+    and docs/fernziel/GDR_LITERATURWACHE_SATZ_K.pdf (Gemini). Neither found an earlier proof of
+    the unrestricted odd-order statement; Sonnino, "k-archi nei piani di Benz" (Note di
+    Matematica 15, 1995), cited by Bisi-Rinaldi for the Miquelian case, was not read in full. It
+    is not a priority claim checked by a human expert.
+    SHA-256 of the files named, at that commit: T4_GEGENLESE_SATZ_K_DOT.md
+    539ae54b58851d2cb92558c883d7026ad8420e7797b51a5d89dc10974854b1aa,
+    T4_SATZ_K_FALSIFIKATION_OPUS.md
+    abea57f4e132651ca30eee09aff47a40ca2880ceb21ac8dab936c3ea6b5c30d6,
+    SATZ_K_PRIORITAET_DOT.md ed5dfea38b4fad2c0ab53a20d04c894fe3108834654ecea0ca96a3c17eefef16,
+    GDR_LITERATURWACHE_SATZ_K.pdf
+    c8748ef810a03ea36a6232c2ff506730841f12494b099b1f77590cc8a8ab3c81.
+
+alignment:
+  namespace: "LaguerreArcs"
+  statements:
+    - source: "T4_X_EBENE_FABLE.md, section 3: Satz K"
+      lean: "LaguerreArcs.no_arc"
+      module: "Challenge"
+      status: "complete"
+      note: "Proved (Solution.lean, proof in LaguerreArcs/SatzK.lean)."
+    - source: "T4_X_EBENE_FABLE.md, section 4, Folgerung 2 (odd q >= 7)"
+      lean: "LaguerreArcs.no_oa_four"
+      module: "Challenge"
+      status: "complete"
+      note: "Proved from Satz K (no_oa_four_of_no_arc); the MDS-code form is no_mds_code."
+    - source: "T4_X_EBENE_FABLE.md, section 4, Folgerung 3 (odd q >= 7), with K3 of the read-through"
+      lean: "LaguerreArcs.oa_length_le"
+      module: "Challenge"
+      status: "complete"
+      note: "Proved from Satz K (oa_length_le_of_no_arc)."
+    - source: "T4_X_EBENE_FABLE.md, section 3: Satz K, for Laguerre planes in the axiomatic sense"
+      lean: "LaguerreArcs.no_arc_laguerrePlane"
+      module: "Challenge"
+      status: "complete"
+      note: >-
+        Proved from no_arc (LaguerreArcs/Axiomatic.lean): number the q + 1 generators through the
+        points of the arc and the q points on each of them by Fin q; the words of the circles form
+        an orthogonal array of strength 3 and index one, and the arc gives a word with at most
+        three agreements with every circle.
+    - source: "T4_X_EBENE_FABLE.md, section 4, Folgerung 2 (odd q >= 7), MDS-code form"
+      lean: "LaguerreArcs.no_mds_code"
+      module: "Challenge"
+      status: "complete"
+      note: >-
+        Proved from no_oa_four (LaguerreArcs/Mds.lean): a code of length q + 2 with q^4 words and
+        minimum distance at least q - 1 is an orthogonal array of strength 4 and index one.
+
+acknowledgements: "Lean 4 and Mathlib."

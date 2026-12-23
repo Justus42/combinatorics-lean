@@ -1,0 +1,31 @@
+name = "laguerre_arcs"
+defaultTargets = ["LaguerreArcs", "Challenge", "Solution", "Additional", "Checks"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.35.0"
+
+# Proof library: definitions (word for word those of Challenge.lean) and the proof of Satz K.
+[[lean_lib]]
+name = "LaguerreArcs"
+globs = ["LaguerreArcs.+"]
+
+# Statement file (Mathlib only) and the matching solution module.
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+# Theorems formalized in this project, but not part of the claim set of comparator.json.
+[[lean_lib]]
+name = "Additional"
+
+# Axiom prints checked by CI.
+[[lean_lib]]
+name = "Checks"

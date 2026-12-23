@@ -1,0 +1,149 @@
+# One partial build of the Lean CI (.github/workflows/lean.yml): the base modules or one shard of
+# a project (groups: scripts/lean-ci-plan.py, shard list .github/lean-shards.json). Starts from
+# the base build of the same workflow run (artifact). A shard may in addition start from its own
+# cache of an earlier run (actions/cache; key: scripts/lean-ci-plan.py cache-key); lake rebuilds
+# every module whose inputs changed. Builds only modules of the group (checked) and hands their
+# build files and the build log to the later jobs of this run.
+name: Lean partial build
+description: Build one module group and upload its build files for the later jobs of this run
+inputs:
+  project:
+    description: Project folder
+    required: true
+  group:
+    description: "Group: base or shard:<name>"
+    required: true
+  part:
+    description: "Artifact part name: base or the shard name"
+    required: true
+  cache:
+    description: "'true': use and fill the cache of this shard between runs"
+    required: false
+    default: 'false'
+  fresh:
+    description: "'true': ignore every cache between runs (the cache is still filled)"
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Partial builds this group starts from
+      id: parts
+      shell: bash
+      run: |
+        parts=$(python3 -I scripts/lean-ci-plan.py parts "${{ inputs.project }}" "${{ inputs.group }}")
+        echo "starts from: [${parts}]"
+        case " $parts " in *" base "*) echo "base=true" >> "$GITHUB_OUTPUT" ;; *) echo "base=false" >> "$GITHUB_OUTPUT" ;; esac
+        python3 -I scripts/lean-ci-plan.py modules "${{ inputs.project }}" "${{ inputs.group }}" > "$RUNNER_TEMP/group-modules.txt"
+        echo "$(wc -l < "$RUNNER_TEMP/group-modules.txt") modules in ${{ inputs.group }}"
+
+    - name: Download the base build of this run
+      if: steps.parts.outputs.base == 'true'
+      uses: actions/download-artifact@v4
+      with:
+        name: lean-part.${{ inputs.project }}.base
+        path: ${{ runner.temp }}/parts/base
+
+    - name: Unpack the base build
+      if: steps.parts.outputs.base == 'true'
+      shell: bash
+      run: |
+        sha256sum "$RUNNER_TEMP/parts/base/olean.tar.zst"
+        tar --zstd -xf "$RUNNER_TEMP/parts/base/olean.tar.zst" -C "${{ inputs.project }}"
+        tar --zstd -tf "$RUNNER_TEMP/parts/base/olean.tar.zst" | wc -l
+
+    - name: Cache key of the shard
+      id: key
+      if: inputs.cache == 'true'
+      shell: bash
+      run: python3 -I scripts/lean-ci-plan.py cache-key "${{ inputs.project }}" "${{ inputs.group }}"
+
+    - name: Restore the cache of the shard (not in a fresh run)
+      id: restore
+      if: inputs.cache == 'true' && inputs.fresh != 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ runner.temp }}/cache
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: |
+          ${{ steps.key.outputs.prefix }}
+          ${{ steps.key.outputs.shard_prefix }}
+
+    - name: Unpack the cache of the shard
+      if: inputs.cache == 'true' && inputs.fresh != 'true'
+      shell: bash
+      run: |
+        echo "key wanted:   ${{ steps.key.outputs.key }}"
+        echo "key restored: ${{ steps.restore.outputs.cache-matched-key }} (exact: ${{ steps.restore.outputs.cache-hit }})"
+        if [ -f "$RUNNER_TEMP/cache/olean.tar.zst" ]; then
+          sha256sum "$RUNNER_TEMP/cache/olean.tar.zst"
+          echo "$(tar --zstd -tf "$RUNNER_TEMP/cache/olean.tar.zst" | wc -l) files"
+          tar --zstd -xf "$RUNNER_TEMP/cache/olean.tar.zst" -C "${{ inputs.project }}"
+        else
+          echo "no cache: every module of the shard is built"
+        fi
+
+    - name: Build the modules of the group
+      id: build
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: |
+        targets=$(python3 -I ../scripts/lean-ci-plan.py targets "${{ inputs.project }}" "${{ inputs.group }}")
+        lake build $targets 2>&1 | tee build.txt
+
+    - name: Full build log (SHA-256, gzip as base64 between markers)
+      if: always()
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: |
+        touch build.txt
+        sha256sum build.txt
+        wc -l build.txt
+        echo "----- BEGIN build.txt.gz base64 -----"
+        gzip -9 -n -c build.txt | base64 -w 76
+        echo "----- END build.txt.gz base64 -----"
+
+    - name: Upload the full build log
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-txt-${{ inputs.project }}-${{ inputs.part }}
+        path: ${{ inputs.project }}/build.txt
+
+    - name: Only modules of the group were built (the base build was accepted without rebuild)
+      shell: bash
+      run: python3 -I scripts/lean-ci-plan.py check-built "${{ inputs.project }}" "${{ inputs.group }}" "${{ inputs.project }}/build.txt"
+
+    - name: Pack the build files of the group
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/out"
+        python3 -I scripts/lean-ci-plan.py files "${{ inputs.project }}" "${{ inputs.group }}" > "$RUNNER_TEMP/files.txt"
+        echo "$(wc -l < "$RUNNER_TEMP/files.txt") files"
+        tar --zstd -cf "$RUNNER_TEMP/out/olean.tar.zst" -C "${{ inputs.project }}" -T "$RUNNER_TEMP/files.txt"
+        cp "${{ inputs.project }}/build.txt" "$RUNNER_TEMP/out/build.txt"
+        ls -l "$RUNNER_TEMP/out"
+        sha256sum "$RUNNER_TEMP/out/"*
+
+    - name: Prepare the cache of the shard (only for a new key)
+      if: inputs.cache == 'true' && steps.restore.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/cache"
+        cp "$RUNNER_TEMP/out/olean.tar.zst" "$RUNNER_TEMP/cache/olean.tar.zst"
+
+    - name: Save the cache of the shard
+      if: inputs.cache == 'true' && steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ runner.temp }}/cache
+        key: ${{ steps.key.outputs.key }}
+
+    - name: Upload the build files for the later jobs of this run
+      uses: actions/upload-artifact@v4
+      with:
+        name: lean-part.${{ inputs.project }}.${{ inputs.part }}
+        path: ${{ runner.temp }}/out/
+        if-no-files-found: error
+        retention-days: 1
+        compression-level: 0
