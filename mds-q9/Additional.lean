@@ -12,6 +12,7 @@ public import MdsQ9.Chain.T4
 public import MdsQ9.Chain.Reps7Ok
 public import MdsQ9.Chain.T5
 public import MdsQ9.Chain.T6
+public import MdsQ9.Chain.T7
 
 /-!
 # Additional theorems: formalized in this project, but not part of the claim set
@@ -67,6 +68,19 @@ Stage 4, part 2 (certificates `MdsQ9/Cert/K62/` from `certs/k6b.json`), under B5
   `Chain.rep4_6 r` (`n09k4-01 … 03`, `MdsQ9/Chain/Reps46.lean`).
 * `radius_t5_6_of_B5` (count step): every `(10, 9⁵, 6)` code has covering radius at most 4.
 * `no_code_eleven_t6_of_B5` (K6): no `(11, 9⁶, 6)` code.
+
+Stage 5, part 1 (certificates `MdsQ9/Cert/K72/`, `K73/`, `K7N/` from `certs/k7a.json`,
+`certs/k7b.json`, `certs/k7n.json`), under the hypothesis **H7** (the result of step K7.1, not
+formalized here): every code of length 7 with `9³` words and minimum distance 5 is equivalent to
+one of the six codes `Chain.rep3_5 p` (data set `n07k3-01 … 06`, `MdsQ9/Chain/Reps35.lean`):
+* `isCode_rep3_5`: the six codes are such codes (unconditional).
+* `equiv_t4_5_of_H7` (K7.2): every `(8, 9⁴, 5)` code is equivalent to one of the six codes
+  `Chain.rep4_5 q` (`n08k4-01 … 06`, `MdsQ9/Chain/Reps45.lean`).
+* `equiv_t5_5_of_H7` (K7.3): every `(9, 9⁵, 5)` code is equivalent to one of the three codes
+  `Chain.rep5_5 r` (`n09k5-01 … 03`, `MdsQ9/Chain/Reps55.lean`).
+* `radius_t6_5_of_H7` (count step, in place of K7.4/K7.5): every `(10, 9⁶, 5)` code has
+  covering radius at most 3.
+* `no_code_eleven_t7_of_H7` (K7): no `(11, 9⁷, 5)` code.
 -/
 
 @[expose] public section
@@ -258,5 +272,46 @@ theorem no_code_eleven_t6_of_B5 :
   (∀ X : Finset (Fin 7 → Fin 9), IsCode X 81 6 → ∃ p < 56, CodeEquiv X (Chain.rep5 p)) →
     ∀ C : Finset (Fin 11 → Fin 9), ¬ IsCode C (9 ^ 6) 6 :=
   Chain.no_code_t6_of_B5
+
+/-- The six codes `n07k3-01 … 06` of the hypothesis H7 are codes of length 7 with `9³` words and
+minimum distance 5. Source: `MdsQ9.Chain.isCode_rep3_5` (`MdsQ9/Chain/Reps35Ok.lean`). -/
+theorem isCode_rep3_5 :
+  ∀ p < 6, IsCode (Chain.rep3_5 p) 729 5 :=
+  Chain.isCode_rep3_5
+
+/-- **K7.2 under H7**: if every `(7, 9³, 5)` code is equivalent to one of the six codes
+`Chain.rep3_5 p`, then every `(8, 9⁴, 5)` code is equivalent to one of the six codes
+`Chain.rep4_5 q` (the codes `n08k4-01 … 06` of the data set). Source:
+`MdsQ9.Chain.equiv_t4_5_of_H7` (`MdsQ9/Chain/T7.lean`). -/
+theorem equiv_t4_5_of_H7 :
+  (∀ X : Finset (Fin 7 → Fin 9), IsCode X (9 ^ 3) 5 → ∃ p < 6, CodeEquiv X (Chain.rep3_5 p)) →
+    ∀ Y : Finset (Fin 8 → Fin 9), IsCode Y (9 ^ 4) 5 → ∃ q < 6, CodeEquiv Y (Chain.rep4_5 q) :=
+  Chain.equiv_t4_5_of_H7
+
+/-- **K7.3 under H7**: if every `(7, 9³, 5)` code is equivalent to one of the six codes
+`Chain.rep3_5 p`, then every `(9, 9⁵, 5)` code is equivalent to one of the three codes
+`Chain.rep5_5 r` (the codes `n09k5-01 … 03` of the data set). Source:
+`MdsQ9.Chain.equiv_t5_5_of_H7` (`MdsQ9/Chain/T7.lean`). -/
+theorem equiv_t5_5_of_H7 :
+  (∀ X : Finset (Fin 7 → Fin 9), IsCode X (9 ^ 3) 5 → ∃ p < 6, CodeEquiv X (Chain.rep3_5 p)) →
+    ∀ Z : Finset (Fin 9 → Fin 9), IsCode Z (9 ^ 5) 5 → ∃ r < 3, CodeEquiv Z (Chain.rep5_5 r) :=
+  Chain.equiv_t5_5_of_H7
+
+/-- **Count step under H7**: if every `(7, 9³, 5)` code is equivalent to one of the six codes
+`Chain.rep3_5 p`, then every `(10, 9⁶, 5)` code has covering radius at most 3. Source:
+`MdsQ9.Chain.radius_t6_5_of_H7` (`MdsQ9/Chain/T7.lean`). -/
+theorem radius_t6_5_of_H7 :
+  (∀ X : Finset (Fin 7 → Fin 9), IsCode X (9 ^ 3) 5 → ∃ p < 6, CodeEquiv X (Chain.rep3_5 p)) →
+    ∀ Y : Finset (Fin 10 → Fin 9), IsCode Y (9 ^ 6) 5 →
+      ∀ u : Fin 10 → Fin 9, ∃ y ∈ Y, hammingDist u y ≤ 3 :=
+  Chain.radius_t6_5_of_H7
+
+/-- **K7 under H7**: if every `(7, 9³, 5)` code is equivalent to one of the six codes
+`Chain.rep3_5 p`, there is no `(11, 9⁷, 5)` code over `Fin 9`. Source:
+`MdsQ9.Chain.no_code_t7_of_H7` (`MdsQ9/Chain/T7.lean`). -/
+theorem no_code_eleven_t7_of_H7 :
+  (∀ X : Finset (Fin 7 → Fin 9), IsCode X (9 ^ 3) 5 → ∃ p < 6, CodeEquiv X (Chain.rep3_5 p)) →
+    ∀ C : Finset (Fin 11 → Fin 9), ¬ IsCode C (9 ^ 7) 5 :=
+  Chain.no_code_t7_of_H7
 
 end MdsQ9

@@ -1395,6 +1395,12 @@ theorem g{j} : ecTo {H} {conf} {okP} [{", ".join(f"X{k}" for k in fin)}] cs{j}
     return "\n".join(out)
 
 
+def local_closed(start, ext, ref):
+    """`ECClosed … ref` from the theorems `cl<j>` of the segment modules (see `local_tree`)."""
+    j = start[ref]
+    return f"cl{j}" + "".join(f" ({local_closed(start, ext, x)})" for x in ext[j])
+
+
 def tree_closed(segs, leaves, ref, pre):
     """The term `ECClosed … ref` from the segments (recursively through the end stacks)."""
     start = {r: j for j, (r, _, _) in enumerate(segs)}
@@ -1989,6 +1995,1226 @@ def generate():
     return out
 
 
+# ================================================================ t = 7 (stage 5b, part 1)
+#
+# K7.2 (7, 9^3, 5) -> (8, 9^4, 5), K7.3 (8, 9^4, 5) -> (9, 9^5, 5) and the count step of t = 7
+# (certs/k7a.json, k7b.json, k7n.json). As K6.2, with three changes for the sizes of t = 7
+# (STUFE5A §§2, 4): long numbers as chunked hex literals (`jn`, MdsQ9/Chain/Forced.lean), checks
+# over long lists block by block (`packChk_append`, `partCol_of_T_aux`, `tab16_append`), and the
+# forced classes of K7.3 by counting (`prefN_forced`).
+
+SEG7_2U = 300     # records per segment theorem: K7.2 union (13.5 ms, 0.65 GiB per 300 nodes)
+SEG7_2L = 400     # K7.2 layers (5 832 vertices, as K6.2)
+SEG7_3 = 200      # K7.3 (STUFE5A §4.2: 2.05 GiB for a segment of 300 nodes)
+SEG7_3U = 80      # K7.3 union over 104 976 candidates: about 17 MiB of kernel memory per node
+MOD7_2 = 6000     # records per segment module, K7.2
+MOD7_3 = 4000     # records per segment module, K7.3
+CHUNK = 16384     # bits per literal chunk (`jn`)
+PCOL = 4096       # vertices per `partColT` theorem
+
+
+def lit(x):
+    """A number literal: hex, chunked by `jn` from 2^14 bits on (least significant chunk first)."""
+    if x < 1 << CHUNK:
+        return hex(x)
+    cs = []
+    while x:
+        cs.append(x & ((1 << CHUNK) - 1))
+        x >>= CHUNK
+    return "(jn [" + ",\n    ".join(hex(c) for c in cs) + "])"
+
+
+def lits(xs):
+    return "[" + ",\n    ".join(lit(x) for x in xs) + "]"
+
+
+def lean_ll_lit(M):
+    return "[" + ",\n    ".join(lits(row) for row in M) + "]"
+
+
+def tree_defs7(states, keys=None):
+    keys = range(len(states)) if keys is None else keys
+    return "\n".join(f"/-- Search state {k}. -/\ndef X{k} : ℕ × ℕ :=\n  ({lit(states[k][0])},\n  {lit(states[k][1])})\n"
+                      for k in keys)
+
+
+def bal(names):
+    """Balanced join `(a ++ b) ++ (c ++ d)` of block names."""
+    if len(names) == 1:
+        return names[0]
+    h = (len(names) + 1) // 2
+    return f"({bal(names[:h])} ++ {bal(names[h:])})"
+
+
+def bal_term(leaves, comb):
+    """A proof term of the shape of `bal`: `comb a b` at every inner node."""
+    if len(leaves) == 1:
+        return leaves[0]
+    h = (len(leaves) + 1) // 2
+    return comb(bal_term(leaves[:h], comb), bal_term(leaves[h:], comb))
+
+
+def blocks_of(xs, block=1024):
+    return [xs[b:b + block] for b in range(0, len(xs), block)] or [[]]
+
+
+def plist(xs, B=32):
+    assert all(0 <= x < 1 << B for x in xs)
+    return f"unpackL {B} {len(xs)} {lit(fast_pack(xs, B))}"
+
+
+def precs(rs, k, B=20):
+    flat = []
+    for P, us in rs:
+        assert len(P) == k
+        for j, v in P:
+            flat += [j, v]
+        flat.append(len(us))
+        flat += list(us)
+    return f"recsOf {k} {len(rs)} ({plist(flat, B)})"
+
+
+def rjoin(names):
+    s = "[]"
+    for nm in reversed(names):
+        s = f"{nm} ++ {s}" if s == "[]" else f"{nm} ++ ({s})"
+    return s
+
+
+def plist_blocks(name, xs, doc, balanced=False, block=1024, sizes=None):
+    """A packed list in named blocks `name_b` (sizes `sizes`, else `block`), joined balanced
+    or right nested (ending in `++ []`). Returns text and block names."""
+    if sizes is None:
+        bs = blocks_of(xs, block)
+    else:
+        assert sum(sizes) == len(xs)
+        bs, p = [], 0
+        for k in sizes:
+            bs.append(xs[p:p + k])
+            p += k
+    names = [f"{name}_{b}" for b in range(len(bs))]
+    out = [f"/-- {doc}, block {b}. -/\ndef {nm} : List ℕ :=\n  {plist(x)}\n" for b, (nm, x) in enumerate(zip(names, bs))]
+    out.append(f"/-- {doc}. -/\ndef {name} : List ℕ :=\n  {bal(names) if balanced else rjoin(names)}\n")
+    return "\n".join(out), names
+
+
+def len_thm(thm, Lname, names, N, nil=False):
+    return f"""theorem {thm} : {Lname}.length = {N} := by
+  simp only [{Lname}, {", ".join(names)}, List.length_append, length_unpackL{", List.length_nil" if nil else ""}]
+"""
+
+
+def shifted(base, names, B):
+    """`base` shifted past the blocks `names` (`B` bits per entry), one shift per block, as in
+    the hypotheses of `packChk_append` and `filterBits_append_of` (so that the block theorems
+    unify syntactically with the chain)."""
+    t = base
+    for nm in names:
+        t = f"({t} >>> ({B} * {nm}.length))" if B != 1 else f"({t} >>> {nm}.length)"
+    return t
+
+
+def pw_chain(Lname, names, xs, B=32, pre="PW"):
+    """`pre`: the words of `Lname` (blocks `names`, right nested), `B` bits each; `h<pre>` by
+    `packChk_append`, block by block."""
+    lo = pre.lower()
+    out = [f"/-- The words of `{Lname}`, {B} bits each. -/\ndef {pre} : ℕ :=\n  {lit(fast_pack(xs, B))}\n"]
+    for b, nm in enumerate(names):
+        out.append(f"theorem {lo}_{b} : packChk {B} ({shifted(pre, names[:b], B)} % 2 ^ ({B} * {nm}.length)) {nm} = true := by\n"
+                   f"  decide +kernel\n")
+    out.append(f"theorem {lo}_e : packChk {B} {shifted(pre, names, B)} [] = true := by decide +kernel\n")
+    t = f"{lo}_e"
+    for b in range(len(names) - 1, -1, -1):
+        t = f"packChk_append {lo}_{b} ({t})"
+    out.append(f"theorem h{pre} : packChk {B} {pre} {Lname} = true :=\n  {t}\n")
+    return "\n".join(out)
+
+
+def fb_chain(mexpr, Lb_names, Lw_name, Lw_names, Lb_name):
+    """`hLw : filterBits m Lb = Lw` block by block (`filterBits_append_of`)."""
+    out = []
+    for b, (lb, lw) in enumerate(zip(Lb_names, Lw_names)):
+        out.append(f"theorem fb_{b} : filterBits {shifted('(' + mexpr + ')', Lb_names[:b], 1)} {lb} = {lw} := by\n"
+                   f"  decide +kernel\n")
+    t = "rfl"
+    for b in range(len(Lb_names) - 1, -1, -1):
+        t = f"filterBits_append_of fb_{b} ({t})"
+    out.append(f"theorem hLw : filterBits ({mexpr}) {Lb_name} = {Lw_name} :=\n  {t}\n")
+    return "\n".join(out)
+
+
+BIG7 = 60000      # more words than this: the rows of the mask check block by block
+
+
+def hm_rows7(n, Lname, N, lenname, M="M", h="hM", blocks=None):
+    """`M = mkMasks n L` by `maskChk_of_rows`, one theorem per column; with `blocks` (names and
+    contents of the blocks of `L`, right nested), each row block by block (`bitChkRow_append_of`,
+    `MdsQ9/Chain/Slice16.lean`): one row over 104 976 words at once needs more than 6 GiB."""
+    if blocks is None:
+        rows = "".join(f"theorem {h}{j} : bitChkRow {j} {M} 0 {Lname} = true := by decide +kernel\n\n"
+                       for j in range(n))
+    else:
+        names, xs = blocks
+        offs = [0]
+        for x in xs:
+            offs.append(offs[-1] + len(x))
+        rows = ""
+        for j in range(n):
+            rows += "".join(f"theorem {h}{j}_{b} : bitChkRow {j} {M} {offs[b]} {nm} = true := by decide +kernel\n"
+                            for b, nm in enumerate(names))
+            t = "rfl"
+            for b in range(len(names) - 1, -1, -1):
+                t = (f"bitChkRow_append_of (v := {offs[b]}) (w := {offs[b + 1]})\n      "
+                     f"(by simp only [{names[b]}, length_unpackL]) {h}{j}_{b} ({t})")
+            rows += f"\ntheorem {h}{j} : bitChkRow {j} {M} 0 {Lname} = true := by\n  rw [{Lname}]\n  exact {t}\n\n"
+    return rows + f"""theorem {h} : {M} = mkMasks {n} {Lname} :=
+  maskChk_of_rows (N := {N}) (by rw [maskShape, {lenname}]; decide +kernel) fun j hj => by
+    interval_cases j
+    exacts [{", ".join(f"{h}{j}" for j in range(n))}]
+"""
+
+
+def ec_base7(M, Ts, root, okP, Lname, lenname, N, setname, setdoc, setv, n, k, blocks=None):
+    return f"""/-- The column masks `mkMasks {n} {Lname}`. -/
+def M : List (List ℕ) :=
+  {lean_ll_lit(M)}
+
+/-- The column sets of the conflicts: all {k}-sets of the {n} columns. -/
+def Ts : List (List ℕ) := [{", ".join("[" + ", ".join(map(str, T)) + "]" for T in Ts)}]
+
+/-- {setdoc} -/
+def {setname} : List ℕ := {lits(setv)}
+
+/-- The root record. -/
+def root : ECRec := {lean_rec(root)}
+
+""" + hm_rows7(n, Lname, N, lenname, blocks=blocks) + f"""
+theorem hTs : tsOk {n} {k} Ts = true := by decide +kernel
+
+theorem hroot : ecNode (patMask M (2 ^ {Lname}.length - 1)) {okP} 0 (2 ^ {Lname}.length - 1) root = true := by
+  rw [{lenname}]; decide +kernel
+"""
+
+
+def seg_thms7(segs, group, H, conf, okP, full, k):
+    out = []
+    for j in group:
+        ref, rs, fin = segs[j]
+        out.append(f"""/-- Records of segment {j} ({len(rs)} records, packed). -/
+def cs{j} : List ECRec :=
+  {precs(rs, k)}
+
+theorem g{j} : ecTo {H} {conf} {okP} [{", ".join(f"X{x}" for x in fin)}] cs{j}
+    [{ref_text(ref, conf, full)}] = true := by
+  decide +kernel
+""")
+    return "\n".join(out)
+
+
+def part_defs7(PG, N, Lname, lenname):
+    out = [f"""/-- The colors `1..8` of the vertices, 4 bits each. -/
+def PG : ℕ :=
+  {lit(PG)}
+
+theorem hpb : partBase layers {Lname}.length = true := by rw [{lenname}]; decide +kernel
+"""]
+    pieces = [(a, min(PCOL, N - a)) for a in range(0, N, PCOL)]
+    for i, (a, k) in enumerate(pieces):
+        out.append(f"theorem hpc{i} : partColT layers PG {a} {k} = true := by decide +kernel\n")
+    t = "rfl"
+    for i, (a, k) in enumerate(pieces):
+        t = f"partCol_of_T_aux _ _ {k} {a} ({t}) hpc{i}"
+    out.append(f"theorem hpc : partCol layers PG {Lname}.length = true := by\n  rw [{lenname}]\n  exact {t}\n")
+    return "\n".join(out)
+
+
+def iso_text7(PR, NR, sig, pi, Xl, n, Rn, hRlt, Lname, lenname, Dname, Dblocks):
+    xs, names = plist_blocks("Xl", Xl, f"The indices of the images in `Y_g` (word `x < {NR}`: representative "
+                             f"word, else vertex `x − {NR}` with its color)", balanced=True)
+    assert len(names) == len(Dblocks)
+    out = f"""/-- The words of `{Rn}`, 32 bits each. -/
+def PR : ℕ :=
+  {lit(PR)}
+
+/-- Column permutation: image coordinate `j` reads coordinate `sig j`. -/
+def sig : List ℕ := {nums(sig, indent="", per=12).replace(chr(10), "")}
+
+/-- Symbol permutations of the image coordinates. -/
+def pi : List (List ℕ) :=
+  {lean_ll(pi, per=12)}
+
+{xs}
+theorem hPR : packChk 32 PR {Rn} = true := by decide +kernel
+
+theorem hRlt : ∀ a ∈ {Rn}, a < 9 ^ {n} := {hRlt}
+
+theorem hsig : isPermL {n} sig = true := by decide +kernel
+
+theorem hpi : ∀ j : Fin {n + 1}, isPermL 8 (pi.getD j []) = true := by decide +kernel
+
+theorem hXl : Xl.all (fun x => decide (x < {Rn}.length + {Lname}.length)) = true := by
+  rw [hRlen, {lenname}]; decide +kernel
+
+"""
+    for b, (dn, xn) in enumerate(zip(Dblocks, names)):
+        out += f"""theorem hiso{b} : isoL {n + 1} sig pi (ywN {n} {NR} PR PW PG) {dn} {xn} = true := by
+  decide +kernel
+
+"""
+    t = bal_term([f"hiso{b}" for b in range(len(names))], lambda a, b: f"isoL_append_of ({a}) ({b})")
+    return out + f"""theorem hiso : isoL {n + 1} sig pi (ywN {n} {Rn}.length PR PW PG) {Dname} Xl = true := by
+  rw [hRlen]
+  exact {t}
+"""
+
+
+
+def reps_t7_file(name, reps, n, size, mod_doc, packed):
+    defs, blocks = [], []
+    for r, c in enumerate(reps):
+        assert c["words"] == sorted(c["words"]) and len(c["words"]) == size
+        doc = f"`{c['id']}` (data set `data/mds_q9`, `sha256_words = {c['sha256_words']}`)"
+        if packed:
+            text, names = plist_blocks(f"{name}W{r}", c["words"], doc, balanced=True)
+            defs.append(text + "\n" + len_thm(f"{name}W{r}_len", f"{name}W{r}", names, size))
+        else:
+            defs.append(f"/-- {doc}. -/\ndef {name}W{r} : List ℕ := {nums(c['words'])}\n\n"
+                        f"theorem {name}W{r}_len : {name}W{r}.length = {size} := by decide +kernel\n")
+            names = [f"{name}W{r}"]
+        blocks.append(names)
+    lst = ", ".join(f"{name}W{r}" for r in range(len(reps)))
+    how = ("as packed numbers (`unpackL`, `MdsQ9/Chain/Forced.lean`) in blocks of 1024 words, joined in a\n"
+           "balanced way" if packed else "as list literals")
+    return HEADER + f"""module
+
+public import MdsQ9.Chain.Words{"\npublic import MdsQ9.Chain.Forced" if packed else ""}
+
+/-!
+# {mod_doc} (generated by `tools/gen_chain.py`, do not edit)
+
+`{name}W0 … {name}W{len(reps) - 1}`: the words of {", ".join(f"`{c['id']}`" for c in reps)} of the data set
+`data/mds_q9` of `covering-arrays-theory` (length {n}, {size} words), as word numbers
+`∑ j, 9^j w_j` (`MdsQ9/Chain/Words.lean`), sorted, {how}.
+-/
+
+@[expose] public section
+
+set_option maxRecDepth 100000
+
+namespace MdsQ9.Chain
+
+""" + "\n".join(defs) + f"""
+/-- The word lists. -/
+def {name}L : List (List ℕ) := [{lst}]
+
+/-- The code number `r`. -/
+def {name} (r : ℕ) : Finset (Fin {n} → Fin 9) := ofList {n} ({name}L.getD r [])
+
+""" + "\n".join(f"""theorem {name}_eq{r} : {name} {r} = ofList {n} {name}W{r} := by
+  simp only [{name}, {name}L, List.getD_cons_succ, List.getD_cons_zero]
+""" for r in range(len(reps))) + """
+end MdsQ9.Chain
+""", blocks
+
+
+def reps_t7_ok_file(name, nr, n, size, d, mod, iscode, words=None):
+    cards = "\n".join(f"""theorem asc{name}_{r} : ascB (fun x => x) {name}W{r} = true := by decide +kernel
+
+theorem lt{name}_{r} : {name}W{r}.all (fun a => decide (a < 9 ^ {n})) = true := by decide +kernel
+
+theorem hlt{name}_{r} : ∀ a ∈ {name}W{r}, a < 9 ^ {n} := all_lt lt{name}_{r}
+
+theorem card{name}_{r} : (ofList {n} {name}W{r}).card = {size} :=
+  (card_ofList_asc asc{name}_{r} lt{name}_{r}).trans {name}W{r}_len
+""" for r in range(nr))
+    iso, doc = "", f"`card{name}_r`: the {nr} lists have {size} distinct words of length {n}."
+    if iscode:
+        k = n + 1 - d
+        pw = "\n\n".join(f"""/-- The column masks `mkMasks {n} {name}W{r}`. -/
+def mw{name}_{r} : List (List ℕ) :=
+  {lean_ll_lit(fast_masks(words[r], n))}
+
+theorem hmw{name}_{r} : mw{name}_{r} = mkMasks {n} {name}W{r} := maskChk_spec (N := {size}) (by decide +kernel)
+
+theorem pw{name}_{r} : confSelf mw{name}_{r} (2 ^ {name}W{r}.length - 1) (List.sublistsLen {k} (List.range {n})) 0
+    {name}W{r} = true := by
+  decide +kernel""" for r in range(nr))
+        cases = "\n".join(f"  · have h := isCode_ofListN {n} {d} (by norm_num) {name}W{r}\n"
+                           f"      (pairwise_of_confSelf (k := {k}) (by norm_num) hmw{name}_{r} pw{name}_{r})\n"
+                           f"    rw [{name}W{r}_len] at h\n"
+                           f"    exact h"
+                           for r in range(nr))
+        iso = f"""{pw}
+
+/-- The {nr} representatives are `({n}, {size}, {d})` codes. -/
+theorem isCode_{name} : ∀ p < {nr}, IsCode ({name} p) {size} {d} := by
+  intro p hp
+  interval_cases p
+{cases}
+
+"""
+        doc = (f"`isCode_{name}`: each of the {nr} lists `{name} p` is a code of length {n} with {size} words\n"
+               f"and minimum distance {d} (two words agree in at most {n - d} coordinates), so the hypothesis\n"
+               f"H7 names {nr} codes of the right kind; checked by conflict masks (each word agrees in {k}\n"
+               f"coordinates only with itself, `pairwise_of_confSelf`, `MdsQ9/Chain/Forced.lean`). " + doc)
+    return HEADER + f"""module
+
+public import MdsQ9.Chain.LayersEquiv
+public import MdsQ9.Chain.IsoN
+public import MdsQ9.Chain.Forced
+public import MdsQ9.Chain.{mod}
+
+/-!
+# The codes `{name} r` (generated by `tools/gen_chain.py`, do not edit)
+
+{doc}
+-/
+
+@[expose] public section
+
+namespace MdsQ9.Chain
+
+{iso}{cards}
+end MdsQ9.Chain
+"""
+
+
+def sim_dfs16_2(R, L, n, s):
+    """`cand16` (MdsQ9/Chain/Cand16.lean): `dfsS` on the tables `tab16`, split by the first two
+    digits (`branch2`): the leaves of branch (v, w) are Ls[9 v + w]."""
+    N = len(R)
+    rows = [[sum(16 ** i for i, a in enumerate(R) if dgt(a, j) == v) for v in range(9)] for j in range(n)]
+    top = sum(8 * 16 ** i for i in range(N))
+    root = sum((7 - s) * 16 ** i for i in range(N))
+    leaves, nodes = [], [0]
+
+    def rec(j, p, e, S):
+        nodes[0] += 1
+        if j == n:
+            leaves.append(e)
+            return
+        for v in range(9):
+            S2 = S + rows[j][v]
+            if S2 & top == 0:
+                rec(j + 1, 9 * p, e + p * v, S2)
+
+    Ls = []
+    for v in range(9):
+        for w in range(9):
+            leaves.clear()
+            S1 = root + rows[0][v]
+            S2 = S1 + rows[1][w]
+            if S1 & top == 0 and S2 & top == 0:
+                rec(2, 81, v + 9 * w, S2)
+            Ls.append(list(leaves))
+    assert [e for b in Ls for e in b] == L, "candidates not in search order"
+    return rows, top, root, nodes[0], Ls
+
+
+def sim_dfs16_4(R, L, n, s):
+    """`cand16_4`: split by the first four digits; the leaves of branch (v, w, x, y) are
+    Ls[v][w][9 x + y]."""
+    N = len(R)
+    rows = [[sum(1 << (4 * i) for i, a in enumerate(R) if dgt(a, j) == v) for v in range(9)] for j in range(n)]
+    top = sum(8 << (4 * i) for i in range(N))
+    root = sum((7 - s) << (4 * i) for i in range(N))
+    leaves, nodes = [], [0]
+
+    def rec(j, p, e, S):
+        nodes[0] += 1
+        if j == n:
+            leaves.append(e)
+            return
+        for v in range(9):
+            S2 = S + rows[j][v]
+            if S2 & top == 0:
+                rec(j + 1, 9 * p, e + p * v, S2)
+
+    Ls = []
+    for v in range(9):
+        Lv = []
+        for w in range(9):
+            Lw = []
+            for x in range(9):
+                for y in range(9):
+                    leaves.clear()
+                    S4 = root + rows[0][v] + rows[1][w] + rows[2][x] + rows[3][y]
+                    if S4 & top == 0:
+                        rec(4, 6561, v + 9 * w + 81 * x + 729 * y, S4)
+                    Lw.append(list(leaves))
+            Lv.append(Lw)
+        Ls.append(Lv)
+    assert [e for Lv in Ls for Lw in Lv for b in Lw for e in b] == L, "candidates not in search order"
+    return rows, top, root, nodes[0], Ls
+
+
+def tab16_rows_text(Rn, rows, top, rootc, s):
+    """Tables, top bits and root counters of the candidate checker with 4-bit counters, each row
+    checked by its own theorem over the blocks of `Rn` (`tab16_append`, `top16_append`,
+    `root16_append`)."""
+    return f"""/-- Tables `tab16 {Rn} j v` (row `j`, entry `v`). -/
+def rows : List (List ℕ) :=
+  {lean_ll_lit(rows)}
+
+/-- `top16 {Rn}`. -/
+def TOP : ℕ :=
+  {lit(top)}
+
+/-- `root16 {7 - s} {Rn}`. -/
+def S0 : ℕ :=
+  {lit(rootc)}
+
+theorem hTOP : TOP = top16 {Rn} := by
+  rw [{Rn}]
+  simp only [top16_append]
+  decide +kernel
+
+theorem hS0 : S0 = root16 (7 - {s}) {Rn} := by
+  rw [{Rn}]
+  simp only [root16_append]
+  decide +kernel
+
+""" + "\n".join(f"""theorem row{j} : ∀ v < 9, (rows.getD {j} []).getD v 0 = tab16 {Rn} {j} v := by
+  rw [{Rn}]
+  simp only [tab16_append]
+  decide +kernel
+""" for j in range(len(rows))) + f"""
+theorem hrows : rows.length = {len(rows)} ∧ ∀ k < {len(rows)}, ∀ v < 9, (rows.getD k []).getD v 0 = tab16 {Rn} k v := by
+  refine ⟨rfl, fun k hk => ?_⟩
+  interval_cases k
+  exacts [{", ".join(f"row{j}" for j in range(len(rows)))}]
+"""
+
+
+def fast_pack(xs, bits):
+    """`pack` for long lists (`bits` a multiple of 4), by a hex string."""
+    if not xs:
+        return 0
+    w = bits // 4
+    return int("".join(f"{x:0{w}x}" for x in reversed(xs)), 16)
+
+
+def fast_masks(W, n):
+    """`masks_of` for long lists, by bit strings."""
+    ds = [[dgt(a, j) for a in W] for j in range(n)]
+    return [[int("".join("1" if x == v else "0" for x in reversed(ds[j])) or "0", 2) for v in range(9)]
+            for j in range(n)]
+
+
+class EC7(EC):
+    """`EC` with the masks built fast (10^5 vertices)."""
+
+    def __init__(self, W, n, Ts, okP, sols):
+        self.N, self.W, self.Ts, self.okP, self.sols = len(W), W, Ts, okP, sols
+        self.M = fast_masks(W, n)
+        self.full = (1 << self.N) - 1
+        self._conf = {}
+
+    def conf(self, u):
+        if u not in self._conf:
+            self._conf[u] = EC.conf(self, u)
+        return self._conf[u]
+
+
+def nib_int(vals):
+    return int("".join(f"{v:x}" for v in reversed(vals)) or "0", 16)
+
+
+def tables16(R, n, s):
+    ds = [[dgt(a, j) for a in R] for j in range(n)]
+    rows = [[nib_int([1 if x == v else 0 for x in ds[j]]) for v in range(9)] for j in range(n)]
+    return rows, nib_int([8] * len(R)), nib_int([7 - s] * len(R))
+
+
+def skey_py(n, e):
+    acc = 0
+    for j in range(n):
+        acc = 9 * acc + e // 9 ** j % 9
+    return acc
+
+
+def nd_lt_blocks(n, names, Ls):
+    """`nd : L.Nodup` and `lt` for `L` = right nested join of the blocks `names` (contents `Ls`),
+    block by block (`ascChk_append`, `all_append_of`): one `decide` over all of `L` needs more
+    than 6 GiB for 35 000 words."""
+    bounds = [0]
+    for x in Ls:
+        keys = [skey_py(n, e) for e in x]
+        assert all(a < b for a, b in zip(keys, keys[1:])) and (not keys or keys[0] >= bounds[-1])
+        bounds.append(keys[-1] + 1 if keys else bounds[-1])
+    out = []
+    for b, nm in enumerate(names):
+        out.append(f"theorem nd_{b} : ascChk (skey {n}) {bounds[b]} {nm} {bounds[b + 1]} = true := by decide +kernel\n")
+        out.append(f"theorem lt_{b} : {nm}.all (fun a => decide (a < 9 ^ {n})) = true := by decide +kernel\n")
+    t_nd, t_lt = f"ascChk_nil (skey {n}) {bounds[-1]}", "rfl"
+    for b in range(len(names) - 1, -1, -1):
+        t_nd, t_lt = f"ascChk_append nd_{b} ({t_nd})", f"all_append_of lt_{b} ({t_lt})"
+    out.append(f"""/-- The candidates are distinct (ascending in `skey {n}`, block by block). -/
+theorem nd : L.Nodup := by
+  have h : ascChk (skey {n}) 0 L {bounds[-1]} = true := by
+    unfold L
+    exact {t_nd}
+  exact nodup_of_ascChk h
+
+theorem lt : L.all (fun a => decide (a < 9 ^ {n})) = true := by
+  unfold L
+  exact {t_lt}
+""")
+    return "\n".join(out)
+
+
+def cand_mod7(kind, dirp, NS, C, title, Rn, Rblocks, rep_mod, L, Ls, n, s, rows, top, rootc, parts):
+    """The candidate module `C` (sublists `Ls_i` packed, `L` their right nested join) and the
+    branch modules `C b<k>`. Returns the files, branch modules, the text of `cand` and the names
+    of the blocks of `L`."""
+    out = {}
+    nb = len(Ls)
+    bl = []
+    for i, x in enumerate(Ls):
+        bl.append(f"/-- The candidates of branch {i}. -/\ndef Ls_{i} : List ℕ :=\n  {plist(x)}\n")
+    names = [f"Ls_{i}" for i in range(nb)]
+    if kind == "S":
+        head = ["MdsQ9.Chain.CandS", "MdsQ9.Chain.Step", "MdsQ9.Chain.Forced", f"MdsQ9.Chain.{rep_mod}"]
+        how = f"in 9 sublists by digit 0 (checker with 3-bit counters, `MdsQ9/Chain/CandS.lean`)"
+        tables = f"""/-- Tables `tabOf {Rn} j v` (row `j`, entry `v`). -/
+def rows : List (List ℕ) :=
+  {lean_ll_lit(rows)}
+
+/-- `topOf {Rn}`. -/
+def TOP : ℕ :=
+  {lit(top)}
+
+/-- `rootB {3 - s} {Rn}`. -/
+def S0 : ℕ :=
+  {lit(rootc)}
+
+theorem hrows : rows.length = {n} ∧ ∀ k < {n}, ∀ v < 9, (rows.getD k []).getD v 0 = tabOf {Rn} k v := by
+  decide +kernel
+
+theorem hTOP : TOP = topOf {Rn} := by decide +kernel
+
+theorem hS0 : S0 = rootB (3 - {s}) {Rn} := by decide +kernel
+"""
+        br = lambda i: f"branchS TOP rows S0 {i} (Ls.getD {i} [])"
+        call = f"candS {n} {s} (by norm_num) (by norm_num) {Rn} {C}.rows {C}.TOP {C}.S0 {C}.Ls {C}.hrows {C}.hTOP {C}.hS0"
+        hb = f"""fun v hv => by
+      interval_cases v
+      exacts [{", ".join(f"{C}.b{i}" for i in range(9))}]"""
+    else:
+        head = ["MdsQ9.Chain.Cand16", "MdsQ9.Chain.Step", "MdsQ9.Chain.Forced", f"MdsQ9.Chain.{rep_mod}"]
+        how = (f"in 81 sublists by the digits 0 and 1 (sublist `9 v + w`; checker with 4-bit counters,\n"
+               f"`MdsQ9/Chain/Cand16.lean`, tables checked row by row over the blocks of `{Rn}`)")
+        tables = tab16_rows_text(Rn, rows, top, rootc, s)
+        br = lambda i: f"branch2 TOP rows S0 {i // 9} {i % 9} (Ls.getD (9 * {i // 9} + {i % 9}) [])"
+        call = f"cand16 {n} {s} (by norm_num) (by norm_num) {Rn} {C}.rows {C}.TOP {C}.S0 {C}.Ls {C}.hrows {C}.hTOP {C}.hS0"
+        hb = f"""fun v hv w hw => by
+      interval_cases v <;> interval_cases w
+      exacts [{", ".join(f"{C}.b{i}" for i in range(81))}]"""
+    out[f"{dirp}/{C}.lean"] = mod_head(head, title, f"""All words of length {n} that agree with every word of `{Rn}` in at most {s} coordinates:
+{len(L)} words, in the order of the depth-first search, {how}. The sublists `Ls_i` are packed
+numbers (`unpackL`); `L` is their join. The branch theorems are in `{C}b0 … {C}b{parts - 1}`.""",
+        f"{NS}.{C}") + tables.replace("theorem hTOP : TOP = top16", "theorem hTOP : TOP = top16") + "\n" + "\n".join(bl) + f"""
+/-- The sublists. -/
+def Ls : List (List ℕ) := [{", ".join(names)}]
+
+/-- The candidates. -/
+def L : List ℕ :=
+  {rjoin(names)}
+
+theorem hL : Ls.flatten = L := by
+  simp only [Ls, L, List.flatten_cons, List.flatten_nil]
+
+""" + len_thm("len", "L", names, len(L), nil=True) + "\n" + nd_lt_blocks(n, names, Ls) + f"""
+end {NS}.{C}
+"""
+    per = (nb + parts - 1) // parts
+    mods = []
+    for k in range(parts):
+        idx = range(per * k, min(nb, per * (k + 1)))
+        out[f"{dirp}/{C}b{k}.lean"] = mod_head(
+            [f"{NS}.{C}"], f"{title}: branches {idx[0]} … {idx[-1]}",
+            f"The branch theorems `b{idx[0]} … b{idx[-1]}` of the search over `{C}.L`.", f"{NS}.{C}") + "\n".join(
+            f"theorem b{i} : {br(i)} = true := by\n  decide +kernel\n" for i in idx) + f"\nend {NS}.{C}\n"
+        mods.append(f"{NS}.{C}b{k}")
+    cand_text = f"""theorem cand : ∀ u : Fin {n} → Fin 9, (∀ a ∈ {Rn}, {n - s} ≤ hammingDist u (dec {n} a)) →
+    enc u ∈ {C}.L := by
+  intro u hu
+  rw [← {C}.hL]
+  exact {call}
+    ({hb}) u hu
+"""
+    return out, mods, cand_text, [f"{C}.{x}" for x in names]
+
+
+
+def equiv_stmt7(Rn, n, t, hi_name, nhi):
+    return f"""theorem equiv {{Y : Finset (Fin {n + 1} → Fin 9)}} (hY : IsCode Y (9 ^ {t + 1}) {n - t + 1})
+    (σ : Equiv.Perm (Fin {n})) (π : Fin {n} → Equiv.Perm (Fin 9))
+    (hsh : shorten (Y.image (extMap σ π)) = ofList {n} {Rn}) : ∃ r < {nhi}, CodeEquiv Y ({hi_name} r) := by
+  have hY2 : IsCode (Y.image (extMap σ π)) (9 ^ ({t} + 1)) ({n} - {t} + 1) := isCode_extMap σ π hY
+"""
+
+
+def local_tree(segs, leaves, groups):
+    """For segment modules with their own search states: the states used only inside one module
+    (and the leaves) are defined there; the others (`shared`) in the union module. Each segment
+    whose start state is not defined in its own module (an entry) gets a theorem `cl<j>` there:
+    its start state is closed if the shared states that its module reaches are (`ext[j]`)."""
+    gof = {j: gi for gi, g in enumerate(groups) for j in g}
+    start = {r: j for j, (r, _, _) in enumerate(segs)}
+    home = {}
+    for j, (_, _, fin) in enumerate(segs):
+        for x in fin:
+            if x in leaves or gof[start[x]] == gof[j]:
+                home[x] = gof[j]
+    shared = sorted(x for j, (_, _, fin) in enumerate(segs) for x in fin if x not in home)
+    entries = [j for j, (r, _, _) in enumerate(segs) if home.get(r) != gof[j]]
+    return gof, start, home, shared, entries
+
+
+def local_cl_text(segs, leaves, start, home, gi, j, ecc):
+    """The theorem `cl<j>` (see `local_tree`) and its hypotheses; `ecc x` the claim `ECClosed … x`."""
+    ext = []
+
+    def closed(x):
+        if x in leaves:
+            return "ecClosed_leaf (by decide +kernel)"
+        if home.get(x) != gi:
+            ext.append(x)
+            return f"h{x}"
+        return term(start[x])
+
+    def term(i):
+        return f"ecClosed_of_ecTo g{i} ({allc(segs[i][2])})"
+
+    def allc(fin):
+        if not fin:
+            return "fun _ h => absurd h List.not_mem_nil"
+        return f"List.forall_mem_cons.2 ⟨{closed(fin[0])}, {allc(fin[1:])}⟩"
+
+    body = term(j)
+    hyps = "".join(f"\n    (h{x} : {ecc(x)})" for x in ext)
+    return ext, f"""/-- The start of segment {j} is closed if the states of the union module reached here are. -/
+theorem cl{j}{hyps} :
+    {ecc(segs[j][0])} :=
+  {body}
+"""
+
+
+def chain7(d, step, n, t, lo_name, lo_mod, lo_ok, lo_blocks, hi_name, hi_mod, hi_ok_mod, hi_blocks,
+           seg_u, seg_l, per_mod, cand_kind, local_u=False):
+    """One step of t = 7 (K7.2 or K7.3) from the exporter's `chain_step` data."""
+    out = {}
+    lo, hi = d["lo"], d["hi"]
+    NS, dirp = f"MdsQ9.Cert.{step}", f"MdsQ9/Cert/{step}"
+    k = t + 1
+    need = 9 ** (t + 1) - 9 ** t
+    Tu, Tl = subsets(n, t + 1), subsets(n, t)
+    species, ends, stats = [], [], []
+    for q, c in enumerate(lo):
+        R, L = c["words"], d["cands"][q]
+        NR = len(R)
+        Rn = f"{lo_name}W{q}"
+        C, U = f"C{q}", f"U{q}"
+        assert len(L) == len(set(L)) and all(e < 9 ** n for e in L)
+        if cand_kind == "S":
+            rows, top, rootc, nodes, Ls = sim_dfsS(R, L, n, t)
+            parts = 3
+        else:
+            rows, top, rootc = tables16(R, n, t)
+            r2, t2, s2, nodes, Ls = sim_dfs16_2(R, L, n, t)
+            assert (r2, t2, s2) == (rows, top, rootc)
+            parts = 3
+        cfiles, cmods, cand_text, Lbn = cand_mod7(cand_kind, dirp, NS, C, f"{step}: candidates of `{c['id']}`", Rn,
+                                                  lo_blocks[q], lo_mod, L, Ls, n, t, rows, top, rootc, parts)
+        out.update(cfiles)
+        un = d["union"][q]
+        print(f"{step} {c['id']}: {len(L)} candidates, {nodes} dfs nodes, forced {un['forced']}, union "
+              f"{len(un['records'])} records, {len(un['sols'])} solutions", file=sys.stderr)
+        st = {"id": c["id"], "cands": len(L), "dfs": nodes, "forced": un["forced"],
+              "union": len(un["records"]), "sols": len(un["sols"]), "layers": []}
+        stats.append(st)
+        species.append(f"{NS}.{U}")
+        if not L:
+            assert not un["records"] and not un["sols"]
+            out[f"{dirp}/{U}.lean"] = mod_head(
+                ["MdsQ9.Chain.Layers", f"MdsQ9.Chain.{hi_mod}"] + cmods,
+                f"{step}: no candidates for `{c['id']}`",
+                f"""`{Rn}` has no candidate (`{C}.L = []`), so no code has this normalized shortening
+(`no_speciesN`, `MdsQ9/Chain/Layers.lean`): the theorem `equiv` holds vacuously.""",
+                f"{NS}.{U}") + cand_text + f"""
+/-- {step} for `{c['id']}`: no code has this shortening. -/
+""" + equiv_stmt7(Rn, n, t, hi_name, len(hi)) + f"""  exact (no_speciesN hY2 (by norm_num) hsh cand (by rw [{C}.len]; norm_num)).elim
+
+end {NS}.{U}
+"""
+            continue
+        forced = un["forced"]
+        assert forced == (len(L) == need)
+        sols = un["sols"]
+        N = len(L)
+        Lbs = [len(x) for x in Ls]
+        groups, segsU, rootU = [], [], None
+        full_l = f"(2 ^ {C}.L.length - 1)"
+        conf_l = ec_conf(full_l)
+        okL = f"(fun P => patOk {n} {k} P && noHitM MR (2 ^ {NR} - 1) P)"
+        if forced:
+            assert not un["records"] and len(sols) == 1 and sols[0] == (1 << N) - 1
+            out[f"{dirp}/{U}.lean"] = mod_head(
+                ["MdsQ9.Chain.Forced"] + cmods, f"{step}: the forced union of `{c['id']}`",
+                f"""`{Rn}` has exactly `9^{t + 1} − 9^{t} = {need}` candidates, so every extension uses all of
+them (`prefN_forced`, `MdsQ9/Chain/Forced.lean`, in `E{q}`).""",
+                f"{NS}.{U}") + cand_text + f"\nend {NS}.{U}\n"
+        else:
+            okP_py = lambda P, R=R: pat_ok(P, n, k) and all(not all(dgt(a, j) == v for j, v in P) for a in R)
+            ec = EC7(L, n, Tu, okP_py, set(sols))
+            rootU, segsU, statesU, leavesU = ec_tree(ec, un["records"], seg_u)
+            groups = seg_groups(segsU, per_mod)
+            if local_u:
+                gofU, startU, homeU, sharedU, entriesU = local_tree(segsU, leavesU, groups)
+            MR = fast_masks(R, n)
+            H = f"(patMask M {full_l})"
+            out[f"{dirp}/{U}.lean"] = mod_head(
+                ["MdsQ9.Chain.LayersC", "MdsQ9.Chain.Forced", f"MdsQ9.Chain.{lo_ok}"] +
+                (["MdsQ9.Chain.Slice16"] if N > BIG7 else []) + cmods,
+                f"{step}: the union cover of `{c['id']}`",
+                f"""The search of `union_solsC` (`MdsQ9/Chain/LayersC.lean`) over the candidates `{C}.L`:
+every conflict-free set of candidates that hits all patterns of {k} columns missed by `{Rn}`
+(test by the column masks `MR` of `{Rn}`, `noHitM`) is one of the {len(sols)} listed sets `sols`
+(bit sets over the candidates). The tree below the root is cut into {len(segsU)} segments (`ecTo`,
+`MdsQ9/Chain/Closed.lean`) between search states `X<k>`; the segments are checked
+in `{U}s0 … {U}s{max(len(groups) - 1, 0)}`. {"The states used by several of these modules are listed here, the others in the module that uses them." if local_u else "The states are listed here."}
+Long numbers are chunked (`jn`), the packed words are checked block by block (`packChk_append`).""",
+                f"{NS}.{U}") + cand_text + f"""
+theorem hRlen : {Rn}.length = {NR} := {Rn}_len
+
+/-- The column masks `mkMasks {n} {Rn}`. -/
+def MR : List (List ℕ) :=
+  {lean_ll_lit(MR)}
+
+""" + hm_rows7(n, Rn, NR, "hRlen", M="MR", h="hMR") + "\n" + pw_chain(f"{C}.L", Lbn, L) + "\n" + \
+                ec_base7(ec.M, Tu, rootU, okL, f"{C}.L", f"{C}.len", N, "sols",
+                         "The listed sets (bit sets over the candidates).", sols, n, k,
+                         blocks=(Lbn, Ls) if N > BIG7 else None) + f"""
+theorem hok : ∀ P, {okL} P = true → patOk {n} ({t} + 1) P = true ∧ noHit {Rn} P = true := by
+  intro P h
+  simp only [Bool.and_eq_true] at h
+  refine ⟨h.1, noHit_of_noHitM h.1 ?_⟩
+  rw [← hMR, hRlen]
+  exact h.2
+
+""" + hconf_thm(n, k, f"{C}.L", f"{C}.len") + "\n" + \
+                (tree_defs7(statesU) if not local_u else tree_defs7(statesU, sharedU)) + f"\nend {NS}.{U}\n"
+            extU = {}
+            # in the segment modules the length of the candidate list as a literal: the kernel
+            # would unpack the whole list for `C.L.length` in every segment theorem (2.5 GiB)
+            full_s = f"(2 ^ {N} - 1)" if local_u else full_l
+            conf_s = ec_conf(full_s)
+            H_s = f"(patMask M {full_s})"
+            ecc = lambda x: (f"ECClosed {H_s} {conf_s} {okL} sols\n      "
+                             f"{ref_text(x, conf_s, full_s)}")
+            for gi, group in enumerate(groups):
+                if not local_u:
+                    body = seg_thms7(segsU, group, H, conf_l, okL, full_l, k)
+                    doc = ""
+                else:
+                    mine = [x for x in sorted(homeU) if homeU[x] == gi]
+                    body = tree_defs7(statesU, mine) + "\n" + seg_thms7(segsU, group, H_s, conf_s, okL, full_s, k)
+                    for j in group:
+                        if j in entriesU:
+                            extU[j], txt = local_cl_text(segsU, leavesU, startU, homeU, gi, j, ecc)
+                            body += "\n" + txt
+                    doc = (" The search states used only here are defined here; `cl<j>` closes the "
+                           "entry segments (`ecClosed_of_ecTo`).")
+                out[f"{dirp}/{U}s{gi}.lean"] = mod_head(
+                    [f"{NS}.{U}"], f"{step}: segments of the union cover of `{c['id']}`, part {gi}",
+                    f"Segments {group[0]} … {group[-1]} of the search below `{U}.root`. Checker: `ecTo`, "
+                    f"`MdsQ9/Chain/Closed.lean`." + doc,
+                    f"{NS}.{U}") + body + f"\nend {NS}.{U}\n"
+        st["union_segments"] = len(segsU)
+        st["union_modules"] = len(groups)
+        # ---- the solutions
+        smods, cases, imports = [], [], []
+        for si, sd in enumerate(un["split"]):
+            m = sols[si]
+            assert sd["mask"] == m
+            Lw = [e for i, e in enumerate(L) if m >> i & 1]
+            assert len(Lw) == need
+            layers = sd["layers"]
+            ecl = EC7(Lw, n, Tl, lambda P: pat_ok(P, n, t), set(layers))
+            rootl, segsL, statesL, leavesL = ec_tree(ecl, sd["records"], seg_l)
+            PG = fast_pack(sd["colors"], 4)
+            part_ok(layers, PG, len(Lw))
+            r = sd["cls"]
+            D = hi[r]["words"]
+            Yw = R + [w + 9 ** n * g for w, g in zip(Lw, sd["colors"])]
+            iso = sd["iso"]
+            sim_iso(iso["sigma"], iso["pi"], D, iso["index"], Yw, n + 1)
+            S = f"S{q}_{si}"
+            smods.append(S)
+            okl = f"(patOk {n} {t})"
+            fulll = f"(2 ^ Lw.length - 1)" if not local_u else f"(2 ^ {len(Lw)} - 1)"  # see `full_s`
+            confl = ec_conf(fulll)
+            Hl = f"(patMask M {fulll})"
+            lgroups = seg_groups(segsL, per_mod)
+            st["layers"].append({"records": len(sd["records"]), "segments": len(segsL), "modules": len(lgroups),
+                                 "cls": hi[r]["id"]})
+            if forced:
+                lw_text = f"""/-- All candidates (forced). -/
+def Lw : List ℕ := {C}.L
+
+theorem hLw : {C}.L = Lw := rfl
+
+theorem len : Lw.length = {len(Lw)} := {C}.len
+"""
+                Lwn = Lbn
+            else:
+                sizes = [sum(1 for i in range(sum(Lbs[:b]), sum(Lbs[:b + 1])) if m >> i & 1) for b in range(len(Lbs))]
+                txt, Lwn = plist_blocks("Lw", Lw, f"The candidates in the set `{U}.sols[{si}]`", sizes=sizes)
+                lw_text = txt + "\n" + fb_chain(f"{U}.sols.getD {si} 0", Lbn, "Lw", Lwn, f"{C}.L") + "\n" + \
+                    len_thm("len", "Lw", Lwn, len(Lw), nil=True)
+            out[f"{dirp}/{S}.lean"] = mod_head(
+                ["MdsQ9.Chain.LayersC", "MdsQ9.Chain.Forced", f"MdsQ9.Chain.{hi_mod}", f"MdsQ9.Chain.{lo_ok}",
+                 f"{NS}.{U}"],
+                f"{step}: solution {si} of the union cover of `{c['id']}`, its layers and `{hi[r]['id']}`",
+                f"""`Lw`: the {len(Lw)} candidates {"in the set `" + U + ".sols[" + str(si) + "]`" if not forced else "(all of them, forced)"}. The search of
+`layers_isoC` (`MdsQ9/Chain/LayersC.lean`): every conflict-free set of them that hits all
+patterns of {t} columns is one of the 8 sets `layers`, which partition `Lw`; `PG` the class of
+each vertex. The tree below the root is cut into segments (search states `X<k>` here, segments
+in `{S}s0 … {S}s{max(len(lgroups) - 1, 0)}`). `Xl`: the isomorphism from `{hi[r]['id']}`
+(`{hi_name}W{r}`) to `Y_g = ({Rn} × {{0}}) ∪ {{(w_v, g v)}}`. Checkers: `MdsQ9/Chain/Cover.lean`,
+`Closed.lean`, `IsoN.lean`.""",
+                f"{NS}.{S}") + lw_text + "\n" + pw_chain("Lw", Lwn, Lw) + "\n" + \
+                ec_base7(ecl.M, Tl, rootl, okl, "Lw", "len", len(Lw), "layers",
+                         "The 8 layers (bit sets over `Lw`).", layers, n, t) + "\n" + \
+                hconf_thm(n, t, "Lw", "len") + "\n" + part_defs7(PG, len(Lw), "Lw", "len") + "\n" + \
+                f"theorem hRlen : {Rn}.length = {NR} := {Rn}_len\n\n" + \
+                iso_text7(fast_pack(R, 32), NR, iso["sigma"], iso["pi"], iso["index"], n, Rn, f"hlt{lo_name}_{q}",
+                          "Lw", "len", f"{hi_name}W{r}", hi_blocks[r]) + "\n" + tree_defs7(statesL) + \
+                f"\nend {NS}.{S}\n"
+            for gi, group in enumerate(lgroups):
+                out[f"{dirp}/{S}s{gi}.lean"] = mod_head(
+                    [f"{NS}.{S}"], f"{step}: segments of the layer search of `{S}`, part {gi}",
+                    f"Segments {group[0]} … {group[-1]} of the search below `{S}.root`. Checker: `ecTo`, "
+                    f"`MdsQ9/Chain/Closed.lean`.",
+                    f"{NS}.{S}") + seg_thms7(segsL, group, Hl, confl, okl, fulll, t) + f"\nend {NS}.{S}\n"
+                imports.append(f"{NS}.{S}s{gi}")
+            full_w = f"(2 ^ {S}.Lw.length - 1)"
+            conf_w = f"(fun u => confMask {S}.M {full_w} (slotW {S}.PW 32 u) {S}.Ts)"
+            hsubl = f"""    have hsub{si} : ∀ i < {S}.root.2.length, ECClosed (patMask {S}.M {full_w}) {conf_w} (patOk {n} {t})
+        {S}.layers (ecChild {conf_w} 0 {full_w} ({S}.root.2.getD i 0)) := by
+{f"      rw [{S}.len]" + chr(10) if local_u else ""}      intro i hi
+      rw [show {S}.root.2.length = {len(rootl[1])} from rfl] at hi
+      interval_cases i
+      exacts [{", ".join(tree_closed(segsL, leavesL, ("root", cc), f"{S}.") for cc in range(len(rootl[1])))}]
+"""
+            if forced:
+                pre = f"""  · rw [{S}.hLw] at hL
+    have hnd : {S}.Lw.Nodup := {C}.nd
+    have hlt : ∀ a ∈ {S}.Lw, a < 9 ^ {n} := all_lt {C}.lt
+"""
+                nd_args = "hnd hlt"
+            else:
+                pre = f"""  · rw [{S}.hLw] at hL
+    have hsl : {S}.Lw.Sublist {C}.L := by rw [← {S}.hLw]; exact filterBits_sublist _ _
+"""
+                nd_args = "(hsl.nodup hnd) (fun a ha => hlt a (hsl.subset ha))"
+            cases.append(pre + hsubl + f"""    refine ⟨{r}, by norm_num, ?_⟩
+    rw [{hi_name}_eq{r}]
+    exact equiv_of_layersC (n := {n}) (t := {t}) (by norm_num) hY σ π hsh hL
+      {nd_args} {S}.hPW {S}.hPR {S}.hRlt {S}.hM
+      (conf := {conf_w}) {S}.hconf {S}.hroot hsub{si} {S}.hpb {S}.hpc {S}.hsig {S}.hpi {S}.hiso {S}.hXl
+      (le_of_eq (hY.1.trans (card{hi_name}_{r}).symm))""")
+        E = f"E{q}"
+        imps = [f"MdsQ9.Chain.{hi_ok_mod}", f"{NS}.{U}"] + [f"{NS}.{U}s{gi}" for gi in range(len(groups))] + \
+            [f"{NS}.{mm}" for mm in smods] + imports
+        hsub = ""
+        if forced:
+            proof = f"""  have hL := prefN_forced (by norm_num) hY2 hsh cand (by rw [{C}.len]; norm_num)
+  refine ?_
+""" + "\n".join(cases) + "\n"
+        else:
+            if rootU[1]:
+                hsub_proof = f"""{f"  rw [{C}.len]" + chr(10) if local_u else ""}  intro i hi
+  rw [show root.2.length = {len(rootU[1])} from rfl] at hi
+  interval_cases i
+  exacts [{", ".join(tree_closed(segsU, leavesU, ("root", cc), "") if not local_u else
+                    local_closed(startU, extU, ("root", cc)) for cc in range(len(rootU[1])))}]"""
+            else:
+                hsub_proof = """  intro i hi
+  rw [show root.2.length = 0 from rfl] at hi
+  exact absurd hi (Nat.not_lt_zero i)"""
+            hsub = f"""/-- The children of the root are closed (form of the hypothesis `hsub` of `union_solsC`). -/
+theorem hsub : ∀ i < root.2.length, ECClosed (patMask M {full_l}) {conf_l} {okL} sols
+    (ecChild {conf_l} 0 {full_l} (root.2.getD i 0)) := by
+{hsub_proof}
+"""
+            proof = f"""  have hnd := {C}.nd
+  have hlt := all_lt {C}.lt
+  obtain ⟨m, hm, hL⟩ := union_solsC (by norm_num) hY2 hsh cand hnd hlt hM
+    (conf := {conf_l}) hconf (okP := {okL}) hok hroot hsub
+"""
+            if sols:
+                proof += f"""  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hm
+  rw [← List.getD_eq_getElem _ 0 hi] at hL
+  rw [show sols.length = {len(sols)} from rfl] at hi
+  interval_cases i
+""" + "\n".join(cases) + "\n"
+            else:
+                proof += "  simp [sols] at hm\n"
+        out[f"{dirp}/{E}.lean"] = mod_head(
+            imps, f"{step}: the codes over `{c['id']}`",
+            f"""Every code whose normalized shortening is `{Rn}` is equivalent to one of `{hi_name} r`:
+{"its prefixes are all candidates (`prefN_forced`), and they give the code class (`equiv_of_layersC`, data in `" + smods[0] + "`)." if forced else (
+  "its prefixes are one of the " + str(len(sols)) + " listed sets of `" + U + "` (`union_solsC`, the chains closed segment by segment), and each set gives the code\nclass (`equiv_of_layersC`, data in `" + smods[0] + "` …)." if sols else
+  "its prefixes would be one of the listed sets of `" + U + "` (`union_solsC`), but the search below the root of `" + U + "` finds\nnone: there is no such code.")}""",
+            f"{NS}.{U}") + hsub + f"""
+/-- {step} for `{c['id']}`. -/
+""" + equiv_stmt7(Rn, n, t, hi_name, len(hi)) + proof + f"""
+end {NS}.{U}
+"""
+        ends.append(f"{NS}.{E}")
+    return out, species, ends, stats
+
+
+
+def tab16_slices_text(Rn, R, names, rows, top, rootc, s):
+    """As `tab16_rows_text`, for a code of 59 049 words: every table is checked slice by slice,
+    one theorem per block of `Rn` (1024 words) and row (`slice16`, `MdsQ9/Chain/Slice16.lean`);
+    the slices are joined along the balanced block tree of `Rn`."""
+    bs = blocks_of(R)
+    assert len(bs) == len(names)
+    N = len(R)
+    offs, o = [], 0
+    for x in bs:
+        offs.append(o)
+        o += len(x)
+    nodes = []  # length theorems of the left subtrees: (name, leaves, length)
+    lens = {}
+
+    def tree(lo, hi):
+        """(shape, offset, length) of the leaves lo .. hi - 1, split as `bal`."""
+        if hi - lo == 1:
+            return ("leaf", lo), offs[lo], len(bs[lo])
+        h = lo + (hi - lo + 1) // 2
+        tl, ol, nl = tree(lo, h)
+        tr, _, nr = tree(h, hi)
+        if h - lo == 1:
+            ln = f"len_{lo}"
+            if (lo, h) not in lens:
+                lens[(lo, h)] = ln
+                nodes.append((ln, names[lo:h], nl))
+        elif (lo, h) not in lens:
+            lens[(lo, h)] = f"len_{lo}_{h}"
+            nodes.append((lens[(lo, h)], names[lo:h], nl))
+        return ("node", tl, tr, lens[(lo, h)], ol, nl, nr), ol, nl + nr
+
+    shape, _, total = tree(0, len(names))
+    assert total == N
+
+    def term(t, leaf, f):
+        if t[0] == "leaf":
+            return leaf(t[1])
+        _, tl, tr, ln, o1, n1, n2 = t
+        return (f"(slice16 (f := {f}) (o1 := {o1}) (o2 := {o1 + n1}) (n1 := {n1}) (n2 := {n2}) (n := {n1 + n2}) hf {ln}"
+                f" rfl rfl\n      {term(tl, leaf, f)}\n      {term(tr, leaf, f)})")
+
+    out = [f"""/-- Tables `tab16 {Rn} j v` (row `j`, entry `v`). -/
+def rows : List (List ℕ) :=
+  {lean_ll_lit(rows)}
+
+/-- `top16 {Rn}`. -/
+def TOP : ℕ :=
+  {lit(top)}
+
+/-- `root16 {7 - s} {Rn}`. -/
+def S0 : ℕ :=
+  {lit(rootc)}
+"""]
+    for nm, leaves, n in nodes:
+        out.append(f"theorem {nm} : {bal(leaves)}.length = {n} := by\n"
+                   f"  simp only [{', '.join(leaves)}, {'List.length_append, ' if len(leaves) > 1 else ''}length_unpackL]\n")
+    out.append(f"theorem hX : ∀ k < {len(rows)}, ∀ v < 9, (rows.getD k []).getD v 0 < 16 ^ {N} := by\n"
+               f"  decide +kernel\n")
+    out.append(f"theorem hXT : TOP < 16 ^ {N} ∧ S0 < 16 ^ {N} := by decide +kernel\n")
+    for b, nm in enumerate(names):
+        out.append(f"theorem t_{b} : TOP / 16 ^ {offs[b]} % 16 ^ {len(bs[b])} = top16 {nm} := by\n"
+                   f"  decide +kernel\n")
+        out.append(f"theorem r_{b} : S0 / 16 ^ {offs[b]} % 16 ^ {len(bs[b])} = root16 (7 - {s}) {nm} := by\n"
+                   f"  decide +kernel\n")
+    for j in range(len(rows)):
+        for b, nm in enumerate(names):
+            out.append(f"theorem s{j}_{b} : ∀ v < 9, (rows.getD {j} []).getD v 0 / 16 ^ {offs[b]} % 16 ^ {len(bs[b])} =\n"
+                       f"    tab16 {nm} {j} v := by\n  decide +kernel\n")
+    out.append(f"""theorem hTOP : TOP = top16 {Rn} := by
+  suffices h : ∀ X, X = TOP → X = top16 {Rn} from h TOP rfl
+  intro X hX
+  have hf := top16_append
+  rw [{Rn}]
+  exact eq_of_slice16 (f := top16) (by rw [hX]; exact hXT.1)
+    {term(shape, lambda b: f"(slice_of_eq hX t_{b})", "top16")}
+
+theorem hS0 : S0 = root16 (7 - {s}) {Rn} := by
+  suffices h : ∀ X, X = S0 → X = root16 (7 - {s}) {Rn} from h S0 rfl
+  intro X hX
+  have hf := root16_append (7 - {s})
+  rw [{Rn}]
+  exact eq_of_slice16 (f := root16 (7 - {s})) (by rw [hX]; exact hXT.2)
+    {term(shape, lambda b: f"(slice_of_eq hX r_{b})", f"root16 (7 - {s})")}
+""")
+    for j in range(len(rows)):
+        f = f"fun R => tab16 R {j} v"
+        out.append(f"""theorem row{j} : ∀ v < 9, (rows.getD {j} []).getD v 0 = tab16 {Rn} {j} v := by
+  intro v hv
+  have hf : ∀ A B : List ℕ, tab16 (A ++ B) {j} v = tab16 A {j} v + 16 ^ A.length * tab16 B {j} v :=
+    fun A B => tab16_append A B {j} v
+  rw [{Rn}]
+  exact eq_of_slice16 (f := {f}) (hX {j} (by norm_num) v hv)
+    {term(shape, lambda b: f"(s{j}_{b} v hv)", f"({f})")}
+""")
+    out.append(f"""theorem hrows : rows.length = {len(rows)} ∧ ∀ k < {len(rows)}, ∀ v < 9, (rows.getD k []).getD v 0 = tab16 {Rn} k v := by
+  refine ⟨rfl, fun k hk => ?_⟩
+  interval_cases k
+  exacts [{", ".join(f"row{j}" for j in range(len(rows)))}]
+""")
+    return "\n".join(out)
+
+
+def count7_files(d, blocks, NS="MdsQ9.Cert.K7N", dirp="MdsQ9/Cert/K7N"):
+    out, counts, stats = {}, [], []
+    for r, c in enumerate(d["t5"]):
+        R, L = c["words"], d["cands5"][r]
+        Rn = f"rep5_5W{r}"
+        assert len(L) <= 9 ** 6 - 9 ** 5 and len(set(L)) == len(L)
+        rows, top, rootc = tables16(R, 9, 5)
+        _, _, _, nodes, Ls = sim_dfs16_4(R, L, 9, 5)
+        print(f"count7 {c['id']}: {len(L)} candidates, {nodes} dfs nodes", file=sys.stderr)
+        stats.append({"id": c["id"], "cands": len(L), "dfs": nodes})
+        N = f"N{r}"
+        out[f"{dirp}/{N}R.lean"] = mod_head(
+            ["MdsQ9.Chain.Slice16", "MdsQ9.Chain.Reps55", "MdsQ9.Chain.Forced"], f"The count of t = 7: tables of `{c['id']}`",
+            f"""Tables `tab16 {Rn} j v` of the candidate checker with 4-bit counters
+(`MdsQ9/Chain/Cand16.lean`), its top bits and the counters at the root (start value 2, i.e.
+`s = 5`), each checked slice by slice: one theorem per block of 1024 words of `{Rn}` and row,
+joined along the balanced block tree (`slice16`, `MdsQ9/Chain/Slice16.lean`).""",
+            f"{NS}.{N}") + tab16_slices_text(Rn, R, blocks[r], rows, top, rootc, 5) + f"\nend {NS}.{N}\n"
+        mods = []
+        for v in range(9):
+            for kk in range(3):
+                ws = range(3 * kk, 3 * kk + 3)
+                mod = f"{N}_{v}_{kk}"
+                mods.append(f"{NS}.{mod}")
+                body = []
+                for w in ws:
+                    body.append(f"""/-- The candidates of the branches `({v}, {w}, x, y)`, sublist `9 x + y`. -/
+def L{w} : List (List ℕ) :=
+  {lean_ll(Ls[v][w])}
+""")
+                    body += [f"""theorem b{w}_{x}_{y} : branch4 TOP rows S0 {v} {w} {x} {y} (L{w}.getD (9 * {x} + {y}) []) = true := by
+  decide +kernel
+""" for x in range(9) for y in range(9)]
+                    body.append(f"""theorem hb{w} : ∀ x < 9, ∀ y < 9, branch4 TOP rows S0 {v} {w} x y (L{w}.getD (9 * x + y) []) = true := by
+  intro x hx y hy
+  interval_cases x <;> interval_cases y
+  exacts [{", ".join(f"b{w}_{x}_{y}" for x in range(9) for y in range(9))}]
+""")
+                out[f"{dirp}/{mod}.lean"] = mod_head(
+                    [f"{NS}.{N}R"], f"The count of t = 7: `{c['id']}`, branches `({v}, {ws[0]} … {ws[-1]}, x, y)`",
+                    f"""`L<w>`: the candidates with digits 0, 1 equal to `{v}, w`, in 81 sublists by the digits 2
+and 3 (`branch4`, `MdsQ9/Chain/Cand16.lean`), {sum(len(b) for w in ws for b in Ls[v][w])} words.""",
+                    f"{NS}.{N}.B{v}") + "set_option maxRecDepth 100000\n\n" + "\n".join(body) + f"\nend {NS}.{N}.B{v}\n"
+        tot = len(L)
+        out[f"{dirp}/{N}.lean"] = mod_head(
+            ["MdsQ9.Chain.Count"] + mods, f"The count of t = 7: the candidates of `{c['id']}`",
+            f"""`count`: at most `9⁶ − 9⁵ = 472392` words of length 9 agree with every word of `rep5_5 {r}`
+in at most 5 coordinates: the {tot} words of `Ls` (`cand16_4`, `card_candSet_le`).""",
+            f"{NS}.{N}") + f"""/-- The candidates, by the digits 0 and 1. -/
+def Ls : List (List (List (List ℕ))) :=
+  [{",\n   ".join("[" + ", ".join(f"B{v}.L{w}" for w in range(9)) + "]" for v in range(9))}]
+
+theorem hb : ∀ v < 9, ∀ w < 9, ∀ x < 9, ∀ y < 9,
+    branch4 TOP rows S0 v w x y (((Ls.getD v []).getD w []).getD (9 * x + y) []) = true := by
+  intro v hv w hw
+  interval_cases v <;> interval_cases w
+  exacts [{", ".join(f"B{v}.hb{w}" for v in range(9) for w in range(9))}]
+
+theorem len : (Ls.map fun a => (a.map fun b => (b.map List.length).sum).sum).sum = {tot} := by
+  decide +kernel
+
+/-- **The count for `{c['id']}`.** -/
+theorem count : (candSet 5 (rep5_5 {r})).card ≤ 9 ^ 6 - 9 ^ 5 := by
+  refine (card_candSet_le (L := Ls.flatten.flatten.flatten) fun u hu => cand16_4 9 5 (by norm_num)
+    (by norm_num) {Rn} rows TOP S0 Ls hrows hTOP hS0 hb u fun a ha => hu _ (mem_ofList.mpr ⟨a, ha, rfl⟩)).trans ?_
+  rw [length_flatten3, len]
+  norm_num
+
+end {NS}.{N}
+"""
+        counts.append(f"{NS}.{N}")
+    out[f"{dirp}/All.lean"] = mod_head(
+        counts, "The count of t = 7: all classes",
+        "`count`: each `rep5_5 r` has at most `9⁶ − 9⁵` candidates (`N<r>`).", NS) + f"""theorem count (r : ℕ) (hr : r < 3) : (candSet 5 (rep5_5 r)).card ≤ 9 ^ 6 - 9 ^ 5 := by
+  interval_cases r
+  exacts [{", ".join(f"{a}.count" for a in counts)}]
+
+end {NS}
+"""
+    return out, stats
+
+
+def all7_file(step, NS, species, ends, n, t, lo_name, nlo, hi_name, nhi, extra_imports, doc):
+    return mod_head(extra_imports + species + ends, f"{step}: all classes", doc, NS) + f"""theorem species {{Y : Finset (Fin {n + 1} → Fin 9)}} (hY : IsCode Y (9 ^ {t + 1}) {n - t + 1})
+    (σ : Equiv.Perm (Fin {n})) (π : Fin {n} → Equiv.Perm (Fin 9)) (q : ℕ) (hq : q < {nlo})
+    (hsh : shorten (Y.image (extMap σ π)) = {lo_name} q) : ∃ r < {nhi}, CodeEquiv Y ({hi_name} r) := by
+  interval_cases q
+""" + "\n".join(f"  · exact {a}.equiv hY σ π (hsh.trans {lo_name}_eq{q})" for q, a in enumerate(species)) + f"""
+
+end {NS}
+"""
+
+
+def generate7():
+    da, db, dn = load_step("k7a"), load_step("k7b"), load_step("k7n")
+    out = {}
+    assert [c["id"] for c in da["lo"]] == [f"n07k3-{i:02d}" for i in range(1, 7)]
+    assert [c["words"] for c in da["hi"]] == [c["words"] for c in db["lo"]]
+    assert [c["words"] for c in db["hi"]] == [c["words"] for c in dn["t5"]]
+    out["MdsQ9/Chain/Reps35.lean"], b35 = reps_t7_file(
+        "rep3_5", da["lo"], 7, 729, "The six `(7, 9³, 5)` codes `n07k3-01 … 06` (the classes of the hypothesis H7)",
+        False)
+    out["MdsQ9/Chain/Reps35Ok.lean"] = reps_t7_ok_file("rep3_5", 6, 7, 729, 5, "Reps35", True,
+                                                       [c["words"] for c in da["lo"]])
+    out["MdsQ9/Chain/Reps45.lean"], b45 = reps_t7_file(
+        "rep4_5", da["hi"], 8, 6561, "The six `(8, 9⁴, 5)` codes `n08k4-01 … 06`", True)
+    out["MdsQ9/Chain/Reps45Ok.lean"] = reps_t7_ok_file("rep4_5", 6, 8, 6561, 5, "Reps45", False)
+    out["MdsQ9/Chain/Reps55.lean"], b55 = reps_t7_file(
+        "rep5_5", db["hi"], 9, 59049, "The three `(9, 9⁵, 5)` codes `n09k5-01 … 03`", True)
+    out["MdsQ9/Chain/Reps55Ok.lean"] = reps_t7_ok_file("rep5_5", 3, 9, 59049, 5, "Reps55", False)
+    o, sp, en, st2 = chain7(da, "K72", 7, 3, "rep3_5", "Reps35", "Reps35Ok", b35, "rep4_5", "Reps45", "Reps45Ok",
+                            b45, SEG7_2U, SEG7_2L, MOD7_2, "S")
+    out.update(o)
+    out["MdsQ9/Cert/K72/All.lean"] = all7_file(
+        "K7.2", "MdsQ9.Cert.K72", sp, en, 7, 3, "rep3_5", 6, "rep4_5", 6,
+        ["MdsQ9.Chain.Reps35", "MdsQ9.Chain.Reps45"],
+        "`species`: for every code `rep3_5 q`, an `(8, 9⁴, 5)` code with this normalized shortening is\n"
+        "equivalent to one of `rep4_5 r` (the theorems `equiv` of `U<q>` and `E<q>`).")
+    o, sp, en, st3 = chain7(db, "K73", 8, 4, "rep4_5", "Reps45", "Reps45Ok", b45, "rep5_5", "Reps55", "Reps55Ok",
+                            b55, SEG7_3U, SEG7_3, MOD7_3, "16", local_u=True)
+    out.update(o)
+    out["MdsQ9/Cert/K73/All.lean"] = all7_file(
+        "K7.3", "MdsQ9.Cert.K73", sp, en, 8, 4, "rep4_5", 6, "rep5_5", 3,
+        ["MdsQ9.Chain.Reps45", "MdsQ9.Chain.Reps55"],
+        "`species`: for every code `rep4_5 q`, a `(9, 9⁵, 5)` code with this normalized shortening is\n"
+        "equivalent to one of `rep5_5 r` (the theorems `equiv` of `U<q>` and `E<q>`).")
+    o, stn = count7_files(dn, b55)
+    out.update(o)
+    STATS7.update({"K72": st2, "K73": st3, "count": stn})
+    return out
+
+
+STATS7 = {}
+
+
 ASYNC_OFF = """@[expose] public section
 
 /- Each kernel check frees its memory when its declaration ends (STUFE5A §1.3). -/
@@ -2013,6 +3239,7 @@ def main(argv):
     out.update(generate5())
     out.update(generate6a())
     out.update(generate6b())
+    out.update(generate7())
     out = {rel: no_async(rel, text) for rel, text in out.items()}
     if "--check" in argv:
         bad = 0

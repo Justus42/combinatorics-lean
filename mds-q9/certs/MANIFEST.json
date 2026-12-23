@@ -31,10 +31,34 @@
    "inputs": "data/mds_q9 (classes.json, codes/*.txt.gz)",
    "sha256": "8cfa9e0e7b726513204a81a7f6080bc1b5ade5fa4bec77f3db07cdf926eea59c",
    "source_path": "scripts/fernziel/lean_export/out/k6b.json"
+  },
+  "k7a.json": {
+   "command": "python3 scripts/fernziel/lean_export/export.py k7a",
+   "commit": "090e36360b4bd0b28bb2ba565a6453194302bd59",
+   "exporter_sha256": "81c33e37597c4ffa3704817b81111b9405d4ca976f99c706eb202cf89aefba35",
+   "inputs": "data/mds_q9 (classes.json, codes/*.txt.gz)",
+   "sha256": "5bd666d525d53b52357e612c2e6cab727cc666c043a064c11f925f44fa9860d5",
+   "source_path": "scripts/fernziel/lean_export/out/k7a.json"
+  },
+  "k7b.json": {
+   "command": "python3 scripts/fernziel/lean_export/export.py k7b",
+   "commit": "090e36360b4bd0b28bb2ba565a6453194302bd59",
+   "exporter_sha256": "81c33e37597c4ffa3704817b81111b9405d4ca976f99c706eb202cf89aefba35",
+   "inputs": "data/mds_q9 (classes.json, codes/*.txt.gz)",
+   "sha256": "5e9377b7bb86146e483e453357bed3581172458e2a8cf3cc90f2168d6c836a18",
+   "source_path": "scripts/fernziel/lean_export/out/k7b.json"
+  },
+  "k7n.json": {
+   "command": "python3 scripts/fernziel/lean_export/export.py k7n",
+   "commit": "090e36360b4bd0b28bb2ba565a6453194302bd59",
+   "exporter_sha256": "81c33e37597c4ffa3704817b81111b9405d4ca976f99c706eb202cf89aefba35",
+   "inputs": "data/mds_q9 (classes.json, codes/*.txt.gz)",
+   "sha256": "cd21f186ef2be7b7e9993e70c56a526a4249ac4f14cb5a659d66524c0dcaae8b",
+   "source_path": "scripts/fernziel/lean_export/out/k7n.json"
   }
  },
  "source": {
-  "commit": "187e47171076da4620f4149cdaba885b53c1b93f",
+  "commit": "090e36360b4bd0b28bb2ba565a6453194302bd59",
   "repository": "Justus42/covering-arrays-theory"
  }
 }
