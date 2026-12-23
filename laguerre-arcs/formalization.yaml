@@ -21,11 +21,9 @@ project:
     at least seven. In Laguerre-plane language, Bisi and Rinaldi (2000) showed that a Miquelian
     Laguerre plane of odd order q >= 5 has no (q + 1)-arc (Sonnino 1995 for Laguerre planes on a
     quadratic cone); since every Laguerre plane of order 9 is Miquelian (Steinke 1992), this also
-    covers q = 9. For odd q >= 11 the question was open for
-    non-Miquelian planes and non-linear codes. We do not assert priority: a documented,
-    non-exhaustive literature search found no earlier proof of the unrestricted odd-order
-    statement, and the proof here uses neither linearity nor the Miquelian hypothesis
-    nor a classification of Laguerre planes.
+    covers q = 9. The proof here assumes neither linearity nor the Miquelian property and uses no
+    classification. Our documented, non-exhaustive search found no earlier proof of the
+    unrestricted odd-order statement. We make no priority claim.
     This project proves in Lean 4 with Mathlib, for every odd q, without any field, linearity,
     Desargues or Miquel assumption and without computation on concrete objects:
     (Theorem K, German "Satz K") a finite Laguerre plane of odd order q that has a (q + 1)-arc
@@ -39,7 +37,8 @@ project:
     MDS conjecture holds for such codes (with the known case q = 5, for all odd q >= 5);
     (oa_length_le) for odd q >= 7 and t >= 4 an index-one orthogonal array of strength t over q
     symbols has at most q + t - 3 columns; in the range 4 <= t < q this is one less than Bush's
-    bound (the same formula was known for even q not divisible by 36, Kounias and Petros 1975).
+    bound (Kounias and Petros 1975, Corollary 1, obtained n <= q + t - 3 for even q not divisible
+    by 36 and 4 <= t <= q).
     Fixing one point P of the putative arc, the proof compares, for every circle E not through P,
     the number of arc points on E with the number of tangents of the arc at P that touch E: a
     parity rule couples the two counts, index-one counting gives inequalities between their
@@ -135,8 +134,9 @@ sources:
     location: "Note di Matematica 15 (1995) 111-119, Lemma 4.1"
     relationship: background
     note: >-
-      Laguerre planes on a quadratic cone in PG(3, q), q odd: arcs have at most q points (the
-      classical case, via twisted cubics). Not used in the proof.
+      Treats arcs in Laguerre planes on a quadratic cone in PG(3, q); cited here for the classical
+      case in the range of odd q >= 5 (arcs have at most q points, via twisted cubics). Not used
+      in the proof.
     author_endorsement: not-contacted
   - title: "Es gibt keinen optimalen (n+2,3)-Code einer ungeraden Ordnung n"
     authors:
@@ -165,9 +165,9 @@ sources:
     location: "Annali di Matematica Pura ed Applicata 39 (1955) 357-379"
     relationship: background
     note: >-
-      The linear case of dimension 4: for odd q a (q + 1)-arc in PG(3, q) is a twisted cubic and
-      arcs have at most q + 1 points, so linear (q + 2, q^4, q - 1)_q codes do not exist. Cited
-      from secondary literature, not inspected. Not used in the proof.
+      The linear case of dimension 4: for odd prime powers q >= 5, the projective arc bound in
+      PG(3, q) excludes linear (q + 2, q^4, q - 1)_q codes. Cited from secondary literature, not
+      inspected. Not used in the proof.
     author_endorsement: not-contacted
   - title: "Orthogonal arrays of strength three and four with index unity"
     authors:
@@ -214,11 +214,11 @@ status:
     no_arc_laguerrePlane are satisfiable and that the non-existence statement of no_oa_four becomes
     false for q = 3, i.e. without its lower bound on q; the plausibility check q = 7 gives a
     Laguerre plane of order 7 and an orthogonal array of strength 4 and index one with q + 1 = 8
-    columns (doubly extended Reed-Solomon codes over ZMod 7, by interpolation). Both directions of
-    the translation between finite Laguerre planes in the axiomatic sense and orthogonal arrays of
-    strength 3 and index one are formalized: axiomatic plane with arc => orthogonal array with arc
-    in the proof of no_arc_laguerrePlane, orthogonal array => axiomatic plane of order q in
-    Additional.lean. Not formalized: the case q = 5 of the corollaries (known, see sources), the
+    columns (doubly extended Reed-Solomon codes over ZMod 7, by interpolation). The proof of
+    no_arc_laguerrePlane translates an axiomatic plane equipped with a (q + 1)-arc into a
+    strength-3 index-one orthogonal array with an arc. In the other direction, Additional.lean
+    constructs an axiomatic plane of order q from such an array on q + 1 columns for q >= 2,
+    without assuming an arc. The general generator count is not formalized. Not formalized: the case q = 5 of the corollaries (known, see sources), the
     count that a finite Laguerre plane of order q has q + 1 generators (not needed: the
     translation uses only the q + 1 generators through the points of the arc), the converse
     direction orthogonal array => MDS code (not needed), and the remarks on the literature.
@@ -379,8 +379,8 @@ alignment:
       module: "Challenge"
       status: "complete"
       note: >-
-        Proved from no_arc (LaguerreArcs/Axiomatic.lean): number the q + 1 generators through the
-        points of the arc and the q points on each of them by Fin q; the words of the circles form
+        Proved from no_arc (LaguerreArcs/Axiomatic.lean): index the q + 1 generators through the
+        arc points by Fin (q + 1) and label the q points on each selected generator by Fin q; the words of the circles form
         an orthogonal array of strength 3 and index one, and the arc gives a word with at most
         three agreements with every circle.
     - source: "T4_X_EBENE_FABLE.md, section 4, Corollary 2 (German: Folgerung 2) (odd q >= 7), MDS-code form"
