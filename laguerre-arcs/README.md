@@ -139,13 +139,15 @@ No `sorry` outside `Challenge.lean` (the statements), no `native_decide`.
   `q ≥ 7` and `4 ≤ t < q`.
 * **Known cases.** Miquelian Laguerre planes of odd order `q ≥ 5` have no `(q + 1)`-arc (Bisi and
   Rinaldi 2000, Prop. 2, via conics and Segre's theorem). Laguerre planes of order 5, 7 and 9 are
-  classified and Miquelian (Steinke 1992 for order 9), so `q = 5, 7, 9` were known. For codes:
-  `q = 5` (Kounias and Petros 1975) and `q ∈ {5, 7}` (Kokkala, Krotov and Östergård 2015, computer
-  classification); linear codes for all odd `q` (Segre 1955). The formula `q + t − 3` appears in
-  Kounias and Petros (1975, Cor. 1) for even `q` not divisible by 36, a different range.
-* **New** (to our knowledge): the field-free statement for every odd order, which covers
-  non-Miquelian Laguerre planes and non-linear codes without any classification; the first open
-  case was `q = 11`.
+  classified and Miquelian (Steinke 1992 for order 9; see the survey in Monzillo, Penttila and
+  Siciliano, Des. Codes Cryptogr. 92 (2024), §1.3), so `q = 5, 7, 9` were known. For codes:
+  `q = 5` (Maneri and Silverman 1966; Kounias and Petros 1975) and `q ∈ {5, 7}` (Kokkala, Krotov and Östergård 2015, computer
+  classification). For odd prime powers `q ≥ 5`, the projective arc bound in PG(3, q) excludes
+  linear `(q + 2, q⁴, q − 1)_q` codes (Segre 1955). Kounias and Petros (1975, Cor. 1) obtained
+  `n ≤ q + t − 3` for even `q` not divisible by 36 and `4 ≤ t ≤ q`, a different range.
+* **This project**: the proof assumes neither linearity nor the Miquelian property and uses no
+  classification. Our documented, non-exhaustive search found no earlier proof of the unrestricted
+  odd-order statement. We make no priority claim.
 * **Older terminology.** In the language of Heise and Karzel (1972) an index-one orthogonal array
   of strength 4 with `q + 2` columns is a Laguerre 2-structure of order `q`; `no_oa_four` excludes
   them for odd `q ≥ 7`. Heise (1978) excluded strength 3 with `q + 2` columns (and strength 4 with
