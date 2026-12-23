@@ -3155,8 +3155,12 @@ theorem hb : ∀ v < 9, ∀ w < 9, ∀ x < 9, ∀ y < 9,
   interval_cases v <;> interval_cases w
   exacts [{", ".join(f"B{v}.hb{w}" for v in range(9) for w in range(9))}]
 
+{"".join(f"theorem cnt_{v}_{w} : (B{v}.L{w}.map List.length).sum = {sum(len(x) for x in Ls[v][w])} := by decide +kernel{chr(10)}" for v in range(9) for w in range(9))}
+/-- The number of candidates, from the 81 sublists (one kernel check each: all {tot} words in one
+check need more than 7 GiB). -/
 theorem len : (Ls.map fun a => (a.map fun b => (b.map List.length).sum).sum).sum = {tot} := by
-  decide +kernel
+  norm_num only [Ls, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    {", ".join(f"cnt_{v}_{w}" for v in range(9) for w in range(9))}]
 
 /-- **The count for `{c['id']}`.** -/
 theorem count : (candSet 5 (rep5_5 {r})).card ≤ 9 ^ 6 - 9 ^ 5 := by
