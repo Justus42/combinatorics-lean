@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "DiagonalExcess.b2_bound",
+    "DiagonalExcess.lhsB2_strictMonoOn",
+    "DiagonalExcess.excess_ge_fB2",
+    "DiagonalExcess.fB2_le_max",
+    "DiagonalExcess.fB2_at_max",
+    "DiagonalExcess.lower_bound",
+    "DiagonalExcess.excess_ge_middle",
+    "DiagonalExcess.upper_bound",
+    "DiagonalExcess.upper_bound_explicit"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
