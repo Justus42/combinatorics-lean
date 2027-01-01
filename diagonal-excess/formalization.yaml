@@ -1,0 +1,352 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Registry entry candidate of the project diagonal-excess (entry D of the build plan, stage 1:
+# D1-D5): the nine theorems of Challenge.lean (comparator.json). Not submitted; the preflight is
+# predictive only. Stage 2 (D6, the corner bound (6) of Nr. 315) is not part of this version.
+version: "v0.4"
+
+project:
+  name: "Covering arrays on the diagonal k = t + 2: the excess over q^t has order q^(t-1)"
+  description: >-
+    We prove the following results in Lean 4 with Mathlib for covering arrays CA(N; t, k, q) over
+    an alphabet of q symbols, without assuming a field structure or linearity for the lower bounds.
+    Repeated rows are allowed; the excess is N - q^t.
+    (b2_bound, lhsB2_strictMonoOn) Satz B2: for t >= q >= 2 every CA(N; t, t + 2, q) satisfies an
+    explicit integer inequality in the excess x = N - q^t, whose left side is strictly increasing
+    in x >= 0, so it determines the least admissible excess exactly.
+    (excess_ge_fB2, fB2_le_max, fB2_at_max) Its closed form: (N - q^t)/q^t >= f_q(t) =
+    (q - 1)(t + 1 - q)/(q C(t + 1, 2) + t + 1 - q), and the maximum of f_q over t >= q is
+    (q - 1)/(2q^2 - q + 1), attained at t = 2q - 2 and t = 2q - 1.
+    (lower_bound) For q >= 2, r >= 2 and t >= 2q - 2 every CA(N; t, t + r, q) has
+    (2q^2 - q + 1)(N - q^t) >= (q - 1) q^t, so the excess is at least (1/2 - o(1)) q^(t-1).
+    (excess_ge_middle) For q >= 3 and q <= t <= 2q - 2, (N - q^t)/q^t >= (t - q + 1)/(3q^2).
+    (upper_bound, upper_bound_explicit) If q = s + 1 for a finite field of order s and r >= 1,
+    there is a CA(N; t, t + r, q) with N - q^t <= q^t((1 + 1/s)^r s/(s - 1) - 1), i.e. an excess
+    of at most (r + 1 + O(1/q)) q^(t-1).
+    Background. For prime powers q and t <= q - 1 there are orthogonal arrays of index one on t + 2
+    columns (Reed-Solomon codes), so the excess on the diagonal k = t + 2 is zero there. The
+    results show that it jumps to order q^(t-1) once t >= (1 + epsilon) q, uniformly for all
+    alphabet sizes, and that this order is attained for q = s + 1. Known exact values on the
+    diagonal concern q = 2 (Johnson-Entringer 1989), q = 3 at t = 3 (Chateauneuf-Kreher 2002) and
+    q = 6 at t = 2 (Kokkala et al.); propagated by the derivation inequality of
+    Colbourn-Kéri-Rivas Soriano-Schlage-Puchta (CKRS) they give excesses of order q^(t-2) or smaller for
+    fixed q. The window t = q + O(1) remains open. The comparison with known bounds is in
+    docs/fernziel/EINREICHUNG_CA_SCHRANKEN_BAUPLAN_OPUS.md, section 4, of the repository
+    Justus42/covering-arrays-theory; it is a non-exhaustive, AI-made comparison, and we
+    make no priority claim.
+    Proof idea. Satz B2 fixes one column and a least frequent symbol in it and counts, on the
+    resulting symbol cut with t + 1 columns, the repeated projections onto the t-subsets; the
+    closed form drops the rounding terms. The symbol-cut inequality N_t >= q N_(t-1) propagates
+    the bound at t = 2q - 2 to every larger t and deleting columns passes from t + r to t + 2.
+    The upper bound labels the columns of a projective rank-loss construction over the field of
+    order s by the q = s + 1 points of the projective line.
+    The results concern the extremal theory of covering arrays and are intended for researchers
+    in combinatorial design theory and coding theory. The mathematics, the Lean proofs and the
+    text were produced by AI systems under the author's direction; no human expert has checked the
+    informal proofs.
+  authors:
+    - name: "Justus Jeserigk"
+      orcid: "0000-0002-4796-075X"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Justus Jeserigk"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05B15", "05D05", "94B65"]
+
+sources:
+  - title: "Behauptung B2: Symbolschnitt-Schranke fuer CAN(t, t + 2, q)"
+    authors:
+      - "Justus Jeserigk"
+    type: other
+    relationship: formalizes
+    location: >-
+      Prose chain ziele/can-464/behauptungen/b2-symbolschnitt-t-t2-q.md (in German), version 2,
+      in the public GitHub repository Justus42/open-conjecture-targets at commit
+      0a3bfa5f1ec0f34bf03d36ab25c2ce988b2038c8 (SHA-256 of the file
+      25350f77f1222db686831a2f18844548cca7d60c6cc76a378654afdda2cbc74c).
+    note: >-
+      Unpublished, AI-produced prose chain, not peer reviewed. Source of b2_bound and
+      lhsB2_strictMonoOn; the Lean proof (ziele/can-464/lean/Can464/B2Chain.lean) is copied
+      unchanged into this project.
+    contributors:
+      - name: "OpenAI GPT model via OpenRouter, session label Astra"
+        role: "drafted the prose chain B2"
+      - name: "Claude (Anthropic)"
+        role: "the Lean proof of B2 and its monotonicity"
+    author_endorsement: participated
+  - title: "R3 - Diagonale k = t + 2: Grenzdichte, Konstruktionen und Kreuzungsbudget"
+    authors:
+      - "Justus Jeserigk"
+    type: other
+    relationship: formalizes
+    location: >-
+      Research notes docs/fernziel/R3_DIAGONALE.md (in German), sections (D1) and (D2), in the
+      public GitHub repository Justus42/covering-arrays-theory at commit
+      00ba44c8e22091ef11e78850910e072a03e99c3a (SHA-256 of the file
+      b482375791009008d02ba7cfa5514f5b95e91b2638e9d6b1ebe14202e6d674d1).
+    note: >-
+      Unpublished, AI-produced research notes, not peer reviewed. (D1) symbol cut and (D2) closed
+      form of B2 with its maximum: sources of excess_ge_fB2, fB2_le_max, fB2_at_max and, with
+      deleting columns, lower_bound.
+    contributors:
+      - name: "OpenAI ChatGPT"
+        role: "wrote the research notes"
+      - name: "Claude (Anthropic)"
+        role: "read-through; the Lean proofs of lower_bound and of the closed form"
+    author_endorsement: participated
+  - title: "R3: die Diagonale zwischen q und 2q-2"
+    authors:
+      - "Justus Jeserigk"
+    type: other
+    relationship: formalizes
+    location: >-
+      Research notes docs/fernziel/R3_DIAGONALE_ZWISCHENBEREICH_DOT.md (in German), first table
+      and the paragraph on B2, in the public GitHub repository Justus42/covering-arrays-theory at
+      commit 00ba44c8e22091ef11e78850910e072a03e99c3a (SHA-256 of the file
+      76e926eabb0cc320ebbd817f89d1000e9af7d759e38da242aee7afac250cfe76).
+    note: >-
+      Unpublished, AI-produced research notes, not peer reviewed. Source of excess_ge_middle
+      (project statement Nr. 313, first part). The K3D-weighted part of Nr. 313 is not formalized.
+    contributors:
+      - name: "OpenAI ChatGPT (dot assistant; exact model version not verified)"
+        role: "wrote the research notes"
+    author_endorsement: participated
+  - title: "RANG-ALLGEMEIN - Projektive Rang-Konstruktion fuer k = t + r"
+    authors:
+      - "Justus Jeserigk"
+    type: other
+    relationship: formalizes
+    location: >-
+      Research notes docs/fernziel/R3_RANG_ALLGEMEIN.md (in German), RA1 and RA2, in the public
+      GitHub repository Justus42/covering-arrays-theory at commit
+      00ba44c8e22091ef11e78850910e072a03e99c3a (SHA-256 of the file
+      297d1e72bd8f5c51d7ffcdd571154c6fef75af978ee326f7cdd3613490dda28d).
+    note: >-
+      Unpublished, AI-produced research notes, not peer reviewed. Source of upper_bound and
+      upper_bound_explicit; the Lean proofs (RangAllgemein.lean, RangBruecke.lean,
+      R3OrderChain.lean of Justus42/open-conjecture-targets) are copied unchanged.
+    contributors:
+      - name: "OpenAI ChatGPT"
+        role: "wrote the research notes"
+      - name: "Claude (Anthropic)"
+        role: "the Lean proofs"
+    author_endorsement: participated
+  - title: "Largest induced subgraphs of the n-cube that contain no 4-cycles"
+    authors:
+      - "K. A. Johnson"
+      - "R. Entringer"
+    type: paper
+    location: "Journal of Combinatorial Theory, Series B 46 (1989) 346-355"
+    relationship: background
+    note: >-
+      The case q = 2 of the diagonal (exact value of CAN(t, t + 2, 2)), as cited in the build plan;
+      bibliographic data from secondary literature, not inspected. Not used in the proof.
+    author_endorsement: not-contacted
+  - title: "On the state of strength-three covering arrays"
+    authors:
+      - "M. Chateauneuf"
+      - "D. L. Kreher"
+    type: paper
+    location: "Journal of Combinatorial Designs 10 (2002) 217-238"
+    relationship: background
+    note: >-
+      The case q = 3, t = 3 of the diagonal (CAN(3, 5, 3) = 33), as cited in the build plan; not
+      inspected. Not used in the proof.
+    author_endorsement: not-contacted
+  - title: "Covering and radius-covering arrays: Constructions and classification"
+    authors:
+      - "C. J. Colbourn"
+      - "G. Kéri"
+      - "P. P. Rivas Soriano"
+      - "J.-C. Schlage-Puchta"
+    id: "doi:10.1016/j.dam.2010.03.008"
+    type: paper
+    location: "Discrete Applied Mathematics 158 (2010) 1158-1180, equation (7)"
+    relationship: background
+    note: >-
+      The derivation inequality CAN(t, k, v) >= v CAN(t - 1, k - 1, v); the symbol cut used in
+      lower_bound is this inequality, proved in Lean from scratch. Section 8 gives the earlier
+      lower bounds on the diagonal t = q, k = t + 2 (for example CAN(5, 7, 5) >= 3126).
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Stage 1 of entry D of the build plan: D1 (Satz B2 and its monotonicity), D2 (closed form f_q(t)
+    and its maximum), D3 (lower bound (L1) for t >= 2q - 2 and k = t + r, r >= 2), D4 (the window
+    q <= t <= 2q - 2, Nr. 313 first part) and D5 (upper bounds (L2), (L3) for q = s + 1). D1, D3
+    and D5 are proved by Lean files copied unchanged from Justus42/open-conjecture-targets
+    (SHA-256 checked by CI); D2 and D4 are new (DiagonalExcess/Closed.lean). Additional.lean
+    contains four comparison cells from the exact form of B2 (CAN(4,6,4) >= 278,
+    CAN(5,7,4) >= 1128, CAN(5,7,5) >= 3295, CAN(6,8,6) >= 48501), not part of the claim set. Not
+    formalized: the corner bound (6) of Nr. 315 (stage 2), the K3D-weighted part of Nr. 313, the
+    asymptotic statements (order Theta(q^(t-1)) as a limit) and the remarks on the literature.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "DiagonalExcess.b2_bound"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "DiagonalExcess.lhsB2_strictMonoOn"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "DiagonalExcess.excess_ge_fB2"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "DiagonalExcess.fB2_le_max"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "DiagonalExcess.fB2_at_max"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "DiagonalExcess.lower_bound"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "DiagonalExcess.excess_ge_middle"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "DiagonalExcess.upper_bound"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "DiagonalExcess.upper_bound_explicit"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude (Anthropic)", "ChatGPT (OpenAI)", "Gemini (Google)"]
+      framework: "Claude Code (for the Lean work)"
+      tool_setup: >-
+        Credit by idea (RULES section 8 of Justus42/covering-arrays-theory; labels are the session
+        labels used in the documents named): Satz B2: an OpenAI GPT model (session label Astra) and
+        Claude; the lower bound (L1): Claude; the rank-loss upper bound: ChatGPT; Nr. 313: ChatGPT
+        (dot assistant); read-throughs: Claude and Gemini. The Lean formalization of B2, (L1)-(L3):
+        Claude Code (open-conjecture-targets, can-464); the closed form, Nr. 313 (first part) and
+        this project: Claude Code (Claude, Anthropic; Opus session).
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based, not tracked"
+        hardware: "API-only agents; builds in cloud containers and on GitHub-hosted runners"
+      prompting_notes: >-
+        Prompt logs are not included. The work followed written task files in the repository
+        Justus42/covering-arrays-theory.
+  spend_usd: "subscription-based, not tracked"
+  notes: >-
+    The author is not a mathematician and has not checked the proofs. He chose the problem,
+    directed and coordinated the AI systems, decided which results to pursue and to publish, and
+    takes responsibility for the publication. The correctness of the formal proofs is
+    established by Lean's kernel check. The informal proofs were read only by AI systems.
+
+fidelity:
+  divergences: >-
+    Covering arrays are functions Fin N -> Fin k -> Fin q, so repeated rows are allowed and N
+    counts row indices; the covering condition quantifies over all sets of exactly t columns.
+    Excesses are stated in Z or Q, so N - q^t is never truncated. The integer parts of B2 use
+    Lean's Int.ediv and Int.emod, which agree with floor and mod for the non-negative values that
+    occur. The upper bounds are stated for q = s + 1 with s the order of a finite field K given as
+    a type; (L2) is stated in N without division. The statements of lower_bound, upper_bound and
+    upper_bound_explicit are the bodies of the propositions LowerBound, UpperBound and
+    UpperBoundExplicit of the source file R3OrderChallenge.lean, and b2_bound,
+    lhsB2_strictMonoOn those of the source Challenge.lean, with the binders moved behind the
+    colon. excess_ge_middle keeps the hypothesis q >= 3 of the source although the proof does
+    not need it.
+
+related_formalizations:
+  - id: "https://github.com/Justus42/open-conjecture-targets/tree/0a3bfa5f1ec0f34bf03d36ab25c2ce988b2038c8/ziele/can-464/lean"
+    relationship: "independent"
+    note: >-
+      The source of the copied files Can464/B2Chain.lean, R3OrderChallenge.lean,
+      R3OrderChain.lean, RangAllgemein.lean and RangBruecke.lean (unchanged, SHA-256 in
+      tools/can464-source.sha256) and of the shortened Can464/Challenge.lean and
+      Can464/Solution.lean (see README.md).
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "AI systems (Claude, ChatGPT, Gemini): each informal proof was written by one system and read by another"
+  notes: >-
+    No human mathematical review. Kernel check: every proof builds in GitHub Actions from a fresh
+    checkout with Lean 4.35.0 and Mathlib v4.35.0, with only the axioms propext,
+    Classical.choice and Quot.sound and no sorry outside the statement file;
+    tools/compare_statements.py fixes the statements and checks itself against altered copies.
+    The read-throughs of B2, (L1)-(L3) and Nr. 313 are recorded in the repository
+    Justus42/covering-arrays-theory (docs/THEOREMS.md, Nr. 313, and the acceptance notes named
+    there).
+
+alignment:
+  namespace: "DiagonalExcess"
+  statements:
+    - source: "b2-symbolschnitt-t-t2-q.md, Satz B2, inequality (1)"
+      lean: "DiagonalExcess.b2_bound"
+      module: "Challenge"
+      status: "complete"
+      note: "Proved by the copied Can464/B2Chain.lean (Can464.Solution.b2_bound)."
+    - source: "b2-symbolschnitt-t-t2-q.md, Satz B2, monotonicity (Glied 2)"
+      lean: "DiagonalExcess.lhsB2_strictMonoOn"
+      module: "Challenge"
+      status: "complete"
+      note: "Proved by the copied Can464/Solution.lean (Can464.Solution.lhsB2_strictMonoOn)."
+    - source: "R3_DIAGONALE.md, (D2), the inequality x/q^t >= f_q(t)"
+      lean: "DiagonalExcess.excess_ge_fB2"
+      module: "Challenge"
+      status: "complete"
+      note: "New proof, DiagonalExcess/Closed.lean (linear_b2, excess_ge_fB2)."
+    - source: "R3_DIAGONALE.md, (D2), the maximum of f_q(t)"
+      lean: "DiagonalExcess.fB2_le_max"
+      module: "Challenge"
+      status: "complete"
+      note: "New proof, DiagonalExcess/Closed.lean (fB2_le_max)."
+    - source: "R3_DIAGONALE.md, (D2), the maximizers t = 2q - 2 and t = 2q - 1"
+      lean: "DiagonalExcess.fB2_at_max"
+      module: "Challenge"
+      status: "complete"
+      note: "New proof, DiagonalExcess/Closed.lean (fB2_at_max)."
+    - source: "R3_DIAGONALE.md, (D1) and (D2), with deleting columns: (L1)"
+      lean: "DiagonalExcess.lower_bound"
+      module: "Challenge"
+      status: "complete"
+      note: "Proved by the copied Can464/R3OrderChain.lean (Can464.R3Order.lowerBound)."
+    - source: "R3_DIAGONALE_ZWISCHENBEREICH_DOT.md, first table, row 3 (Nr. 313, first part)"
+      lean: "DiagonalExcess.excess_ge_middle"
+      module: "Challenge"
+      status: "complete"
+      note: "New proof from excess_ge_fB2, DiagonalExcess/Closed.lean (middle_le_fB2)."
+    - source: "R3_RANG_ALLGEMEIN.md, RA1/RA2: (L2)"
+      lean: "DiagonalExcess.upper_bound"
+      module: "Challenge"
+      status: "complete"
+      note: "Proved by the copied Can464/R3OrderChain.lean (Can464.R3Order.upperBound)."
+    - source: "R3_RANG_ALLGEMEIN.md, Pflichtpunkt 2: (L3)"
+      lean: "DiagonalExcess.upper_bound_explicit"
+      module: "Challenge"
+      status: "complete"
+      note: "Proved by the copied Can464/R3OrderChain.lean (Can464.R3Order.upperBoundExplicit)."

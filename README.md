@@ -10,6 +10,7 @@ Later projects are added as further folders; no project imports another.
 | Folder | Content | Toolchain |
 |---|---|---|
 | [`bush-excess/`](bush-excess/README.md) | A quantitative strengthening of Bush's bound for strength-three covering arrays: Lemma 1, Theorem A, Corollary B (part A) and Theorem D (part D), one registry entry of six theorems | Lean v4.35.0, Mathlib v4.35.0 |
+| [`diagonal-excess/`](diagonal-excess/README.md) | Covering arrays on the diagonal `k = t + 2`: Satz B2 and its closed form `f_q(t)` with maximum `(q − 1)/(2q² − q + 1)`, the lower bound `(2q² − q + 1)(N − q^t) ≥ (q − 1)q^t` for `t ≥ 2q − 2`, the window bound `(t − q + 1)/(3q²)` for `q ≤ t ≤ 2q − 2`, and the upper bounds for `q = s + 1` (entry D, stage 1, nine theorems): proved (axioms `propext`, `Classical.choice`, `Quot.sound`), not a registry entry; B2 and (L1)–(L3) copied from `open-conjecture-targets` | Lean v4.35.0, Mathlib v4.35.0 |
 | [`mds-q9/`](mds-q9/README.md) | The MDS conjecture for alphabet size 9 under the hypothesis HP (every 4-MOLS(9) contains a planar Latin square): under construction, not a registry entry; stage 1 (reduction to the length-11 cases `t = 4, …, 7`) and stage 2 (covering radii of the five linear codes of length 10) proved | Lean v4.35.0, Mathlib v4.35.0 |
 | [`laguerre-arcs/`](laguerre-arcs/README.md) | Satz K: no `(q + 1)`-arc in a Laguerre plane of odd order `q ≥ 7`, both for Laguerre planes as orthogonal arrays of strength 3 and index 1 on `q + 1` columns and for finite Laguerre planes in the standard axiomatic sense (L1)–(L4), and as corollaries no orthogonal array of strength 4 and index 1 with `q + 2` columns (equivalently, in MDS-code form, no `(q + 2, q⁴, q − 1)_q` code) for odd `q ≥ 7`, at most `q + t - 3` columns for strength `t ≥ 4`: proved (all five statements, axioms `propext`, `Classical.choice`, `Quot.sound`), not a registry entry | Lean v4.35.0, Mathlib v4.35.0 |
 
@@ -66,7 +67,9 @@ Builds run in GitHub Actions:
   cache and must be green before a Palomar submission. See `mds-q9/README.md`, section "CI".
 * `.github/workflows/palomar-preflight.yml` (`Palomar preflight`): Palomar's own reusable verifier
   at the pinned PalomarSubmission commit `e54accd4d2753bddebc7a485cad6f6ca73ec6df5`, profile
-  `palomar-standard-v1`, for the single entry (`bush-excess/comparator.json`,
-  `bush-excess/formalization.yaml`). Predictive only; it is not a registry submission.
+  `palomar-standard-v1`; the input `entry` selects `bush-excess` (default, the registered entry)
+  or `diagonal-excess` (`<project>/comparator.json`, `<project>/formalization.yaml`). A job
+  `report` prints the mechanical report into the log. Predictive only; it is not a registry
+  submission.
 
 Locally, in a project folder: `lake exe cache get && lake build`.
