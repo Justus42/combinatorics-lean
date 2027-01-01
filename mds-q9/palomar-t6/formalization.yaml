@@ -1,0 +1,215 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Preflight entry `t <= 6` of the project mds-q9 (comparator configurations in this folder,
+# statement file PalomarT6/Challenge.lean). PREFLIGHT ONLY: used with Palomar's reusable verifier
+# (.github/workflows/palomar-preflight.yml) to measure build and kernel-replay times. It is not a
+# registry entry and must not be submitted as it stands; whether and how the conditional
+# statements K4-K6 could be registered is open (decision of the author).
+# The partial configurations comparator-s1.json, comparator-k4.json, comparator-k5.json and
+# comparator-k6.json reuse this file; they select subsets of the seven theorems.
+version: "v0.4"
+
+project:
+  name: "The MDS conjecture for alphabet size 9: length-11 reduction and the cases t = 4, 5, 6 under classification hypotheses (preflight)"
+  description: >-
+    Preflight entry, not for registration. A (n, 9^k, n - k + 1) code over 9 symbols with
+    n >= 11, k >= 2 and minimum distance at least 3 would refute the nonlinear MDS conjecture for
+    q = 9. This entry collects what the project mds-q9 has proved in Lean 4 / Mathlib so far.
+    (1) Stage 1, unconditional (mds_q9_of_length_eleven): the conjecture follows from the
+    nonexistence of (11, 9^t, 12 - t) codes for t = 4, 5, 6, 7; the cases t = 2 (MOLS bound),
+    t = 3 (Bush's bound, through Theorem D of the project bush-excess), t = 8 (a parity argument
+    after Bespalov) and t >= 9 (sphere packing) and the reduction are proved. (2) The cases
+    t = 4, 5, 6, each conditional on a classification hypothesis that is stated, not proved:
+    under B7 (every (9, 81, 8) code, i.e. every set of 7 MOLS of order 9, is equivalent to one of
+    11 listed representatives) there is no (11, 9^4, 8) code (no_code_t4_of_B7); under B6
+    (15 representatives of 6-MOLS(9)) no (11, 9^5, 7) code (no_code_t5_of_B6); under B5
+    (56 representatives of 5-MOLS(9)) no (11, 9^6, 6) code (no_code_t6_of_B5). The listed
+    representatives are data in the statement file; isCode_rep7, isCode_rep6, isCode_rep5 prove
+    (unconditionally) that they are codes of the required kind. The proofs of the conditional
+    steps rest on large certificates checked by kernel decide (no native_decide): candidate
+    enumerations, exact-cover search trees, layer partitions and isomorphisms, and covering radii
+    of linear codes of length 10. The case t = 7 and the hypotheses B7, B6, B5 (and HP) are not
+    part of this entry.
+  authors:
+    - "Justus Jeserigk"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Justus Jeserigk"
+
+classification:
+  arxiv: ["math.CO", "cs.IT"]
+  msc2020: ["94B25", "94B65", "05B15", "51E15"]
+
+sources:
+  - title: "Lean building plan, stage 0: nonlinear MDS conjecture for q = 9"
+    authors:
+      - "Justus Jeserigk"
+    type: other
+    relationship: formalizes
+    location: >-
+      Repository Justus42/covering-arrays-theory, docs/fernziel/LEAN_MDS_Q9_BAUPLAN_OPUS.md (in
+      German), with the classification chain in docs/fernziel/MDS_Q9_T7_OPUS.md,
+      MDS_Q9_REST_OPUS.md and MDS_4_11_9_OPUS.md, and the stage reports
+      LEAN_MDS_Q9_STUFE12_OPUS.md, LEAN_MDS_Q9_STUFE3_OPUS.md, LEAN_MDS_Q9_STUFE3B_OPUS.md,
+      LEAN_MDS_Q9_STUFE4A_OPUS.md, LEAN_MDS_Q9_STUFE4B_OPUS.md.
+    note: >-
+      Unpublished research notes produced with AI systems, not peer reviewed.
+    author_endorsement: participated
+  - title: "Enumeration of MOLS of small order"
+    authors:
+      - "J. Egan"
+      - "I. M. Wanless"
+    id: "arXiv:1406.3681"
+    type: paper
+    location: "Mathematics of Computation 85 (2016) 799-824"
+    relationship: background
+    note: "Source of the species of k-MOLS(9) on which the hypotheses B7, B6, B5 rest."
+    author_endorsement: not-contacted
+  - title: "Orthogonal arrays of index unity"
+    authors:
+      - "K. A. Bush"
+    type: paper
+    location: "Annals of Mathematical Statistics 23 (1952) 426-434"
+    relationship: background
+    note: "The case t = 3 (no OA(9^3; 3, 11, 9)), here through Theorem D of bush-excess."
+    author_endorsement: not-contacted
+  - title: "Lower bounds for C(q^2+q+2, q+2, 3), odd q >= 3"
+    authors:
+      - "Rob Gardiner"
+    id: "doi:10.5281/zenodo.23652462"
+    type: other
+    location: >-
+      https://github.com/renidrag/covering/tree/5f6e50d699824ff72233d38e6250fb71915a5be6,
+      lean/CoveringDesigns/ProjectiveLinkBounds/Deletion.lean (furedi_sane_deletion)
+    relationship: other
+    note: >-
+      Gardiner's Lean proof of Füredi's theorem (Sane's argument) is copied under the MIT license
+      into Can464/DSmallFurediSane.lean (from bush-excess, unchanged) and enters the case t = 3
+      of stage 1 through Theorem D.
+    license: "MIT"
+    author_endorsement: not-contacted
+
+status:
+  scope: >-
+    Seven theorems (comparator.json), all proved: mds_q9_of_length_eleven (unconditional),
+    isCode_rep7, isCode_rep6, isCode_rep5 (unconditional), no_code_t4_of_B7, no_code_t5_of_B6,
+    no_code_t6_of_B5 (each conditional on its hypothesis, stated as an assumption of the theorem).
+    Not in this entry: the case t = 7, the hypotheses B7, B6, B5, the hypothesis HP and the main
+    theorem mds_q9 (HP => E) of the project's own comparator.json.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "MdsQ9.mds_q9_of_length_eleven"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar-t6/comparator.json"
+      literature_dependencies: []
+    - declaration: "MdsQ9.Chain.no_code_t4_of_B7"
+      file: "MdsQ9/Chain/T4.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar-t6/comparator.json"
+      literature_dependencies: []
+    - declaration: "MdsQ9.Chain.no_code_t5_of_B6"
+      file: "MdsQ9/Chain/T5.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar-t6/comparator.json"
+      literature_dependencies: []
+    - declaration: "MdsQ9.Chain.no_code_t6_of_B5"
+      file: "MdsQ9/Chain/T6.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar-t6/comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude (Anthropic)", "ChatGPT (OpenAI)", "Gemini (Google)"]
+      framework: "Claude Code (for the Lean work)"
+      tool_setup: >-
+        Credit by idea (RULES section 8 of Justus42/covering-arrays-theory; the labels are the
+        session labels used in the documents named): the classification chain for q = 9 (cases
+        t = 4 to 7, results 317 to 330) and the Lean building plan with its pilot: Claude (Opus
+        sessions); the hypothesis HP (every 4-MOLS(9) contains a planar Latin square, observed on
+        the Egan-Wanless data) and the proposal to replace H4 by HP: Claude (Fable session); the
+        computation B4 (HP + B4 => H4): Claude (Opus session); the parity argument used for t = 8
+        (result 316, a quantitative form of Bespalov's argument): Codex/ChatGPT (OpenAI, session
+        label Astra); the covering-radius checker of stage 2 (packed slot table, reduction to
+        normalized syndromes with all coordinates nonzero, certificate generator) and the
+        derivation of the check matrices from the data set: Claude (Opus session); the checkers
+        of stage 3 (layer lemma, depth-first candidate checker with packed counters, propagation
+        coloring checker, isomorphism checker, the identification of linCode K42.H 7 with the
+        class n10k3-01) and the certificate export and generator: Claude (Opus session); the
+        checkers of stage 3, part 2 (generalized candidate checker with bucketed leaves,
+        exact-cover search-tree checker, layer covers in place of the propagation coloring of
+        K4 (a design choice: with a searched rainbow the propagation would also work), the
+        partition into listed layers, the union cover of
+        n08k2-02 and the dead pattern of n08k2-04), the export of certs/k5.json and the generator:
+        Claude (Opus session); stage 4, part 1 (K6.1): the depth-first candidate checker with
+        candidate lists in search order (MdsQ9/Chain/CandS.lean), the layer step for general
+        length (MdsQ9/Chain/LayersEquiv.lean), the export of certs/k6a.json with the class
+        detection by nauty certificates, and the generator: Claude (Opus session); stage 4, part 2
+        (K6.2 and the counting step): the counting step (a covering radius from the number of
+        candidates of one layer, with the invariance of that number under code equivalence,
+        MdsQ9/Chain/Count.lean), the cutting of the exact-cover search trees into kernel-checked
+        segments between listed search states (MdsQ9/Chain/Closed.lean), the layer step with an
+        abstract conflict and admissibility test (MdsQ9/Chain/LayersC.lean), the candidate checker
+        with 4-bit counters split by the first three digits (MdsQ9/Chain/Cand16.lean), the export of
+        certs/k6b.json and the generator: Claude (Opus session);
+        read-throughs and literature checks: Gemini (Google) and ChatGPT (OpenAI).
+        The Lean files of this project (definitions, statement, reductions, proofs) were written by
+        Claude Code sessions (Claude, Anthropic) and built with Lean 4.35.0 and Mathlib v4.35.0;
+        the copied files in Can464/ come from the project bush-excess.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based, not tracked"
+  notes: >-
+    The author is not a mathematician and has not checked the proofs. He chose the problem,
+    directed and coordinated the AI systems, decided which results to pursue, and takes
+    responsibility for the publication. The correctness of the formal proofs rests on Lean's kernel
+    check; their correspondence to the intended statements has not yet been reviewed separately.
+    The preflight entry itself (statement file generator, solution modules, this file) was
+    prepared by a Claude Code session (Claude, Anthropic, Opus session).
+
+fidelity:
+  divergences: >-
+    Codes are Finsets of words, so they have no repeated words; minimum distance at least
+    n - k + 1 instead of exactly (the same by the Singleton bound). E is stated for an arbitrary
+    alphabet of 9 symbols, the hypotheses over Fin 9. The representatives of B7, B6, B5 are given
+    as lists of word numbers (sum of 9^j w_j) in the statement file, copied from
+    MdsQ9/Chain/Reps7.lean, Reps6.lean, Reps5.lean (generated from certs/k4.json, k5.json,
+    k6a.json, whose sha256 is fixed in certs/MANIFEST.json); Lean checks that they are codes, not
+    that the lists are complete (that is the content of B7, B6, B5). The conditional theorems are
+    stated as implications with the hypothesis as a premise.
+
+review:
+  status: "none"
+  notes: "No review of this preflight entry; it is a measurement, not a submission."
+
+alignment:
+  namespace: "MdsQ9"
+  statements:
+    - source: "Building plan, stage 1: E follows from t = 4, ..., 7"
+      lean: "MdsQ9.mds_q9_of_length_eleven"
+      module: "PalomarT6.Challenge"
+      status: "complete"
+    - source: "Building plan, stage 3: step K4 (no (11, 9^4, 8) code) under B7"
+      lean: "MdsQ9.Chain.no_code_t4_of_B7"
+      module: "PalomarT6.Challenge"
+      status: "complete"
+      note: "Conditional on B7; isCode_rep7 checks the 11 representatives."
+    - source: "Building plan, stage 3: step K5 (no (11, 9^5, 7) code) under B6"
+      lean: "MdsQ9.Chain.no_code_t5_of_B6"
+      module: "PalomarT6.Challenge"
+      status: "complete"
+      note: "Conditional on B6; isCode_rep6 checks the 15 representatives."
+    - source: "Building plan, stage 4: step K6 (no (11, 9^6, 6) code) under B5"
+      lean: "MdsQ9.Chain.no_code_t6_of_B5"
+      module: "PalomarT6.Challenge"
+      status: "complete"
+      note: "Conditional on B5; isCode_rep5 checks the 56 representatives."
+
+acknowledgements: "Lean 4 and Mathlib. Rob Gardiner's Lean code (MIT license), through bush-excess."

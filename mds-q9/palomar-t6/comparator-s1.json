@@ -1,0 +1,13 @@
+{
+  "challenge_module": "PalomarT6.Challenge",
+  "solution_module": "PalomarT6.S1",
+  "theorem_names": [
+    "MdsQ9.mds_q9_of_length_eleven"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

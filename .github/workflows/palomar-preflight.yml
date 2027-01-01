@@ -1,22 +1,99 @@
 # Mechanical preflight with Palomar's own reusable verifier, pinned to one PalomarSubmission commit.
 # Predictive only: no Palomar state, no credentials, no registry submission. Manual start only.
-# One registry entry: project bush-excess, comparator.json and formalization.yaml.
+# The input `entry` selects the comparator configuration. Default: the registry entry of project
+# bush-excess (comparator.json and formalization.yaml), unchanged. The mds-q9 choices are the
+# preflight entry `t <= 6` (mds-q9/palomar-t6/) and its partial measurements; they are not
+# registry entries.
 name: Palomar preflight
 
 on:
   workflow_dispatch:
+    inputs:
+      entry:
+        description: Comparator configuration to verify
+        type: choice
+        default: bush-excess
+        options:
+          - bush-excess
+          - mds-q9-t6
+          - mds-q9-s1
+          - mds-q9-k4
+          - mds-q9-k5
+          - mds-q9-k6
 
 permissions:
   contents: read
 
 jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      request_id: ${{ steps.pick.outputs.request_id }}
+      options: ${{ steps.pick.outputs.options }}
+    steps:
+      - name: Pick the comparator configuration
+        id: pick
+        env:
+          ENTRY: ${{ inputs.entry || 'bush-excess' }}
+        run: |
+          rel='"authorization_relationship":"I am a responsible author or maintainer"'
+          meta='"project_path":"mds-q9","formalization_metadata_path":"mds-q9/palomar-t6/formalization.yaml"'
+          case "$ENTRY" in
+            bush-excess)
+              id=bushexcess01
+              opts="{\"comparator_config_path\":\"bush-excess/comparator.json\",\"project_path\":\"bush-excess\",\"formalization_metadata_path\":\"bush-excess/formalization.yaml\",$rel}" ;;
+            mds-q9-t6) id=mdsq9t6all01; cfg=comparator.json ;;
+            mds-q9-s1) id=mdsq9s1only1; cfg=comparator-s1.json ;;
+            mds-q9-k4) id=mdsq9k4only1; cfg=comparator-k4.json ;;
+            mds-q9-k5) id=mdsq9k5only1; cfg=comparator-k5.json ;;
+            mds-q9-k6) id=mdsq9k6only1; cfg=comparator-k6.json ;;
+            *) echo "unknown entry: $ENTRY"; exit 1 ;;
+          esac
+          if [ "$ENTRY" != bush-excess ]; then
+            opts="{\"comparator_config_path\":\"mds-q9/palomar-t6/$cfg\",$meta,$rel}"
+          fi
+          echo "entry=$ENTRY request_id=$id options=$opts"
+          echo "request_id=$id" >> "$GITHUB_OUTPUT"
+          echo "options=$opts" >> "$GITHUB_OUTPUT"
+
   preflight:
+    needs: select
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
     with:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
-      request_id: bushexcess01
+      request_id: ${{ needs.select.outputs.request_id }}
       mode: full
       execution_profile: palomar-standard-v1
-      options: '{"comparator_config_path":"bush-excess/comparator.json","project_path":"bush-excess","formalization_metadata_path":"bush-excess/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+      options: ${{ needs.select.outputs.options }}
+
+  # Prints the mechanical report into the job log and the job summary (times, resources, kernel
+  # attempts), so that it can be read without downloading the artifact.
+  report:
+    needs: [select, preflight]
+    if: always() && needs.select.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the mechanical report of this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mechanical-report-${{ needs.select.outputs.request_id }}
+          path: report
+
+      - name: Print the mechanical report
+        run: |
+          python3 -I - report/mechanical-report.json <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, sys
+          r = json.load(open(sys.argv[1], encoding="utf-8"))
+          print("## Mechanical report (excerpt)\n\n```")
+          for key in ("status", "phase", "execution_profile", "pipeline_commit", "kernels",
+                      "resource_summary", "kernel_attempts", "timings", "diagnostics"):
+              if key in r:
+                  print(f"{key}: {json.dumps(r[key], indent=1, ensure_ascii=False)}")
+          print("```\n\nTop-level keys: " + ", ".join(sorted(r)))
+          PY
+          echo "----- BEGIN mechanical-report.json -----"
+          cat report/mechanical-report.json
+          echo
+          echo "----- END mechanical-report.json -----"

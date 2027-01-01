@@ -5,7 +5,8 @@
   with the `module` header (`lakefile.lean` is exempt);
 * at most 10,000 physical lines per `.lean` file;
 * no `.lean` symbolic links;
-* every statement module named in a `comparator*.json` has at most 1,000 lines and 100 KiB
+* every statement module named in a `comparator*.json` (in a project folder or in its subfolders
+  `palomar-*/`) has at most 1,000 lines and 100 KiB
   (a warning above 300 lines or 32 KiB).
 
 Usage: check-lean-sources.py [repository root]. Exit code 0 only if every rule holds.
@@ -72,8 +73,10 @@ def main(root: Path) -> int:
                 text = data.decode("utf-8")
                 if not re.match(r"module\b", strip_leading_comments(text)):
                     errors.append(f"{rel}: no `module` header")
-    for config in sorted(root.glob("*/comparator*.json")):
-        project = config.parent
+    configs = [(c, c.parent) for c in root.glob("*/comparator*.json")]
+    # preflight entries keep their configurations in a subfolder palomar-*/ of the project
+    configs += [(c, c.parent.parent) for c in root.glob("*/palomar-*/comparator*.json")]
+    for config, project in sorted(configs):
         module = json.loads(config.read_text(encoding="utf-8"))["challenge_module"]
         path = project / (module.replace(".", "/") + ".lean")
         data = path.read_bytes()
